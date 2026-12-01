@@ -120,6 +120,6 @@
     button.href = link.href;
     button.textContent = label;
     card.classList.add("yours");
-    note.textContent = "Version 0.2.0 preview · free · other systems below";
+    note.textContent = "Version 1.0.0 beta · free · other systems below";
   }
 })();

@@ -33,7 +33,7 @@ Koalino's website (#166, #173), published by `.github/workflows/pages.yml` at
 
 ## New release
 
-The download links name the release tag (`v0.2.0-preview.2`) and the package files. For a new
+The download links name the release tag (`v1.0.0-beta.1`) and the package files. For a new
 release, replace them in `index.html`, and the version in `download.js`'s note.
 
 Plain HTML, CSS and a little JavaScript, with no build step and nothing loaded from other sites.

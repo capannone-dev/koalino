@@ -18,8 +18,8 @@ without touching domain logic.
 on your own devices, so there is no service to pay for. (Optional AI summaries can use a service
 you connect yourself, which may charge you directly.)
 
-> **Status: preview (0.2.0).** Everything below works today on Linux, Windows and Android, and
-> the packages are preview builds. Since 0.2.0 the application ID and the Android signing key are
+> **Status: beta (1.0.0 beta 1).** Everything below works today on Linux, Windows and Android,
+> and the packages are beta builds. Since 0.2.0 the application ID and the Android signing key are
 > the permanent ones. See [AUDIT_V1.md](AUDIT_V1.md) for the compliance matrix and readiness assessment.
 
 ## Features
@@ -93,23 +93,23 @@ The meeting shown is an excerpt of meeting ES2004a from the
 
 ## Download
 
-Preview packages for 0.2.0 are on the
-[v0.2.0-preview.2 release page](https://github.com/capannone-dev/koalino/releases/tag/v0.2.0-preview.2),
+Beta packages for 1.0.0 are on the
+[v1.0.0-beta.1 release page](https://github.com/capannone-dev/koalino/releases/tag/v1.0.0-beta.1),
 with their SHA-256 sums in `SHA256SUMS.txt`.
 
 | Platform | Package | Contents |
 | --- | --- | --- |
-| <img src="docs/icons/debian.svg" alt="" width="16" height="16"> <img src="docs/icons/ubuntu.svg" alt="" width="16" height="16"> Linux desktop (x86_64): Debian 13+, Ubuntu 24.04+ | [`koalino_0.2.0.preview.2_amd64.deb`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino_0.2.0.preview.2_amd64.deb) | The app, Whisper `base`, the diarization models, the MCP server and the browser extension's host, with a menu entry |
-| <img src="docs/icons/fedora.svg" alt="" width="16" height="16"> <img src="docs/icons/opensuse.svg" alt="" width="16" height="16"> Linux desktop (x86_64): Fedora, openSUSE | [`koalino-0.2.0.preview.2-1.x86_64.rpm`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-0.2.0.preview.2-1.x86_64.rpm) | The same, as an RPM |
-| <img src="docs/icons/flatpak.svg" alt="" width="16" height="16"> <img src="docs/icons/linux.svg" alt="" width="16" height="16"> Linux desktop (x86_64): any distribution | [`koalino-x86_64-0.2.0.flatpak`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-x86_64-0.2.0.flatpak) or [`koalino-linux-x86_64-0.2.0.tar.gz`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-linux-x86_64-0.2.0.tar.gz) | The same, as a Flatpak bundle or a tarball (Debian 13-era libraries or newer) |
-| <img src="docs/icons/linux.svg" alt="" width="16" height="16"> Linux desktop (ARM64): Debian 13+, Ubuntu 24.04+, Fedora; not yet tried on real hardware | [`koalino_0.2.0.preview.2_arm64.deb`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino_0.2.0.preview.2_arm64.deb), [`koalino-0.2.0.preview.2-1.aarch64.rpm`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-0.2.0.preview.2-1.aarch64.rpm) or [`koalino-linux-arm64-0.2.0.tar.gz`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-linux-arm64-0.2.0.tar.gz), or the Flatpak [`koalino-arm64-0.2.0.flatpak`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-arm64-0.2.0.flatpak) | The same, for ARM64 computers |
-| <img src="docs/icons/windows.svg" alt="" width="16" height="16"> Windows desktop (x86_64, Windows 10 or 11) | [`koalino-windows-x86_64-0.2.0-setup.exe`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-windows-x86_64-0.2.0-setup.exe) (installer) or [`koalino-windows-x86_64-0.2.0-portable.exe`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-windows-x86_64-0.2.0-portable.exe) (portable) | The same, for Windows |
-| <img src="docs/icons/windows.svg" alt="" width="16" height="16"> Windows on ARM (ARM64 laptops, Windows 11); not yet tried on real hardware ([help wanted](#windows-on-arm-help-wanted)) | [`koalino-windows-arm64-0.2.0-setup.exe`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-windows-arm64-0.2.0-setup.exe) (installer) or [`koalino-windows-arm64-0.2.0-portable.exe`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-windows-arm64-0.2.0-portable.exe) (portable) | The same, for Windows on ARM (transcription on the CPU) |
-| <img src="docs/icons/apple.svg" alt="" width="16" height="16"> macOS desktop (Intel and Apple silicon, macOS 12 or newer) | [`koalino-macos-universal-0.2.0.zip`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-macos-universal-0.2.0.zip) | The same, for Mac, built on GitHub Actions; untested on real Macs and paused ([help wanted](#apple-devices-help-wanted)); on Intel Macs without speaker diarization |
-| <img src="docs/icons/android.svg" alt="" width="16" height="16"> Android (64-bit ARM) | [`koalino-android-arm64-0.2.0.apk`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-android-arm64-0.2.0.apk) | The app with Whisper `base` and the diarization models |
-| <img src="docs/icons/linux.svg" alt="" width="16" height="16"> Linux server (x86_64): Debian 13+, Ubuntu 24.04+, Fedora, openSUSE | [`koalino-server_0.2.0.preview.2_amd64.deb`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-server_0.2.0.preview.2_amd64.deb), [`koalino-server-0.2.0.preview.2-1.x86_64.rpm`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-server-0.2.0.preview.2-1.x86_64.rpm) or [`koalino-server-linux-x86_64-0.2.0.tar.gz`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-server-linux-x86_64-0.2.0.tar.gz) | `daemon` (HTTP API and sync), `cli`, `dashboard` (web UI), the browser extension's host, and the models; the `.deb` and `.rpm` install them as a systemd service |
-| <img src="docs/icons/googlechrome.svg" alt="" width="16" height="16"> Chrome, Edge, Chromium | [`koalino-browser-extension-chromium-0.2.0.zip`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-browser-extension-chromium-0.2.0.zip) | The browser extension, to load unpacked |
-| <img src="docs/icons/firefoxbrowser.svg" alt="" width="16" height="16"> Firefox (140 or newer) | [Koalino on Firefox Add-ons](https://addons.mozilla.org/addon/66e641dc7c544efb8b82/) or [`koalino-browser-extension-firefox-0.2.0.xpi`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-browser-extension-firefox-0.2.0.xpi) | The browser extension. Firefox Add-ons keeps it up to date, but gets each new version only after Mozilla reviews it. The `.xpi`, also signed by Mozilla, is always the newest version |
+| <img src="docs/icons/debian.svg" alt="" width="16" height="16"> <img src="docs/icons/ubuntu.svg" alt="" width="16" height="16"> Linux desktop (x86_64): Debian 13+, Ubuntu 24.04+ | [`koalino_1.0.0.beta.1_amd64.deb`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino_1.0.0.beta.1_amd64.deb) | The app, Whisper `base`, the diarization models, the MCP server and the browser extension's host, with a menu entry |
+| <img src="docs/icons/fedora.svg" alt="" width="16" height="16"> <img src="docs/icons/opensuse.svg" alt="" width="16" height="16"> Linux desktop (x86_64): Fedora, openSUSE | [`koalino-1.0.0.beta.1-1.x86_64.rpm`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-1.0.0.beta.1-1.x86_64.rpm) | The same, as an RPM |
+| <img src="docs/icons/flatpak.svg" alt="" width="16" height="16"> <img src="docs/icons/linux.svg" alt="" width="16" height="16"> Linux desktop (x86_64): any distribution | [`koalino-x86_64-1.0.0-beta.1.flatpak`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-x86_64-1.0.0-beta.1.flatpak) or [`koalino-linux-x86_64-1.0.0-beta.1.tar.gz`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-linux-x86_64-1.0.0-beta.1.tar.gz) | The same, as a Flatpak bundle or a tarball (Debian 13-era libraries or newer) |
+| <img src="docs/icons/linux.svg" alt="" width="16" height="16"> Linux desktop (ARM64): Debian 13+, Ubuntu 24.04+, Fedora; not yet tried on real hardware | [`koalino_1.0.0.beta.1_arm64.deb`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino_1.0.0.beta.1_arm64.deb), [`koalino-1.0.0.beta.1-1.aarch64.rpm`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-1.0.0.beta.1-1.aarch64.rpm) or [`koalino-linux-arm64-1.0.0-beta.1.tar.gz`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-linux-arm64-1.0.0-beta.1.tar.gz), or the Flatpak [`koalino-arm64-1.0.0-beta.1.flatpak`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-arm64-1.0.0-beta.1.flatpak) | The same, for ARM64 computers |
+| <img src="docs/icons/windows.svg" alt="" width="16" height="16"> Windows desktop (x86_64, Windows 10 or 11) | [`koalino-windows-x86_64-1.0.0-beta.1-setup.exe`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-windows-x86_64-1.0.0-beta.1-setup.exe) (installer) or [`koalino-windows-x86_64-1.0.0-beta.1-portable.exe`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-windows-x86_64-1.0.0-beta.1-portable.exe) (portable) | The same, for Windows |
+| <img src="docs/icons/windows.svg" alt="" width="16" height="16"> Windows on ARM (ARM64 laptops, Windows 11); not yet tried on real hardware ([help wanted](#windows-on-arm-help-wanted)) | [`koalino-windows-arm64-1.0.0-beta.1-setup.exe`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-windows-arm64-1.0.0-beta.1-setup.exe) (installer) or [`koalino-windows-arm64-1.0.0-beta.1-portable.exe`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-windows-arm64-1.0.0-beta.1-portable.exe) (portable) | The same, for Windows on ARM (transcription on the CPU) |
+| <img src="docs/icons/apple.svg" alt="" width="16" height="16"> macOS desktop (Intel and Apple silicon, macOS 12 or newer) | [`koalino-macos-universal-1.0.0-beta.1.zip`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-macos-universal-1.0.0-beta.1.zip) | The same, for Mac, built on GitHub Actions; untested on real Macs and paused ([help wanted](#apple-devices-help-wanted)); on Intel Macs without speaker diarization |
+| <img src="docs/icons/android.svg" alt="" width="16" height="16"> Android (64-bit ARM) | [`koalino-android-arm64-1.0.0-beta.1.apk`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-android-arm64-1.0.0-beta.1.apk) | The app with Whisper `base` and the diarization models |
+| <img src="docs/icons/linux.svg" alt="" width="16" height="16"> Linux server (x86_64): Debian 13+, Ubuntu 24.04+, Fedora, openSUSE | [`koalino-server_1.0.0.beta.1_amd64.deb`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-server_1.0.0.beta.1_amd64.deb), [`koalino-server-1.0.0.beta.1-1.x86_64.rpm`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-server-1.0.0.beta.1-1.x86_64.rpm) or [`koalino-server-linux-x86_64-1.0.0-beta.1.tar.gz`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-server-linux-x86_64-1.0.0-beta.1.tar.gz) | `daemon` (HTTP API and sync), `cli`, `dashboard` (web UI), the browser extension's host, and the models; the `.deb` and `.rpm` install them as a systemd service |
+| <img src="docs/icons/googlechrome.svg" alt="" width="16" height="16"> Chrome, Edge, Chromium | [`koalino-browser-extension-chromium-1.0.0-beta.1.zip`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-browser-extension-chromium-1.0.0-beta.1.zip) | The browser extension, to load unpacked |
+| <img src="docs/icons/firefoxbrowser.svg" alt="" width="16" height="16"> Firefox (140 or newer) | [Koalino on Firefox Add-ons](https://addons.mozilla.org/addon/66e641dc7c544efb8b82/) or [`koalino-browser-extension-firefox-1.0.0-beta.1.xpi`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-browser-extension-firefox-1.0.0-beta.1.xpi) | The browser extension. Firefox Add-ons keeps it up to date, but gets each new version only after Mozilla reviews it. The `.xpi`, also signed by Mozilla, is always the newest version |
 
 ## Install
 
@@ -118,17 +118,17 @@ with their SHA-256 sums in `SHA256SUMS.txt`.
 The `.deb` and `.rpm` put Koalino in the applications menu and `koalino` on the path:
 
 ```sh
-sudo apt install ./koalino_0.2.0.preview.2_amd64.deb      # Debian, Ubuntu
-sudo dnf install ./koalino-0.2.0.preview.2-1.x86_64.rpm   # Fedora (openSUSE: sudo zypper install)
-flatpak install --user koalino-x86_64-0.2.0.flatpak       # any distribution with Flatpak (ARM64: koalino-arm64-0.2.0.flatpak)
+sudo apt install ./koalino_1.0.0.beta.1_amd64.deb             # Debian, Ubuntu
+sudo dnf install ./koalino-1.0.0.beta.1-1.x86_64.rpm          # Fedora (openSUSE: sudo zypper install)
+flatpak install --user koalino-x86_64-1.0.0-beta.1.flatpak    # any distribution with Flatpak (ARM64: koalino-arm64-1.0.0-beta.1.flatpak)
 ```
 
 Or unpack the tarball anywhere:
 
 ```sh
 sudo apt install libgtk-3-0t64 libasound2t64 libstdc++6   # usually present on a desktop
-tar -xzf koalino-linux-x86_64-0.2.0.tar.gz
-koalino-linux-x86_64-0.2.0/note_taker_ui
+tar -xzf koalino-linux-x86_64-1.0.0-beta.1.tar.gz
+koalino-linux-x86_64-1.0.0-beta.1/note_taker_ui
 ```
 
 Koalino keeps its encryption key in the desktop keychain (GNOME Keyring, KWallet). Without one,
@@ -137,11 +137,11 @@ start it with `NOTE_TAKER_ENCRYPTION_PASSPHRASE` set. Data lives in
 
 ### Windows
 
-Run `koalino-windows-x86_64-0.2.0-setup.exe`. It installs Koalino for your user only, with no
+Run `koalino-windows-x86_64-1.0.0-beta.1-setup.exe`. It installs Koalino for your user only, with no
 administrator rights, into `%LOCALAPPDATA%\Programs\Koalino`, with Start menu and desktop shortcuts;
-uninstall it from **Settings → Apps** (your meetings are kept). The preview is not code signed, so
+uninstall it from **Settings → Apps** (your meetings are kept). The beta is not code signed, so
 SmartScreen may warn: choose **More info → Run anyway**. To run Koalino without installing it, run
-`koalino-windows-x86_64-0.2.0-portable.exe`: the first time it unpacks Koalino into a folder
+`koalino-windows-x86_64-1.0.0-beta.1-portable.exe`: the first time it unpacks Koalino into a folder
 beside itself (or into `%LOCALAPPDATA%\Koalino Portable` if it can't write there), then it starts
 Koalino at once. It adds no shortcuts and no uninstaller; delete the `.exe` and its folder to
 remove it. Windows may ask once to let Koalino use the network, for syncing with your other
@@ -164,7 +164,7 @@ If you have a Windows on ARM laptop (Snapdragon X Elite or X Plus, 8cx, or simil
 Open an issue or comment on [#179](https://github.com/capannone-dev/koalino/issues/179). Useful
 help, from smallest to largest:
 
-- install the `koalino-windows-arm64-…` preview, record a short meeting, and report what works and
+- install the `koalino-windows-arm64-…` beta, record a short meeting, and report what works and
   what doesn't;
 - try the Vulkan build from the branch above (its CI run publishes the zip) and compare how long
   the same recording takes to transcribe with and without it;
@@ -172,14 +172,14 @@ help, from smallest to largest:
 
 ### macOS
 
-Unzip `koalino-macos-universal-0.2.0.zip` and drag **Koalino** into Applications. The preview is
+Unzip `koalino-macos-universal-1.0.0-beta.1.zip` and drag **Koalino** into Applications. The beta is
 not notarized by Apple, so the first start is blocked: open it once, then go to **System Settings →
 Privacy & Security** and choose **Open Anyway**. Koalino asks for the microphone the first time it
 records, and keeps its key in the login Keychain. Data lives in
 `~/Library/Application Support/io.github.capannone-dev.koalino/`. For the browser extension, run
 `/Applications/Koalino.app/Contents/MacOS/browser-host install` in Terminal.
 
-Limits of this preview: on Intel Macs recordings are transcribed but not split by speaker, because
+Limits of this beta: on Intel Macs recordings are transcribed but not split by speaker, because
 ONNX Runtime, which diarization uses, no longer ships for Intel Macs. Capturing the computer's own
 sound is not available on macOS yet. The core (transcription, Keychain, database) was tested on an
 Intel Mac; the window itself and the Apple silicon build have not been tried on real hardware yet.
@@ -225,8 +225,8 @@ The `.deb` and `.rpm` install the server as a systemd service, running as its ow
 user, with the meetings in `/var/lib/koalino`. Installing starts nothing:
 
 ```sh
-sudo apt install ./koalino-server_0.2.0.preview.2_amd64.deb     # Debian, Ubuntu
-sudo dnf install ./koalino-server-0.2.0.preview.2-1.x86_64.rpm  # Fedora (openSUSE: sudo zypper install)
+sudo apt install ./koalino-server_1.0.0.beta.1_amd64.deb     # Debian, Ubuntu
+sudo dnf install ./koalino-server-1.0.0.beta.1-1.x86_64.rpm  # Fedora (openSUSE: sudo zypper install)
 sudoedit /etc/koalino/server.env                 # optional: passphrase, device name, language
 sudo systemctl enable --now koalino-daemon       # API on 127.0.0.1:8080
 sudo systemctl enable --now koalino-dashboard    # web UI on http://localhost:3000 (needs Node.js 20+)
@@ -241,7 +241,7 @@ Or unpack the tarball and start the programs yourself:
 
 ```sh
 sudo apt install libstdc++6 nodejs        # Node.js 20 or newer, for the dashboard only
-tar -xzf koalino-server-linux-x86_64-0.2.0.tar.gz && cd koalino-server-linux-x86_64-0.2.0
+tar -xzf koalino-server-linux-x86_64-1.0.0-beta.1.tar.gz && cd koalino-server-linux-x86_64-1.0.0-beta.1
 export NOTE_TAKER_ENCRYPTION_PASSPHRASE='…'   # or rely on the system keychain
 ./daemon &                                # API on 127.0.0.1:8080
 ./dashboard &                             # web UI: open http://localhost:3000
@@ -264,7 +264,7 @@ service and the other settings, see [`server/README.md`](server/README.md) and
 3. Firefox: open [Koalino on Firefox Add-ons](https://addons.mozilla.org/addon/66e641dc7c544efb8b82/) and press **Add to Firefox**.
    While Mozilla is still reviewing a new version, the add-ons site offers the previous one; for
    the newest, download the release's signed
-   [`.xpi`](https://github.com/capannone-dev/koalino/releases/download/v0.2.0-preview.2/koalino-browser-extension-firefox-0.2.0.xpi),
+   [`.xpi`](https://github.com/capannone-dev/koalino/releases/download/v1.0.0-beta.1/koalino-browser-extension-firefox-1.0.0-beta.1.xpi),
    open it in Firefox (drag it onto the window, or **Add-ons → ⚙ → Install Add-on From File**) and
    press **Add**.
    Chrome, Edge or Chromium: unzip the extension, open `chrome://extensions` (`edge://extensions`),
