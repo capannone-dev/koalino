@@ -12,8 +12,9 @@
 ; its folder removes it. Meetings are kept where the installed app keeps them
 ; (%APPDATA%\capannone-dev\Koalino), so both see the same meetings.
 ;
-; Defines expected from the command line: VERSION (e.g. 0.2.0), ARCH (x86_64 or arm64), SOURCE_DIR
-; (the release folder), OUTPUT (the .exe's path), ICON (app_icon.ico).
+; Defines expected from the command line: VERSION (e.g. 1.0.0-beta.1), NUMERIC_VERSION (VERSION
+; without its pre-release part, e.g. 1.0.0, for Windows' version resource), ARCH (x86_64 or
+; arm64), SOURCE_DIR (the release folder), OUTPUT (the .exe's path), ICON (app_icon.ico).
 
 Unicode true
 SetCompressor /SOLID lzma
@@ -38,7 +39,7 @@ BrandingText "${APP_NAME} ${VERSION} (portable)"
 ShowInstDetails nevershow
 AutoCloseWindow true
 
-VIProductVersion "${VERSION}.0"
+VIProductVersion "${NUMERIC_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"

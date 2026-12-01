@@ -39,9 +39,14 @@ source_dir=$(find "$work" -mindepth 1 -maxdepth 1 -type d | head -n 1)
 # NSIS shows the license page as plain text with Windows line endings.
 sed 's/$/\r/' "$repo/LICENSE" >"$work/LICENSE.txt"
 
+# Windows' version resource takes only numbers: 1.0.0-beta.1 is stamped 1.0.0.0, and the
+# installer's pages and Settings > Apps show the full version.
+numeric_version=${version%%-*}
+
 installer=$output/koalino-windows-$arch-$version-setup.exe
 makensis -V2 \
   -DVERSION="$version" \
+  -DNUMERIC_VERSION="$numeric_version" \
   -DARCH="$arch" \
   -DSOURCE_DIR="$source_dir" \
   -DOUTPUT="$installer" \
@@ -53,6 +58,7 @@ echo "installer: $installer"
 portable=$output/koalino-windows-$arch-$version-portable.exe
 makensis -V2 \
   -DVERSION="$version" \
+  -DNUMERIC_VERSION="$numeric_version" \
   -DARCH="$arch" \
   -DSOURCE_DIR="$source_dir" \
   -DOUTPUT="$portable" \

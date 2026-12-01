@@ -10,7 +10,7 @@ import 'package:note_taker_ui/presentation/koalino_logo.dart';
 const String appName = 'Koalino';
 
 /// The version shown in About; a test checks it against `pubspec.yaml`.
-const String appVersion = '0.2.0';
+const String appVersion = '1.0.0-beta.1';
 
 /// The license notice, as the GPL asks interactive programs to show it. It stays in English, the
 /// language of the license itself (#124).

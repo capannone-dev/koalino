@@ -6,9 +6,10 @@
 ; uninstaller in Settings > Apps. Uninstalling removes the program, its shortcuts and the browser
 ; extension's registration, and keeps the user's meetings in %APPDATA%\capannone-dev\Koalino.
 ;
-; Defines expected from the command line: VERSION (e.g. 0.2.0), ARCH (x86_64 or arm64, the app's
-; architecture), SOURCE_DIR (the release folder), OUTPUT (the installer's path), ICON
-; (app_icon.ico), LICENSE_FILE (LICENSE as text).
+; Defines expected from the command line: VERSION (e.g. 1.0.0-beta.1), NUMERIC_VERSION (VERSION
+; without its pre-release part, e.g. 1.0.0, for Windows' version resource), ARCH (x86_64 or
+; arm64, the app's architecture), SOURCE_DIR (the release folder), OUTPUT (the installer's path),
+; ICON (app_icon.ico), LICENSE_FILE (LICENSE as text).
 ;
 ; It first checks that the computer can run the build it carries (architecture-check.nsh, #176).
 
@@ -34,7 +35,7 @@ InstallDir "$LOCALAPPDATA\Programs\Koalino"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
 BrandingText "${APP_NAME} ${VERSION}"
 
-VIProductVersion "${VERSION}.0"
+VIProductVersion "${NUMERIC_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"
