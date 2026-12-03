@@ -2,7 +2,8 @@
 // rewrite it with the default connection or another one, and the meeting's own prompt, which
 // replaces the Settings prompt for this meeting only. The owner can also edit the summary's text,
 // or write one by hand (#96); an edited summary is never replaced automatically. A summary
-// downloads as PDF, plain text, Word or Markdown (#130).
+// downloads as PDF, plain text, Word or Markdown (#130), by default with the meeting's pictures
+// after it (#219).
 
 "use client";
 
@@ -69,6 +70,8 @@ export function MeetingSummaryPanel({
     connections?.find((connection) => connection.is_default)?.id ?? connections?.[0]?.id ?? ""
   );
   const [prompt, setPrompt] = useState(meetingPrompt);
+  /** Whether downloads include the meeting's pictures (#219); on by default. */
+  const [includePictures, setIncludePictures] = useState(true);
   const [editingPrompt, setEditingPrompt] = useState<string | null>(null);
   const [editingText, setEditingText] = useState<string | null>(null);
   const textFieldId = useId();
@@ -101,7 +104,7 @@ export function MeetingSummaryPanel({
     setBusy(true);
     setMessage(null);
     try {
-      const download = await fetchSummaryExport(meetingId, format);
+      const download = await fetchSummaryExport(meetingId, format, { pictures: includePictures, picturesHeading: t("pictures") });
       saveFile(download.blob, download.fileName);
       setMessage(t("downloaded", { fileName: download.fileName }));
     } catch (error) {
@@ -175,9 +178,13 @@ export function MeetingSummaryPanel({
             <button type="button" className={buttonClass} disabled={busy} onClick={() => setEditingText(current.text)}>{t("editSummary")}</button>
             <div role="group" aria-labelledby={`${meetingId}-summary-export`} className="flex flex-wrap items-center gap-2">
               <span id={`${meetingId}-summary-export`} className="text-sm font-semibold">{t("exportAs")}</span>
+              <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" className="size-4 accent-current" checked={includePictures} onChange={(event) => setIncludePictures(event.target.checked)} />
+                {t("includePictures")}
+              </label>
               {exportFormats.map(({ format, label }) => (
                 <button key={format} type="button" className={buttonClass} disabled={busy} onClick={() => void exportAs(format)}>
-                  {label ?? t("plainText")}
+                  {format === "md" && includePictures ? t("markdownWithPictures") : label ?? t("plainText")}
                 </button>
               ))}
             </div>

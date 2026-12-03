@@ -30,7 +30,7 @@ default, edits the summary prompt template, turns automatic summaries on or off 
 the connection that writes the summaries paired devices ask for (#107), all through
 `lib/llm-api.ts`. `meeting-summary-panel.tsx` shows a meeting's stored summary, writes one
 with a chosen connection and edits the meeting's own prompt, and downloads the summary as PDF,
-plain text, Word or Markdown (#130).
+plain text, Word or Markdown (#130), by default with the meeting's pictures (#219).
 `meeting-notes.tsx` (#96) shows a meeting's Markdown notes as written and edits them in a text
 field (`lib/edits-api.ts`, `PUT /api/meetings/{id}/notes`). `meeting-summary-panel.tsx` also edits
 the summary's text, or takes one written by hand ("Written by you."). `meeting-transcript.tsx`,

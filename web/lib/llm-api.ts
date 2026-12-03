@@ -156,6 +156,13 @@ export type SummaryExportFormat = "pdf" | "txt" | "docx" | "md";
 export type SummaryDownload = { fileName: string; blob: Blob };
 
 /**
+ * Adds the meeting's pictures after the summary (#219), under `picturesHeading` in the reader's
+ * language. Markdown then downloads as a zip of the `.md` file and an `images/` folder; plain
+ * text never has pictures.
+ */
+export type SummaryExportOptions = { pictures: boolean; picturesHeading: string };
+
+/**
  * Reads the download name from `Content-Disposition`: the UTF-8 `filename*`, else `filename`.
  *
  * Outputs: the name, or `fallback` when there is none. Side effects: none.
@@ -174,17 +181,29 @@ function downloadName(disposition: string, fallback: string): string {
 
 /**
  * Downloads a meeting's summary as a file
- * (`GET /api/meetings/{id}/summary/export?format=…`, #130).
+ * (`GET /api/meetings/{id}/summary/export?format=…&pictures=…&pictures_heading=…`, #130, #219).
  *
- * Outputs: the file and the name the daemon gave it (`<title> - summary.<ext>`). Throws
- * `LlmApiError` (`no_summary`, `meeting_not_found`, `export_failed`, `network`, …).
+ * Inputs: the meeting, the format, and optionally the pictures option (none by default).
+ * Outputs: the file and the name the daemon gave it (`<title> - summary.<ext>`, `.zip` for
+ * Markdown with pictures). Throws `LlmApiError` (`no_summary`, `meeting_not_found`,
+ * `export_failed`, `network`, …).
  * Side effects: none on the daemon.
  */
-export async function fetchSummaryExport(meetingId: string, format: SummaryExportFormat): Promise<SummaryDownload> {
+export async function fetchSummaryExport(
+  meetingId: string,
+  format: SummaryExportFormat,
+  options?: SummaryExportOptions
+): Promise<SummaryDownload> {
+  const query = new URLSearchParams({ format });
+  if (options?.pictures) {
+    query.set("pictures", "true");
+    query.set("pictures_heading", options.picturesHeading);
+  }
+  const withPictures = options?.pictures === true && format === "md";
   let response: Response;
   try {
     response = await fetch(
-      `${apiBaseUrl}/api/meetings/${encodeURIComponent(meetingId)}/summary/export?format=${format}`,
+      `${apiBaseUrl}/api/meetings/${encodeURIComponent(meetingId)}/summary/export?${query.toString()}`,
       { cache: "no-store" }
     );
   } catch {
@@ -194,7 +213,7 @@ export async function fetchSummaryExport(meetingId: string, format: SummaryExpor
     const body = (await response.json().catch(() => ({}))) as { error_code?: unknown };
     throw new LlmApiError(typeof body.error_code === "string" ? body.error_code : "server", response.status);
   }
-  const fileName = downloadName(response.headers.get("content-disposition") ?? "", `summary.${format}`);
+  const fileName = downloadName(response.headers.get("content-disposition") ?? "", `summary.${withPictures ? "zip" : format}`);
   return { fileName, blob: await response.blob() };
 }
 

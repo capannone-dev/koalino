@@ -119,14 +119,26 @@ test("the summary downloads as PDF, plain text, Word or Markdown (#130)", async 
 
   const group = screen.getByRole("group", { name: "Export as" });
   expect(group).toBeInTheDocument();
-  for (const name of ["PDF", "Plain text", "Word", "Markdown"]) {
+  for (const name of ["PDF", "Plain text", "Word", "Markdown + pictures (.zip)"]) {
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
   }
+  const pictures = screen.getByRole("checkbox", { name: "Include pictures" });
+  expect(pictures).toBeChecked();
   fireEvent.click(screen.getByRole("button", { name: "Word" }));
 
   expect(await screen.findByText("Downloaded Budget - summary.docx.")).toBeInTheDocument();
-  expect(api.fetchSummaryExport).toHaveBeenCalledWith("m-1", "docx");
+  expect(api.fetchSummaryExport).toHaveBeenCalledWith("m-1", "docx", { pictures: true, picturesHeading: "Pictures" });
   expect(saveFile).toHaveBeenCalledWith(blob, "Budget - summary.docx");
+});
+
+test("pictures can be left out, and Markdown says it comes as a zip with them (#219)", async () => {
+  vi.mocked(api.fetchSummaryExport).mockResolvedValue({ fileName: "Budget - summary.md", blob: new Blob(["x"]) });
+  render(<MeetingSummaryPanel meetingId="m-1" summary={written} meetingPrompt={null} connections={[]} defaultTemplate="T" saveFile={vi.fn()} />);
+  expect(screen.getByRole("button", { name: "Markdown + pictures (.zip)" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Include pictures" }));
+  fireEvent.click(screen.getByRole("button", { name: "Markdown" }));
+  expect(await screen.findByText("Downloaded Budget - summary.md.")).toBeInTheDocument();
+  expect(api.fetchSummaryExport).toHaveBeenCalledWith("m-1", "md", { pictures: false, picturesHeading: "Pictures" });
 });
 
 test("a failed download is explained, and without a summary there is nothing to export", async () => {
