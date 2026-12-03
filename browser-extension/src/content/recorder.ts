@@ -76,8 +76,16 @@ export class MeetingRecorder {
   private stopped = false;
   private sentChunks = 0;
   private sentSlides = 0;
-  /** When the slide awaiting `sendSlide` settled, in meeting time. */
-  private pendingSlideMs: number | null = null;
+  /** When the slide on screen first settled, in meeting time; `null` before the first slide. */
+  private shownSlideMs: number | null = null;
+  /** Whether a picture of the slide on screen was asked for and `sendSlide` should take it. */
+  private awaitingSlide = false;
+  /**
+   * The latest picture of the slide on screen, not sent yet (#222): it is sent once the next
+   * slide comes, the share ends or the recording stops, so a slide that grew (a build, a paused
+   * video) is sent once, complete.
+   */
+  private heldSlide: { timestampMs: number; image: string } | null = null;
 
   /** Starts the recording and announces the meeting. Side effects: Sends `meeting`. */
   constructor(
@@ -159,34 +167,53 @@ export class MeetingRecorder {
   }
 
   /**
-   * Offers the signature of a screen-share frame (`signatureOf`, computed by the page hook; call
+   * Offers the signature of a screen-share frame (`slideSignatureOf`, computed by the page hook; call
    * about once a second while a share is shown).
    *
-   * Inputs: The signature. Outputs: `true` when the share changed and settled, so that frame
-   * should be sent with `sendSlide`. Side effects: Remembers when it settled.
+   * Inputs: The signature (`slideSignatureOf`). Outputs: `true` when a new slide settled or the
+   * shown one grew, so a picture of this frame should be handed to `sendSlide`. Side effects: On a
+   * new slide, sends the previous slide's held picture and remembers when the new one settled.
    */
   offerShareSignature(signature: ArrayLike<number>): boolean {
-    if (this.stopped || !this.slides.offer(Float32Array.from(signature))) return false;
-    this.pendingSlideMs = this.elapsedMs();
+    if (this.stopped) return false;
+    const decision = this.slides.offer(Float32Array.from(signature));
+    if (decision === null) return false;
+    if (decision === "new") {
+      this.sendHeldSlide();
+      this.shownSlideMs = this.elapsedMs();
+    }
+    this.awaitingSlide = true;
     return true;
   }
 
   /**
-   * Sends the slide asked for by `offerShareSignature`, stamped with when it settled.
+   * Takes the picture asked for by `offerShareSignature` as the slide's latest; it is sent later
+   * (see `heldSlide`), stamped with when the slide first settled.
    *
-   * Inputs: The cropped slide as base64 JPEG. Side effects: Sends it once; otherwise nothing.
+   * Inputs: The cropped slide as base64 JPEG ("" when it could not be read: the earlier picture
+   * stays). Side effects: Holds it; a picture nobody asked for is dropped.
    */
   sendSlide(imageBase64: string): void {
-    const timestampMs = this.pendingSlideMs;
-    this.pendingSlideMs = null;
-    if (this.stopped || timestampMs === null || imageBase64 === "") return;
-    this.sentSlides += 1;
-    this.ports.send({ type: "slide", timestampMs, image: imageBase64 });
+    const timestampMs = this.shownSlideMs;
+    const asked = this.awaitingSlide;
+    this.awaitingSlide = false;
+    if (this.stopped || !asked || timestampMs === null || imageBase64 === "") return;
+    this.heldSlide = { timestampMs, image: imageBase64 };
   }
 
-  /** A new share started: the next settled frame is kept even if it looks like the last. */
+  /** The share ended or a new one started: sends the held slide and starts afresh. */
   resetSlides(): void {
+    this.sendHeldSlide();
     this.slides.reset();
+  }
+
+  /** Sends the held slide picture, if any. Side effects: Sends a `slide` message. */
+  private sendHeldSlide(): void {
+    const held = this.heldSlide;
+    this.heldSlide = null;
+    if (!held || this.stopped) return;
+    this.sentSlides += 1;
+    this.ports.send({ type: "slide", timestampMs: held.timestampMs, image: held.image });
   }
 
   /** Whether Teams transcription was seen during the recording. */
@@ -196,7 +223,8 @@ export class MeetingRecorder {
 
   /** Counts for the popup. */
   counts(): { audioChunks: number; slides: number; captions: number } {
-    return { audioChunks: this.sentChunks, slides: this.sentSlides, captions: this.captions.cues().length };
+    const slides = this.sentSlides + (this.heldSlide ? 1 : 0);
+    return { audioChunks: this.sentChunks, slides, captions: this.captions.cues().length };
   }
 
   /**
@@ -222,6 +250,7 @@ export class MeetingRecorder {
   /** Flushes the audio, then sends the captions and the live transcript; stops the recorder. */
   private sendCollected(): void {
     for (const timing of this.tracks.values()) timing.chunker.flush();
+    this.sendHeldSlide();
     this.stopped = true;
     if (!this.captions.isEmpty()) {
       this.ports.send({

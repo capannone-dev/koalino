@@ -40,7 +40,7 @@
 import { callActivity, remoteAudioTracks } from "../lib/callSignal";
 import { resampleTo16k } from "../lib/pcm";
 import { ShareCandidate, ShareTracker, screenContentStats } from "../lib/screenShare";
-import { findSlideBox, signatureOf } from "../lib/slides";
+import { Box, findSlideBox, signatureOf, slideSignatureOf } from "../lib/slides";
 import { claimHookGeneration, observeConnections, sentMicrophone } from "../lib/sentMicrophone";
 import { embeddedInTeams } from "../lib/siteAccess";
 import { serviceForHost } from "../lib/sites";
@@ -425,8 +425,44 @@ function analyseShare(): void {
   if (!canvasContext) return;
   canvasContext.drawImage(video, 0, 0, width, height);
   const pixels = canvasContext.getImageData(0, 0, width, height);
-  const signature = signatureOf({ width, height, data: pixels.data });
+  const signature = slideSignatureOf({ width, height, data: pixels.data }, roughSlideBox(frameCanvas));
   post({ source: HOOK_SOURCE, kind: "share-frame", present: true, signature: Array.from(signature) });
+}
+
+/**
+ * Width of the copy `roughSlideBox` searches: finding the slide in a full 1920-pixel frame takes
+ * 30–50 ms, too long for the page every second; this copy takes a few.
+ */
+const BOX_SEARCH_WIDTH = 640;
+let boxCanvas: HTMLCanvasElement | null = null;
+
+/**
+ * Finds the slide in `source` (`findSlideBox`) on a smaller copy, for the slide signature (#222).
+ *
+ * Inputs: The drawn frame. Outputs: The slide's box in `source`'s pixels, or `null` for the whole
+ * frame. Side effects: Redraws `boxCanvas`.
+ */
+function roughSlideBox(source: HTMLCanvasElement): Box | null {
+  const scale = Math.min(1, BOX_SEARCH_WIDTH / source.width);
+  const width = Math.max(1, Math.round(source.width * scale));
+  const height = Math.max(1, Math.round(source.height * scale));
+  boxCanvas ??= document.createElement("canvas");
+  if (boxCanvas.width !== width || boxCanvas.height !== height) {
+    boxCanvas.width = width;
+    boxCanvas.height = height;
+  }
+  const context = boxCanvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return null;
+  context.drawImage(source, 0, 0, width, height);
+  const box = findSlideBox({ width, height, data: context.getImageData(0, 0, width, height).data });
+  if (!box) return null;
+  const clamp = (value: number, limit: number) => Math.min(limit, Math.max(0, Math.round(value / scale)));
+  return {
+    left: clamp(box.left, source.width),
+    top: clamp(box.top, source.height),
+    right: clamp(box.right, source.width),
+    bottom: clamp(box.bottom, source.height),
+  };
 }
 
 /**

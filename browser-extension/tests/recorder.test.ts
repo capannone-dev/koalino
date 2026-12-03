@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { MeetingRecorder, RecorderPorts, ownerParticipantId } from "../src/content/recorder";
 import { HostMessage } from "../src/lib/messages";
+import { slideSignatureOf } from "../src/lib/slides";
 
 /** A recorder with a controllable clock and the messages it sent. */
 function recorderFixture() {
@@ -22,6 +23,25 @@ function recorderFixture() {
       clock += ms;
     },
   };
+}
+
+/**
+ * A share frame's signature as the page hook computes it (`slideSignatureOf`): a slide of one
+ * grey `level` with a title and `lines` text lines.
+ */
+function slideSignature(level: number, lines = 0): number[] {
+  const width = 320;
+  const height = 180;
+  const data = new Uint8ClampedArray(width * height * 4).fill(level);
+  const ink = level > 128 ? 20 : 235;
+  const bar = (top: number, right: number, barHeight: number) => {
+    for (let y = top; y < top + barHeight; y += 1) {
+      for (let x = 20; x < right; x += 1) data.set([ink, ink, ink, 255], (y * width + x) * 4);
+    }
+  };
+  bar(12, 150, 10);
+  for (let line = 0; line < lines; line += 1) bar(60 + line * 24, 200, 8);
+  return Array.from(slideSignatureOf({ width, height, data }, null));
 }
 
 /** One second of audio at `level`. */
@@ -160,18 +180,85 @@ describe("MeetingRecorder", () => {
     expect(audio?.type === "audio" && audio.timestampMs).toBe(90_000);
   });
 
-  it("keeps a slide once the share settles, stamped when it settled", () => {
+  it("holds a settled slide's picture and sends it, stamped when it first settled, when the next slide comes (#222)", () => {
     const { sent, recorder, advance } = recorderFixture();
-    const signature = new Array<number>(32 * 18).fill(200);
-    expect(recorder.offerShareSignature(signature)).toBe(false);
+    const first = slideSignature(200);
+    const second = slideSignature(40);
+    expect(recorder.offerShareSignature(first)).toBe(false);
     advance(1_000);
-    expect(recorder.offerShareSignature(signature)).toBe(true);
-    expect(recorder.offerShareSignature(signature)).toBe(false);
-    advance(500);
+    expect(recorder.offerShareSignature(first)).toBe(true);
     recorder.sendSlide("/9j/AA==");
-    const slides = sent.filter((message) => message.type === "slide");
-    expect(slides).toEqual([{ type: "slide", timestampMs: 1_000, image: "/9j/AA==" }]);
+    expect(recorder.offerShareSignature(first)).toBe(false);
+    expect(sent.filter((message) => message.type === "slide")).toHaveLength(0);
     expect(recorder.counts().slides).toBe(1);
+
+    advance(5_000);
+    recorder.offerShareSignature(second);
+    advance(1_000);
+    expect(recorder.offerShareSignature(second)).toBe(true);
+    expect(sent.filter((message) => message.type === "slide")).toEqual([
+      { type: "slide", timestampMs: 1_000, image: "/9j/AA==" },
+    ]);
+    recorder.sendSlide("/9j/BB==");
+    expect(recorder.counts().slides).toBe(2);
+  });
+
+  it("sends the latest picture of a slide that grew, with the time it first appeared (#222)", () => {
+    const { sent, recorder, advance } = recorderFixture();
+    const twoLines = slideSignature(255, 2);
+    const threeLines = slideSignature(255, 3);
+    recorder.offerShareSignature(twoLines);
+    advance(1_000);
+    expect(recorder.offerShareSignature(twoLines)).toBe(true);
+    recorder.sendSlide("/9j/AA==");
+    advance(4_000);
+    recorder.offerShareSignature(threeLines);
+    advance(1_000);
+    expect(recorder.offerShareSignature(threeLines)).toBe(true);
+    recorder.sendSlide("/9j/BB==");
+    recorder.stop();
+    expect(sent.filter((message) => message.type === "slide")).toEqual([
+      { type: "slide", timestampMs: 1_000, image: "/9j/BB==" },
+    ]);
+    expect(recorder.counts().slides).toBe(1);
+  });
+
+  it("sends the held slide when the share ends, and when the page goes away (#222)", () => {
+    const { sent, recorder, advance } = recorderFixture();
+    const first = slideSignature(200);
+    recorder.offerShareSignature(first);
+    advance(1_000);
+    recorder.offerShareSignature(first);
+    recorder.sendSlide("/9j/AA==");
+    recorder.resetSlides();
+    expect(sent.filter((message) => message.type === "slide")).toHaveLength(1);
+
+    recorder.offerShareSignature(first);
+    advance(1_000);
+    recorder.offerShareSignature(first);
+    recorder.sendSlide("/9j/BB==");
+    recorder.interrupt();
+    expect(sent.filter((message) => message.type === "slide")).toEqual([
+      { type: "slide", timestampMs: 1_000, image: "/9j/AA==" },
+      { type: "slide", timestampMs: 2_000, image: "/9j/BB==" },
+    ]);
+  });
+
+  it("keeps the earlier picture when encoding the newer one failed", () => {
+    const { sent, recorder, advance } = recorderFixture();
+    const first = slideSignature(200);
+    recorder.offerShareSignature(first);
+    advance(1_000);
+    recorder.offerShareSignature(first);
+    recorder.sendSlide("/9j/AA==");
+    recorder.offerShareSignature(slideSignature(200, 3));
+    advance(1_000);
+    recorder.offerShareSignature(slideSignature(200, 3));
+    recorder.sendSlide("");
+    recorder.stop();
+    expect(sent.filter((message) => message.type === "slide")).toEqual([
+      { type: "slide", timestampMs: 1_000, image: "/9j/AA==" },
+    ]);
   });
 
   it("sends no slide that was not asked for", () => {

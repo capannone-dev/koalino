@@ -4410,3 +4410,32 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   distinct.
 - The core's desktop detector (`slide_change_detector.rs`) has the same weakness, but no app
   adapter feeds it yet (`NoScreenShareDetector`), so it is unchanged.
+
+## 2026-12-03 — Slide capture keeps one picture per slide, recognised by its title (#222)
+
+- **Problem:** after the first #222 fix the owner still expected about 30 slides for the meeting,
+  not about 60. Replaying the meeting's frames through the 0.2.3 detector, one per second, kept
+  137: a video in a slide that pauses, or a full-screen clip, still looked like a new slide each
+  time it held still. Merging "small" changes on the 64×36 grid is not safe either: two different
+  text-only slides with the same layout differed in only 26 cells (3.6%), as little as a new
+  bullet line, because cell averages hardly see which words are written.
+- **Decision:** the signature (`slideSignatureOf`) is read inside the slide and gains a finer
+  160×10 band over the slide's top 22%, where titles sit. Frames of one slide changed at most 3
+  band cells; different titles, even one word apart, 24 or more. A settled frame whose title
+  stayed and whose grid changed in less than 12% is the **same slide grown** (a build, a paused
+  video): its picture replaces the slide's earlier one instead of becoming a new slide. Two
+  slides sharing a title differed in 17% or more of the grid in that meeting, so they stay apart.
+  Specks are now groups at most 3×3 cells (the cells are smaller inside the slide), the title
+  band also ignores specks (at most 6 band columns wide) and moving areas, so a full-screen video
+  moving where a title would sit is kept once.
+- **Sending:** the recorder holds the latest picture of the slide on screen and sends it, stamped
+  with when the slide first settled, when the next slide comes, the share ends or the recording
+  stops or is interrupted. The summary thus gets each build complete, once. A browser crash loses
+  the slide on screen at that moment; accepted.
+- **Cost:** finding the slide in a full 1920-pixel frame takes 30–50 ms, too long every second in
+  the meeting page, so the hook searches a 640-pixel copy for the signature; the saved picture
+  is still cropped at full size.
+- **Measured:** replaying the meeting's 226 saved frames: 137 slides with 0.2.3, 58–61 now, with
+  every distinct slide kept. Most of the rest are full-screen video clips and a slide whose large
+  video paused on different frames; in a live share playing videos are learned as moving areas,
+  so fewer are expected. To be confirmed on a live presentation.
