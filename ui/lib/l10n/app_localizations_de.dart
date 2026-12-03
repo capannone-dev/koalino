@@ -2843,6 +2843,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Zusammenfassung konnte nicht exportiert werden';
 
   @override
+  String get includePictures => 'Bilder einschließen';
+
+  @override
+  String get markdownWithPictures => 'Markdown + Bilder (.zip)';
+
+  @override
+  String get pictures => 'Bilder';
+
+  @override
   String get addAVoice => 'Stimme hinzufügen';
 
   @override

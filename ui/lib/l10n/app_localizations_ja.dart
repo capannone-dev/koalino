@@ -2668,6 +2668,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unableToExportTheSummary => '要約を書き出せませんでした';
 
   @override
+  String get includePictures => '画像を含める';
+
+  @override
+  String get markdownWithPictures => 'Markdown + 画像 (.zip)';
+
+  @override
+  String get pictures => '画像';
+
+  @override
   String get addAVoice => '声を追加';
 
   @override

@@ -2809,6 +2809,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unableToExportTheSummary => 'Impossible d\'exporter le résumé';
 
   @override
+  String get includePictures => 'Inclure les images';
+
+  @override
+  String get markdownWithPictures => 'Markdown + images (.zip)';
+
+  @override
+  String get pictures => 'Images';
+
+  @override
   String get addAVoice => 'Ajouter une voix';
 
   @override

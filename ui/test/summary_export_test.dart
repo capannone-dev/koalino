@@ -1,6 +1,6 @@
 // Verifies exporting a meeting's summary as PDF, plain text, Word or Markdown (#130): the save
 // dialog on desktops, the system picker on phones, the messages, and the Export menu on the
-// summary page.
+// summary page, with or without the meeting's pictures (#219).
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -22,13 +22,18 @@ final class FakeSummaryExportBridge implements SummaryExportBridge {
   final List<(String, SummaryExportFormat, String)> calls =
       <(String, SummaryExportFormat, String)>[];
 
+  /// The pictures options of each call: whether included, and the heading.
+  final List<(bool, String?)> pictureOptions = <(bool, String?)>[];
+
   /// When set, every export fails with this code.
   String? failWith;
 
   @override
   Future<MeetingExportResult> exportSummary(
-      String meetingId, SummaryExportFormat format, String outputPath) async {
+      String meetingId, SummaryExportFormat format, String outputPath,
+      {bool includePictures = false, String? picturesHeading}) async {
     calls.add((meetingId, format, outputPath));
+    pictureOptions.add((includePictures, picturesHeading));
     if (failWith case final String code) {
       return MeetingExportFailure(errorCode: code);
     }
@@ -100,6 +105,43 @@ void main() {
     expect(message, 'Exported to $chosen');
   });
 
+  test('pictures are included by default, under a translated heading',
+      () async {
+    final FakeSaver saver = FakeSaver(chosenPath: '${folder.path}/s.pdf');
+    final SummaryExportController controller = controllerWith(saver);
+    expect(controller.includePictures, isTrue);
+    await controller.exportSummary(
+        meetingId: 'm-1', title: 'Budget', format: SummaryExportFormat.pdf);
+    expect(bridge.pictureOptions.single, (true, 'Pictures'));
+  });
+
+  test('Markdown with pictures is suggested as a zip; without, as .md',
+      () async {
+    final FakeSaver saver = FakeSaver(chosenPath: '${folder.path}/s.zip');
+    final SummaryExportController controller = controllerWith(saver);
+    await controller.exportSummary(
+        meetingId: 'm-1',
+        title: 'Budget',
+        format: SummaryExportFormat.markdown);
+    controller.includePictures = false;
+    await controller.exportSummary(
+        meetingId: 'm-1',
+        title: 'Budget',
+        format: SummaryExportFormat.markdown);
+    expect(saver.suggestedNames,
+        <String>['Budget - Summary.zip', 'Budget - Summary.md']);
+    expect(bridge.pictureOptions.map(((bool, String?) options) => options.$1),
+        <bool>[true, false]);
+  });
+
+  test('plain text never asks for pictures', () async {
+    final FakeSaver saver = FakeSaver(chosenPath: '${folder.path}/s.txt');
+    await controllerWith(saver).exportSummary(
+        meetingId: 'm-1', title: 'Budget', format: SummaryExportFormat.text);
+    expect(bridge.pictureOptions.single.$1, isFalse);
+    expect(saver.suggestedNames, <String>['Budget - Summary.txt']);
+  });
+
   test('cancelling the save dialog exports nothing', () async {
     final String? message = await controllerWith(FakeSaver()).exportSummary(
         meetingId: 'm-1', title: 'Budget', format: SummaryExportFormat.pdf);
@@ -163,13 +205,21 @@ void main() {
     await tester.tap(find.byTooltip('Export'));
     await tester.pumpAndSettle();
     for (final String label in <String>[
+      'Include pictures',
       'PDF',
       'Plain text (.txt)',
       'Word (.docx)',
-      'Markdown (.md)'
+      'Markdown + pictures (.zip)'
     ]) {
       expect(find.text(label), findsOneWidget);
     }
+    // Unticking keeps the menu open and turns Markdown back into one file.
+    await tester.tap(find.text('Include pictures'));
+    await tester.pumpAndSettle();
+    expect(find.text('Markdown (.md)'), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget, reason: 'the menu stays open');
+    await tester.tap(find.text('Include pictures'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('PDF'));
     await tester.pump();
     // The fake bridge writes a real file; let that finish outside the fake clock.
@@ -183,6 +233,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(bridge.calls.single, ('m-1', SummaryExportFormat.pdf, chosen));
+    expect(bridge.pictureOptions.single, (true, 'Pictures'));
     expect(find.text('Exported to $chosen'), findsOneWidget);
   });
 

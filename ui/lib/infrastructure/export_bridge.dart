@@ -2,7 +2,8 @@
 // result where the owner chooses. On desktops the save dialog only picks a path and the core
 // writes there; on Android and iOS the dialog (the system document picker) takes the bytes.
 // On Android an export can also go straight to another app through the share sheet (#114).
-// A meeting's summary alone exports to PDF, text, Word or Markdown the same way (#130).
+// A meeting's summary alone exports to PDF, text, Word or Markdown the same way (#130), with
+// or without the meeting's pictures (#219).
 
 import 'dart:convert';
 import 'dart:ffi';
@@ -165,12 +166,23 @@ enum SummaryExportFormat {
   /// The file extension, without the dot.
   String get fileExtension => coreName;
 
-  /// The name shown in the Export menu.
-  String get label => switch (this) {
+  /// Whether the format can carry pictures (#219): all but plain text.
+  bool get carriesPictures => this != SummaryExportFormat.text;
+
+  /// The exported file's extension: `zip` for Markdown with pictures, which the core writes as
+  /// the `.md` file plus an `images/` folder (#219); otherwise `fileExtension`.
+  String exportedExtension({required bool withPictures}) =>
+      withPictures && this == SummaryExportFormat.markdown
+          ? 'zip'
+          : fileExtension;
+
+  /// The name shown in the Export menu; Markdown says when it becomes a zip (#219).
+  String labelFor({required bool withPictures}) => switch (this) {
         SummaryExportFormat.pdf => 'PDF',
         SummaryExportFormat.text => l10n.plainTextFile,
         SummaryExportFormat.word => 'Word (.docx)',
-        SummaryExportFormat.markdown => 'Markdown (.md)',
+        SummaryExportFormat.markdown =>
+          withPictures ? l10n.markdownWithPictures : 'Markdown (.md)',
       };
 }
 
@@ -178,10 +190,13 @@ enum SummaryExportFormat {
 abstract interface class SummaryExportBridge {
   /// Writes `meetingId`'s summary as `format` at `outputPath`.
   ///
+  /// Inputs: With `includePictures`, the meeting's pictures follow the summary under
+  /// `picturesHeading` (#219); Markdown is then written as a zip.
   /// Outputs: The written file, or the failure (`no_summary`, `meeting_not_found`, …).
   /// Side effects: Writes the file.
   Future<MeetingExportResult> exportSummary(
-      String meetingId, SummaryExportFormat format, String outputPath);
+      String meetingId, SummaryExportFormat format, String outputPath,
+      {bool includePictures = false, String? picturesHeading});
 }
 
 /// Calls `note_taker_export_summary` on a background isolate, since it writes synchronously.
@@ -190,10 +205,15 @@ final class RustSummaryExportBridge implements SummaryExportBridge {
 
   @override
   Future<MeetingExportResult> exportSummary(
-      String meetingId, SummaryExportFormat format, String outputPath) async {
+      String meetingId, SummaryExportFormat format, String outputPath,
+      {bool includePictures = false, String? picturesHeading}) async {
     final String coreFormat = format.coreName;
-    final String? responseJson = await Isolate.run(
-        () => _exportSummaryJson(meetingId, coreFormat, outputPath));
+    final String optionsJson = jsonEncode(<String, Object?>{
+      'include_pictures': includePictures,
+      'pictures_heading': picturesHeading,
+    });
+    final String? responseJson = await Isolate.run(() =>
+        _exportSummaryJson(meetingId, coreFormat, outputPath, optionsJson));
     return meetingExportResultFromJson(responseJson);
   }
 }
@@ -307,14 +327,44 @@ String? _exportMeetingJson(
     _callExportFunction(
         'note_taker_export_meeting', meetingId, format, optionsJson);
 
-/// Calls `note_taker_export_summary` (#130); runs inside the export isolate.
+/// Calls `note_taker_export_summary_with_options` (#130, #219); runs inside the export isolate.
 ///
+/// Inputs: The meeting, the core format name, the file to write, and the options JSON
+/// (`include_pictures`, `pictures_heading`).
 /// Outputs: The answer JSON, or `null` when the core returned none.
-/// Side effects: The core writes the file at `outputPath`.
+/// Side effects: The core writes the file at `outputPath`; native strings are freed here.
 String? _exportSummaryJson(
-        String meetingId, String format, String outputPath) =>
-    _callExportFunction(
-        'note_taker_export_summary', meetingId, format, outputPath);
+    String meetingId, String format, String outputPath, String optionsJson) {
+  final DynamicLibrary coreLibrary = _openCoreLibrary();
+  final _DartExportSummary exportSummary =
+      coreLibrary.lookupFunction<_NativeExportSummary, _DartExportSummary>(
+          'note_taker_export_summary_with_options');
+  final _DartFreeString freeString =
+      coreLibrary.lookupFunction<_NativeFreeString, _DartFreeString>(
+          'note_taker_free_string');
+  final Pointer<Utf8> nativeMeetingId = meetingId.toNativeUtf8();
+  final Pointer<Utf8> nativeFormat = format.toNativeUtf8();
+  final Pointer<Utf8> nativeOutputPath = outputPath.toNativeUtf8();
+  final Pointer<Utf8> nativeOptions = optionsJson.toNativeUtf8();
+  try {
+    final Pointer<Utf8> response = exportSummary(
+        nativeMeetingId, nativeFormat, nativeOutputPath, nativeOptions);
+    if (response == nullptr) {
+      return null;
+    }
+    try {
+      return response.toDartString();
+    } finally {
+      freeString(response);
+    }
+  } finally {
+    calloc
+      ..free(nativeMeetingId)
+      ..free(nativeFormat)
+      ..free(nativeOutputPath)
+      ..free(nativeOptions);
+  }
+}
 
 /// Calls a core export function that takes three strings and answers JSON.
 ///
@@ -362,6 +412,15 @@ typedef _NativeExportMeeting = Pointer<Utf8> Function(
 /// Represents the Dart callable form of `note_taker_export_meeting`.
 typedef _DartExportMeeting = Pointer<Utf8> Function(
     Pointer<Utf8> meetingId, Pointer<Utf8> format, Pointer<Utf8> options);
+
+/// Represents `char *note_taker_export_summary_with_options(const char *meeting_id,
+/// const char *format, const char *output_path, const char *options_json)` (#219).
+typedef _NativeExportSummary = Pointer<Utf8> Function(Pointer<Utf8> meetingId,
+    Pointer<Utf8> format, Pointer<Utf8> outputPath, Pointer<Utf8> options);
+
+/// Represents the Dart callable form of `note_taker_export_summary_with_options`.
+typedef _DartExportSummary = Pointer<Utf8> Function(Pointer<Utf8> meetingId,
+    Pointer<Utf8> format, Pointer<Utf8> outputPath, Pointer<Utf8> options);
 
 /// Represents `void note_taker_free_string(char *)`.
 typedef _NativeFreeString = Void Function(Pointer<Utf8> value);

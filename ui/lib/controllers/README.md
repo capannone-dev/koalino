@@ -97,7 +97,9 @@ or failed download is not retried until the next start.
 `summary_export_controller.dart` (#130) exports a meeting's summary as PDF, plain text, Word or
 Markdown like a meeting export: the save dialog on desktops, a private copy handed to the system
 picker and deleted on phones. The summary page shows it as an Export menu when
-`SummariesController.summaryExport` is set.
+`SummariesController.summaryExport` is set. Its `includePictures` (on by default, kept while the
+app runs) adds the meeting's pictures after the summary, except in plain text; Markdown is then
+suggested as a `.zip` (#219).
 
 `summaries_controller.dart` (#95) holds the AI settings and each meeting's summary for Settings,
 the meeting lists and the summary page. It lives as long as the app, so a summary keeps being

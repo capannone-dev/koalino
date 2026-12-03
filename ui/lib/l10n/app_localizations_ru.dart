@@ -2814,6 +2814,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unableToExportTheSummary => 'Не удалось экспортировать сводку';
 
   @override
+  String get includePictures => 'Включить изображения';
+
+  @override
+  String get markdownWithPictures => 'Markdown + изображения (.zip)';
+
+  @override
+  String get pictures => 'Изображения';
+
+  @override
   String get addAVoice => 'Добавить голос';
 
   @override

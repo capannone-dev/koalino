@@ -4486,6 +4486,24 @@ abstract class AppLocalizations {
   /// **'Unable to export the summary'**
   String get unableToExportTheSummary;
 
+  /// Summary export menu (#219): check that adds the meeting's pictures after the summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Include pictures'**
+  String get includePictures;
+
+  /// Summary export menu (#219): the Markdown format when pictures are included; it is saved as a zip with the .md file and an images folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown + pictures (.zip)'**
+  String get markdownWithPictures;
+
+  /// Heading of the pictures section in an exported summary (#219).
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get pictures;
+
   /// Voice gallery (#136): button on a saved person to give them unmatched voices.
   ///
   /// In en, this message translates to:

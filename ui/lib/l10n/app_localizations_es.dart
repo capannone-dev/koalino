@@ -2800,6 +2800,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unableToExportTheSummary => 'No se pudo exportar el resumen';
 
   @override
+  String get includePictures => 'Incluir imágenes';
+
+  @override
+  String get markdownWithPictures => 'Markdown + imágenes (.zip)';
+
+  @override
+  String get pictures => 'Imágenes';
+
+  @override
   String get addAVoice => 'Añadir una voz';
 
   @override

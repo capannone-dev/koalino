@@ -2607,6 +2607,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unableToExportTheSummary => '无法导出摘要';
 
   @override
+  String get includePictures => '包含图片';
+
+  @override
+  String get markdownWithPictures => 'Markdown + 图片 (.zip)';
+
+  @override
+  String get pictures => '图片';
+
+  @override
   String get addAVoice => '添加声音';
 
   @override

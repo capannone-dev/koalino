@@ -614,8 +614,8 @@ final class _MeetingSummaryScreenState extends State<MeetingSummaryScreen> {
   }
 }
 
-/// The Export menu of a summary (#130): PDF, plain text, Word or Markdown. The result shows in a
-/// snack bar.
+/// The Export menu of a summary (#130): an "Include pictures" check (#219), which leaves the
+/// menu open, then PDF, plain text, Word or Markdown. The result shows in a snack bar.
 final class _SummaryExportMenu extends StatelessWidget {
   const _SummaryExportMenu(
       {required this.exporter, required this.meetingId, required this.title});
@@ -637,36 +637,44 @@ final class _SummaryExportMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: exporter,
-        builder: (BuildContext context, Widget? child) =>
-            PopupMenuButton<SummaryExportFormat>(
-          tooltip: l10n.export,
-          enabled: !exporter.isExporting,
-          onSelected: (SummaryExportFormat format) => _export(context, format),
-          itemBuilder: (BuildContext context) =>
-              <PopupMenuEntry<SummaryExportFormat>>[
-            for (final SummaryExportFormat format in SummaryExportFormat.values)
-              PopupMenuItem<SummaryExportFormat>(
-                  value: format, child: Text(format.label)),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                exporter.isExporting
+        builder: (BuildContext context, Widget? child) {
+          final Color primary = Theme.of(context).colorScheme.primary;
+          return MenuAnchor(
+            menuChildren: <Widget>[
+              CheckboxMenuButton(
+                value: exporter.includePictures,
+                closeOnActivate: false,
+                onChanged: (bool? include) =>
+                    exporter.includePictures = include ?? false,
+                child: Text(l10n.includePictures),
+              ),
+              const Divider(height: 1),
+              for (final SummaryExportFormat format
+                  in SummaryExportFormat.values)
+                MenuItemButton(
+                  onPressed: () => _export(context, format),
+                  child: Text(format.labelFor(
+                      withPictures:
+                          exporter.includePictures && format.carriesPictures)),
+                ),
+            ],
+            builder: (BuildContext context, MenuController menu, Widget? _) =>
+                Tooltip(
+              message: l10n.export,
+              child: TextButton.icon(
+                onPressed: exporter.isExporting
+                    ? null
+                    : () => menu.isOpen ? menu.close() : menu.open(),
+                icon: exporter.isExporting
                     ? const SizedBox.square(
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : Icon(Icons.download_outlined,
-                        size: 18, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(l10n.export,
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary)),
-              ],
+                    : Icon(Icons.download_outlined, size: 18, color: primary),
+                label: Text(l10n.export),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       );
 }
 

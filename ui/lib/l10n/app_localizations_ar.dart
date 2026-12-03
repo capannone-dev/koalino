@@ -2822,6 +2822,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unableToExportTheSummary => 'تعذّر تصدير الملخص';
 
   @override
+  String get includePictures => 'تضمين الصور';
+
+  @override
+  String get markdownWithPictures => 'Markdown + الصور (.zip)';
+
+  @override
+  String get pictures => 'الصور';
+
+  @override
   String get addAVoice => 'إضافة صوت';
 
   @override
