@@ -996,5 +996,18 @@
   "trayRecording": "録音中 {time} — {title}",
   "trayPaused": "一時停止中 {time} — {title}",
   "gnomeTrayHint": "録音中に上部バーに Koalino を表示するには、拡張機能「AppIndicator and KStatusNotifierItem Support」（パッケージ gnome-shell-extension-appindicator）をインストールし、ログインし直してください。",
-  "learnHow": "方法を見る"
+  "learnHow": "方法を見る",
+  "settingsGeneral": "一般",
+  "settingsRecording": "録音",
+  "settingsDiagnostics": "診断",
+  "searchSettings": "設定を検索",
+  "noSettingMatches": "一致する設定はありません。",
+  "notesSaving": "保存中…",
+  "notesSaved": "保存しました",
+  "clickToWriteNotes": "メモはまだありません。ここをクリックするか Enter で書き始めます。",
+  "doneEditing": "完了",
+  "discardChangesQuestion": "変更を破棄しますか？",
+  "discardChangesBody": "変更は保存されていません。",
+  "discard": "破棄",
+  "keepEditing": "編集を続ける"
 }

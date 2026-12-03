@@ -4,7 +4,10 @@
 // widgets only collect the text and show what came back.
 
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:note_taker_ui/infrastructure/seen_tips_store.dart';
 import 'package:flutter/semantics.dart';
 import 'package:note_taker_ui/controllers/meeting_edit_controller.dart';
@@ -13,6 +16,8 @@ import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/presentation/markdown_view.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
+import 'package:note_taker_ui/presentation/app_commands.dart';
+import 'package:note_taker_ui/presentation/inline_notes_editor.dart';
 
 /// Key of the Markdown editor's text field, for tests.
 const Key markdownEditorFieldKey = ValueKey<String>('markdown-editor-field');
@@ -91,8 +96,63 @@ final class _MarkdownEditorScreenState extends State<MarkdownEditorScreen> {
     });
   }
 
+  /// Whether the text differs from what the page opened with.
+  bool get _dirty => _text.text != widget.initialText;
+
+  /// Asks before a page with unsaved changes closes (#227).
+  ///
+  /// Side effects: Shows a dialog; closes the page when the owner discards or saves.
+  Future<void> _confirmLeave() async {
+    final String? choice = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text(l10n.discardChangesQuestion),
+        content: Text(l10n.discardChangesBody),
+        actions: <Widget>[
+          TextButton(
+              onPressed: () => Navigator.of(context).pop('keep'),
+              child: Text(l10n.keepEditing)),
+          TextButton(
+              onPressed: () => Navigator.of(context).pop('discard'),
+              child: Text(l10n.discard)),
+          FilledButton(
+              autofocus: true,
+              onPressed: () => Navigator.of(context).pop('save'),
+              child: Text(l10n.save)),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'discard') {
+      Navigator.of(context).pop(false);
+    } else if (choice == 'save') {
+      await _save();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _text,
+      builder: (BuildContext context, Widget? child) => PopScope<bool>(
+        canPop: !_dirty || _saving,
+        onPopInvokedWithResult: (bool didPop, bool? result) {
+          if (!didPop) unawaited(_confirmLeave());
+        },
+        child: CallbackShortcuts(
+          bindings: <ShortcutActivator, VoidCallback>{
+            mod(LogicalKeyboardKey.keyS): () {
+              if (!_saving) unawaited(_save());
+            },
+          },
+          child: child!,
+        ),
+      ),
+      child: _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -224,19 +284,20 @@ final class _MeetingNotesSectionState extends State<MeetingNotesSection> {
                     child: Text(l10n.notes, style: theme.textTheme.titleMedium),
                   ),
                 ),
-                TextButton.icon(
-                  icon: const Icon(Icons.edit_note),
-                  label: Text(hasNotes ? l10n.editNotes : l10n.writeNotes),
-                  onPressed: notes == null && error == null
-                      ? null
-                      : () => showMarkdownEditor(
-                            context,
-                            title: l10n.notes,
-                            initialText: notes ?? '',
-                            onSave: (String text) => widget.controller
-                                .saveNotes(widget.meetingId, text),
-                          ),
-                ),
+                if (!isDesktopPlatform)
+                  TextButton.icon(
+                    icon: const Icon(Icons.edit_note),
+                    label: Text(hasNotes ? l10n.editNotes : l10n.writeNotes),
+                    onPressed: notes == null && error == null
+                        ? null
+                        : () => showMarkdownEditor(
+                              context,
+                              title: l10n.notes,
+                              initialText: notes ?? '',
+                              onSave: (String text) => widget.controller
+                                  .saveNotes(widget.meetingId, text),
+                            ),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
@@ -244,6 +305,14 @@ final class _MeetingNotesSectionState extends State<MeetingNotesSection> {
               Text(error)
             else if (notes == null)
               Text(l10n.loading)
+            // Computers edit the notes in place, saved as they are typed (#227).
+            else if (isDesktopPlatform)
+              InlineNotesEditor(
+                key: ValueKey<String>('inline-notes-${widget.meetingId}'),
+                notes: notes,
+                onSave: (String text) =>
+                    widget.controller.saveNotes(widget.meetingId, text),
+              )
             else if (hasNotes)
               SelectionArea(
                   child: MarkdownView(markdownText: notes, embedded: true))

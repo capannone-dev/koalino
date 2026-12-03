@@ -37,6 +37,8 @@ import 'package:note_taker_ui/presentation/transcription_settings_screen.dart';
 import 'package:note_taker_ui/controllers/developer_settings_controller.dart';
 import 'package:note_taker_ui/presentation/developer_settings_screen.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
+import 'package:note_taker_ui/presentation/desktop_settings.dart';
 
 /// Finds the default language selector in tests.
 const Key defaultLanguageSelectorKey = Key('default-language-selector');
@@ -131,6 +133,14 @@ final class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Computers show the settings in two panes, by category (#227).
+    if (isDesktopPlatform) {
+      return ListenableBuilder(
+        listenable: _changes,
+        builder: (BuildContext context, Widget? child) =>
+            DesktopSettings(categories: _desktopCategories(context)),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: ListenableBuilder(
@@ -139,6 +149,168 @@ final class SettingsScreen extends StatelessWidget {
             ListView(children: _basicTiles(context)),
       ),
     );
+  }
+
+  /// The categories of the settings on computers (#227), in the order most people need them;
+  /// the same tiles as on phones, regrouped. A category that is one page shows that page.
+  List<SettingsCategory> _desktopCategories(BuildContext context) {
+    final TranscriptionLanguageController? language = languageController;
+    final AppLockController? appLock = appLockController;
+    final TranscriptionRouteController? route = transcriptionRouteController;
+    final NetworkSettingsController? network = networkSettingsController;
+    Widget tiles(List<Widget> children) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    SettingsCategory list(String id, IconData icon, String label,
+            List<String> keywords, List<Widget> Function() children) =>
+        (
+          id: id,
+          icon: icon,
+          label: label,
+          keywords: keywords,
+          builder: (BuildContext context) => tiles(children()),
+          isPage: false,
+        );
+    SettingsCategory page(String id, IconData icon, String label,
+            List<String> keywords, WidgetBuilder builder) =>
+        (
+          id: id,
+          icon: icon,
+          label: label,
+          keywords: keywords,
+          builder: builder,
+          isPage: true,
+        );
+    final List<Widget> recording = <Widget>[
+      if (recordingsBridge case final RecordingsBridge recordings)
+        RecordingsSection(bridge: recordings),
+      if (callWatchController case final CallWatchController callWatch)
+        CallWatchSettingsTiles(controller: callWatch),
+    ];
+    final List<Widget> transcription = <Widget>[
+      if (transcriptionSettingsBridge
+          case final TranscriptionSettingsBridge bridge)
+        ListTile(
+          leading: const Icon(Icons.record_voice_over_outlined),
+          title: Text(l10n.transcriptionModel),
+          subtitle: Text(l10n.chooseTheWhisperModel),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (BuildContext context) => TranscriptionSettingsPage(
+              bridge: bridge,
+              languageCode: language?.defaultLanguage ?? 'auto',
+            ),
+          )),
+        ),
+      if (route != null && route.available) ..._transcriptionTiles(route),
+    ];
+    final List<Widget> privacy = <Widget>[
+      if (appLock != null) ..._appLockTiles(context, appLock),
+      if (network != null && network.available)
+        NetworkAddressesSection(controller: network),
+    ];
+    return <SettingsCategory>[
+      list(
+          'general',
+          Icons.tune,
+          l10n.settingsGeneral,
+          <String>[
+            l10n.appLanguage,
+            l10n.appLanguageDescription,
+            l10n.defaultLanguage,
+            l10n.usedForNewRecordingsAutoDetects,
+          ],
+          () => <Widget>[
+                if (appLanguageController
+                    case final AppLanguageController appLanguage)
+                  _appLanguageTile(appLanguage),
+                if (language != null) ..._languageTiles(language),
+              ]),
+      if (recording.isNotEmpty)
+        list(
+            'recording',
+            Icons.mic_none,
+            l10n.settingsRecording,
+            <String>[
+              l10n.keepMeetingRecordings,
+              l10n.keepMeetingRecordingsSubtitle,
+              l10n.wipeAllRecordings,
+              l10n.offerToRecordCalls,
+              l10n.readSpeakerNamesFromTheCall,
+              l10n.stopWhenTheCallEnds,
+            ],
+            () => recording),
+      if (transcription.isNotEmpty)
+        list(
+            'transcription',
+            Icons.record_voice_over_outlined,
+            l10n.transcription,
+            <String>[
+              l10n.transcriptionModel,
+              l10n.chooseTheWhisperModel,
+              l10n.transcribeOn,
+              l10n.anotherDeviceReceivesTheRecordingS,
+            ],
+            () => transcription),
+      if (devicesScreenBuilder case final WidgetBuilder devices)
+        page('devices', Icons.devices_outlined, l10n.devices,
+            <String>[l10n.pairYourDevicesAndSeeWhich], devices),
+      if (summariesController case final SummariesController summaries)
+        page(
+            'ai',
+            Icons.auto_awesome_outlined,
+            l10n.aiConnections,
+            <String>[l10n.languageModelsForMeetingSummariesAnd],
+            (BuildContext context) => AiSettingsScreen(controller: summaries)),
+      if (assistantAccessBridge case final AssistantAccessBridge access)
+        page(
+            'assistant',
+            Icons.smart_toy_outlined,
+            l10n.aiAssistantAccess,
+            <String>[l10n.letYourOwnAssistantSuchAs],
+            (BuildContext context) => AssistantAccessScreen(bridge: access)),
+      if (notesFolderBridge case final NotesFolderBridge notesFolder)
+        page(
+            'notes-folder',
+            Icons.folder_copy_outlined,
+            l10n.notesFolder,
+            <String>[l10n.keepProjectsAndMeetingsAsFiles],
+            (BuildContext context) => NotesFolderScreen(bridge: notesFolder)),
+      if (backupBridge case final BackupBridge backup)
+        list(
+            'backup',
+            Icons.backup_outlined,
+            l10n.storage,
+            <String>[
+              l10n.backUpAllData,
+              l10n.restoreFromBackup,
+              l10n.automaticBackups,
+            ],
+            () => <Widget>[BackupSection(bridge: backup)]),
+      if (privacy.isNotEmpty)
+        list(
+            'privacy',
+            Icons.lock_outline,
+            l10n.privacy,
+            <String>[
+              l10n.appLock,
+              l10n.otherNetworks,
+              l10n.relayAddress,
+              l10n.deviceAddressesOptionalOnePerLine,
+            ],
+            () => privacy),
+      list(
+          'diagnostics',
+          Icons.bug_report_outlined,
+          l10n.settingsDiagnostics,
+          <String>[
+            l10n.logLevel,
+            l10n.howMuchDetailTheAppWrites,
+            l10n.telemetry,
+            l10n.howLongTranscriptionTakesOnEach,
+            l10n.exportLogs,
+          ],
+          () => _diagnosticsTiles(context)),
+    ];
   }
 
   /// The settings most people change (#209): languages, keeping recordings, devices and the AI

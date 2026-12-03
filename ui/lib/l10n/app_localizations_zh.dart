@@ -3540,4 +3540,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get learnHow => '了解方法';
+
+  @override
+  String get settingsGeneral => '常规';
+
+  @override
+  String get settingsRecording => '录音';
+
+  @override
+  String get settingsDiagnostics => '诊断';
+
+  @override
+  String get searchSettings => '搜索设置';
+
+  @override
+  String get noSettingMatches => '没有匹配的设置。';
+
+  @override
+  String get notesSaving => '正在保存…';
+
+  @override
+  String get notesSaved => '已保存';
+
+  @override
+  String get clickToWriteNotes => '还没有笔记。点击此处或按 Enter 开始写。';
+
+  @override
+  String get doneEditing => '完成';
+
+  @override
+  String get discardChangesQuestion => '放弃更改？';
+
+  @override
+  String get discardChangesBody => '你的更改尚未保存。';
+
+  @override
+  String get discard => '放弃';
+
+  @override
+  String get keepEditing => '继续编辑';
 }

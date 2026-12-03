@@ -996,5 +996,18 @@
   "trayRecording": "Aufnahme {time} — {title}",
   "trayPaused": "Pausiert {time} — {title}",
   "gnomeTrayHint": "Damit Koalino beim Aufnehmen in der oberen Leiste erscheint, installieren Sie die Erweiterung „AppIndicator and KStatusNotifierItem Support“ (Paket gnome-shell-extension-appindicator) und melden Sie sich ab und wieder an.",
-  "learnHow": "So geht's"
+  "learnHow": "So geht's",
+  "settingsGeneral": "Allgemein",
+  "settingsRecording": "Aufnahme",
+  "settingsDiagnostics": "Diagnose",
+  "searchSettings": "Einstellungen durchsuchen",
+  "noSettingMatches": "Keine Einstellung passt.",
+  "notesSaving": "Wird gespeichert…",
+  "notesSaved": "Gespeichert",
+  "clickToWriteNotes": "Noch keine Notizen. Hier klicken oder Eingabe drücken, um zu schreiben.",
+  "doneEditing": "Fertig",
+  "discardChangesQuestion": "Änderungen verwerfen?",
+  "discardChangesBody": "Ihre Änderungen wurden nicht gespeichert.",
+  "discard": "Verwerfen",
+  "keepEditing": "Weiter bearbeiten"
 }

@@ -3617,4 +3617,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get learnHow => '方法を見る';
+
+  @override
+  String get settingsGeneral => '一般';
+
+  @override
+  String get settingsRecording => '録音';
+
+  @override
+  String get settingsDiagnostics => '診断';
+
+  @override
+  String get searchSettings => '設定を検索';
+
+  @override
+  String get noSettingMatches => '一致する設定はありません。';
+
+  @override
+  String get notesSaving => '保存中…';
+
+  @override
+  String get notesSaved => '保存しました';
+
+  @override
+  String get clickToWriteNotes => 'メモはまだありません。ここをクリックするか Enter で書き始めます。';
+
+  @override
+  String get doneEditing => '完了';
+
+  @override
+  String get discardChangesQuestion => '変更を破棄しますか？';
+
+  @override
+  String get discardChangesBody => '変更は保存されていません。';
+
+  @override
+  String get discard => '破棄';
+
+  @override
+  String get keepEditing => '編集を続ける';
 }

@@ -996,5 +996,18 @@
   "trayRecording": "正在录音 {time} — {title}",
   "trayPaused": "已暂停 {time} — {title}",
   "gnomeTrayHint": "要在录音时在顶栏看到 Koalino，请安装“AppIndicator and KStatusNotifierItem Support”扩展（软件包 gnome-shell-extension-appindicator），然后注销并重新登录。",
-  "learnHow": "了解方法"
+  "learnHow": "了解方法",
+  "settingsGeneral": "常规",
+  "settingsRecording": "录音",
+  "settingsDiagnostics": "诊断",
+  "searchSettings": "搜索设置",
+  "noSettingMatches": "没有匹配的设置。",
+  "notesSaving": "正在保存…",
+  "notesSaved": "已保存",
+  "clickToWriteNotes": "还没有笔记。点击此处或按 Enter 开始写。",
+  "doneEditing": "完成",
+  "discardChangesQuestion": "放弃更改？",
+  "discardChangesBody": "你的更改尚未保存。",
+  "discard": "放弃",
+  "keepEditing": "继续编辑"
 }

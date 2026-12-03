@@ -3807,4 +3807,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learnHow => 'تعرّف على الطريقة';
+
+  @override
+  String get settingsGeneral => 'عام';
+
+  @override
+  String get settingsRecording => 'التسجيل';
+
+  @override
+  String get settingsDiagnostics => 'التشخيص';
+
+  @override
+  String get searchSettings => 'البحث في الإعدادات';
+
+  @override
+  String get noSettingMatches => 'لا يوجد إعداد مطابق.';
+
+  @override
+  String get notesSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get notesSaved => 'تم الحفظ';
+
+  @override
+  String get clickToWriteNotes =>
+      'لا ملاحظات بعد. انقر هنا أو اضغط Enter للكتابة.';
+
+  @override
+  String get doneEditing => 'تم';
+
+  @override
+  String get discardChangesQuestion => 'تجاهل التغييرات؟';
+
+  @override
+  String get discardChangesBody => 'لم تُحفظ تغييراتك.';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get keepEditing => 'متابعة التحرير';
 }

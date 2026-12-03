@@ -3823,4 +3823,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get learnHow => 'Как это сделать';
+
+  @override
+  String get settingsGeneral => 'Общие';
+
+  @override
+  String get settingsRecording => 'Запись';
+
+  @override
+  String get settingsDiagnostics => 'Диагностика';
+
+  @override
+  String get searchSettings => 'Поиск настроек';
+
+  @override
+  String get noSettingMatches => 'Подходящих настроек нет.';
+
+  @override
+  String get notesSaving => 'Сохранение…';
+
+  @override
+  String get notesSaved => 'Сохранено';
+
+  @override
+  String get clickToWriteNotes =>
+      'Заметок пока нет. Щёлкните здесь или нажмите Enter, чтобы писать.';
+
+  @override
+  String get doneEditing => 'Готово';
+
+  @override
+  String get discardChangesQuestion => 'Отменить изменения?';
+
+  @override
+  String get discardChangesBody => 'Изменения не сохранены.';
+
+  @override
+  String get discard => 'Отменить';
+
+  @override
+  String get keepEditing => 'Продолжить';
 }

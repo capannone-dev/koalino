@@ -996,5 +996,18 @@
   "trayRecording": "جارٍ التسجيل {time} — {title}",
   "trayPaused": "متوقف مؤقتًا {time} — {title}",
   "gnomeTrayHint": "لرؤية Koalino في الشريط العلوي أثناء التسجيل، ثبّت الامتداد “AppIndicator and KStatusNotifierItem Support” (الحزمة gnome-shell-extension-appindicator) ثم سجّل الخروج وادخل من جديد.",
-  "learnHow": "تعرّف على الطريقة"
+  "learnHow": "تعرّف على الطريقة",
+  "settingsGeneral": "عام",
+  "settingsRecording": "التسجيل",
+  "settingsDiagnostics": "التشخيص",
+  "searchSettings": "البحث في الإعدادات",
+  "noSettingMatches": "لا يوجد إعداد مطابق.",
+  "notesSaving": "جارٍ الحفظ…",
+  "notesSaved": "تم الحفظ",
+  "clickToWriteNotes": "لا ملاحظات بعد. انقر هنا أو اضغط Enter للكتابة.",
+  "doneEditing": "تم",
+  "discardChangesQuestion": "تجاهل التغييرات؟",
+  "discardChangesBody": "لم تُحفظ تغييراتك.",
+  "discard": "تجاهل",
+  "keepEditing": "متابعة التحرير"
 }

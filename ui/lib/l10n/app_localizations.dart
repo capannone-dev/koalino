@@ -6033,6 +6033,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn how'**
   String get learnHow;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// No description provided for @settingsRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get settingsRecording;
+
+  /// No description provided for @settingsDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get settingsDiagnostics;
+
+  /// No description provided for @searchSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get searchSettings;
+
+  /// No description provided for @noSettingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No setting matches.'**
+  String get noSettingMatches;
+
+  /// No description provided for @notesSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get notesSaving;
+
+  /// No description provided for @notesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get notesSaved;
+
+  /// No description provided for @clickToWriteNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Click here or press Enter to write.'**
+  String get clickToWriteNotes;
+
+  /// No description provided for @doneEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneEditing;
+
+  /// No description provided for @discardChangesQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get discardChangesQuestion;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed has not been saved.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
 }
 
 class _AppLocalizationsDelegate

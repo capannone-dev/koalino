@@ -3809,4 +3809,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get learnHow => 'Scopri come';
+
+  @override
+  String get settingsGeneral => 'Generali';
+
+  @override
+  String get settingsRecording => 'Registrazione';
+
+  @override
+  String get settingsDiagnostics => 'Diagnostica';
+
+  @override
+  String get searchSettings => 'Cerca nelle impostazioni';
+
+  @override
+  String get noSettingMatches => 'Nessuna impostazione corrisponde.';
+
+  @override
+  String get notesSaving => 'Salvataggio…';
+
+  @override
+  String get notesSaved => 'Salvate';
+
+  @override
+  String get clickToWriteNotes =>
+      'Ancora nessuna nota. Fai clic qui o premi Invio per scrivere.';
+
+  @override
+  String get doneEditing => 'Fine';
+
+  @override
+  String get discardChangesQuestion => 'Scartare le modifiche?';
+
+  @override
+  String get discardChangesBody => 'Le modifiche non sono state salvate.';
+
+  @override
+  String get discard => 'Scarta';
+
+  @override
+  String get keepEditing => 'Continua a modificare';
 }

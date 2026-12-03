@@ -3756,4 +3756,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnHow => 'Learn how';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsRecording => 'Recording';
+
+  @override
+  String get settingsDiagnostics => 'Diagnostics';
+
+  @override
+  String get searchSettings => 'Search settings';
+
+  @override
+  String get noSettingMatches => 'No setting matches.';
+
+  @override
+  String get notesSaving => 'Saving…';
+
+  @override
+  String get notesSaved => 'Saved';
+
+  @override
+  String get clickToWriteNotes =>
+      'No notes yet. Click here or press Enter to write.';
+
+  @override
+  String get doneEditing => 'Done';
+
+  @override
+  String get discardChangesQuestion => 'Discard your changes?';
+
+  @override
+  String get discardChangesBody => 'What you changed has not been saved.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
 }

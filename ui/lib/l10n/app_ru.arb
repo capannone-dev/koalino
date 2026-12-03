@@ -996,5 +996,18 @@
   "trayRecording": "Запись {time} — {title}",
   "trayPaused": "Пауза {time} — {title}",
   "gnomeTrayHint": "Чтобы видеть Koalino на верхней панели во время записи, установите расширение «AppIndicator and KStatusNotifierItem Support» (пакет gnome-shell-extension-appindicator), затем выйдите и войдите снова.",
-  "learnHow": "Как это сделать"
+  "learnHow": "Как это сделать",
+  "settingsGeneral": "Общие",
+  "settingsRecording": "Запись",
+  "settingsDiagnostics": "Диагностика",
+  "searchSettings": "Поиск настроек",
+  "noSettingMatches": "Подходящих настроек нет.",
+  "notesSaving": "Сохранение…",
+  "notesSaved": "Сохранено",
+  "clickToWriteNotes": "Заметок пока нет. Щёлкните здесь или нажмите Enter, чтобы писать.",
+  "doneEditing": "Готово",
+  "discardChangesQuestion": "Отменить изменения?",
+  "discardChangesBody": "Изменения не сохранены.",
+  "discard": "Отменить",
+  "keepEditing": "Продолжить"
 }

@@ -996,5 +996,18 @@
   "trayRecording": "Registrazione {time} — {title}",
   "trayPaused": "In pausa {time} — {title}",
   "gnomeTrayHint": "Per vedere Koalino nella barra in alto durante la registrazione, installa l'estensione “AppIndicator and KStatusNotifierItem Support” (pacchetto gnome-shell-extension-appindicator), poi esci e rientra.",
-  "learnHow": "Scopri come"
+  "learnHow": "Scopri come",
+  "settingsGeneral": "Generali",
+  "settingsRecording": "Registrazione",
+  "settingsDiagnostics": "Diagnostica",
+  "searchSettings": "Cerca nelle impostazioni",
+  "noSettingMatches": "Nessuna impostazione corrisponde.",
+  "notesSaving": "Salvataggio…",
+  "notesSaved": "Salvate",
+  "clickToWriteNotes": "Ancora nessuna nota. Fai clic qui o premi Invio per scrivere.",
+  "doneEditing": "Fine",
+  "discardChangesQuestion": "Scartare le modifiche?",
+  "discardChangesBody": "Le modifiche non sono state salvate.",
+  "discard": "Scarta",
+  "keepEditing": "Continua a modificare"
 }

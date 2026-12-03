@@ -3816,4 +3816,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get learnHow => 'En savoir plus';
+
+  @override
+  String get settingsGeneral => 'Général';
+
+  @override
+  String get settingsRecording => 'Enregistrement';
+
+  @override
+  String get settingsDiagnostics => 'Diagnostic';
+
+  @override
+  String get searchSettings => 'Rechercher un réglage';
+
+  @override
+  String get noSettingMatches => 'Aucun réglage ne correspond.';
+
+  @override
+  String get notesSaving => 'Enregistrement…';
+
+  @override
+  String get notesSaved => 'Enregistrées';
+
+  @override
+  String get clickToWriteNotes =>
+      'Pas encore de notes. Cliquez ici ou appuyez sur Entrée pour écrire.';
+
+  @override
+  String get doneEditing => 'Terminé';
+
+  @override
+  String get discardChangesQuestion => 'Abandonner vos modifications ?';
+
+  @override
+  String get discardChangesBody =>
+      'Vos modifications n\'ont pas été enregistrées.';
+
+  @override
+  String get discard => 'Abandonner';
+
+  @override
+  String get keepEditing => 'Continuer';
 }

@@ -3841,4 +3841,44 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get learnHow => 'So geht\'s';
+
+  @override
+  String get settingsGeneral => 'Allgemein';
+
+  @override
+  String get settingsRecording => 'Aufnahme';
+
+  @override
+  String get settingsDiagnostics => 'Diagnose';
+
+  @override
+  String get searchSettings => 'Einstellungen durchsuchen';
+
+  @override
+  String get noSettingMatches => 'Keine Einstellung passt.';
+
+  @override
+  String get notesSaving => 'Wird gespeichert…';
+
+  @override
+  String get notesSaved => 'Gespeichert';
+
+  @override
+  String get clickToWriteNotes =>
+      'Noch keine Notizen. Hier klicken oder Eingabe drücken, um zu schreiben.';
+
+  @override
+  String get doneEditing => 'Fertig';
+
+  @override
+  String get discardChangesQuestion => 'Änderungen verwerfen?';
+
+  @override
+  String get discardChangesBody => 'Ihre Änderungen wurden nicht gespeichert.';
+
+  @override
+  String get discard => 'Verwerfen';
+
+  @override
+  String get keepEditing => 'Weiter bearbeiten';
 }

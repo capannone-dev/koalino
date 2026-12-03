@@ -3801,4 +3801,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get learnHow => 'Saber como';
+
+  @override
+  String get settingsGeneral => 'Geral';
+
+  @override
+  String get settingsRecording => 'Gravação';
+
+  @override
+  String get settingsDiagnostics => 'Diagnóstico';
+
+  @override
+  String get searchSettings => 'Pesquisar definições';
+
+  @override
+  String get noSettingMatches => 'Nenhuma definição corresponde.';
+
+  @override
+  String get notesSaving => 'A guardar…';
+
+  @override
+  String get notesSaved => 'Guardadas';
+
+  @override
+  String get clickToWriteNotes =>
+      'Ainda sem notas. Clique aqui ou prima Enter para escrever.';
+
+  @override
+  String get doneEditing => 'Concluir';
+
+  @override
+  String get discardChangesQuestion => 'Descartar as alterações?';
+
+  @override
+  String get discardChangesBody => 'O que alterou não foi guardado.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get keepEditing => 'Continuar a editar';
 }

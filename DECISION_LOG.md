@@ -4525,3 +4525,18 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   the active session, as a normal launch does).
 - **GNOME without a tray:** a one-time hint in the Record popover suggests the AppIndicator
   extension (owner decision); no notification fallback.
+
+## 2026-12-03 — Desktop settings, People and notes (#227)
+
+- **Settings categories reuse the phone tiles**; no setting's logic moved. The content column is
+  capped at 720 px and left-aligned, which keeps a `ListTile`'s trailing control near its label
+  without rewriting every tile as a label/control row.
+- **One-page categories are embedded** (Devices, AI connections, AI assistant access, Notes
+  folder): one click less than a link to the page.
+- **The search uses explicit keyword lists** (the categories' setting titles and descriptions,
+  already translated) rather than walking widgets, which cannot see inside custom sections.
+- **People:** single voices become table rows; groups of voices keep their cards. Multi-select
+  merge from the plan was left out: merging people already exists in Saved people.
+- **Notes save themselves** (800 ms after typing, on blur, Ctrl/⌘+S) through the existing
+  `MeetingEditController.saveNotes`; leaving with unsaved text saves it. Phones keep the editor
+  page, which now asks before discarding changes.

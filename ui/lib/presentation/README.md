@@ -345,3 +345,12 @@ the button (title typed at once, language, Start; Enter starts, Escape closes); 
 Attach, Mark), which opens `RecordingSidePanel` (resizable: live transcript and a notes field whose lines are added
 to the meeting's notes as `**12:41** text`). Ctrl/⌘+Shift+S stops (asking after 10 s), Ctrl/⌘+Shift+M adds
 `★ **12:41**` to the notes. Phones keep `recording_screen.dart`.
+
+**Desktop settings, People and notes (#227).** On computers `SettingsScreen` shows `DesktopSettings`
+(`desktop_settings.dart`): categories (General, Recording, Transcription, Devices, AI connections, AI assistant
+access, Notes folder, Privacy, Diagnostics) beside their content, which is left-aligned and at most 720 px wide; a
+one-page category shows its page in place; the search matches category labels and the words of their settings.
+`voice_gallery_screen.dart` lists single unknown voices as table rows (play · voice · meeting · name · delete), where
+Enter assigns and the next row's name takes the keyboard. `inline_notes_editor.dart` edits a meeting's notes in the
+Notes panel (autosave after 800 ms, on blur and Ctrl/⌘+S; Escape leaves; Enter continues lists through
+`continueMarkdownList`); the Markdown editor page asks before discarding changes and saves with Ctrl/⌘+S.

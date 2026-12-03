@@ -996,5 +996,18 @@
   "trayRecording": "A gravar {time} — {title}",
   "trayPaused": "Em pausa {time} — {title}",
   "gnomeTrayHint": "Para ver o Koalino na barra superior durante a gravação, instale a extensão “AppIndicator and KStatusNotifierItem Support” (pacote gnome-shell-extension-appindicator) e volte a iniciar sessão.",
-  "learnHow": "Saber como"
+  "learnHow": "Saber como",
+  "settingsGeneral": "Geral",
+  "settingsRecording": "Gravação",
+  "settingsDiagnostics": "Diagnóstico",
+  "searchSettings": "Pesquisar definições",
+  "noSettingMatches": "Nenhuma definição corresponde.",
+  "notesSaving": "A guardar…",
+  "notesSaved": "Guardadas",
+  "clickToWriteNotes": "Ainda sem notas. Clique aqui ou prima Enter para escrever.",
+  "doneEditing": "Concluir",
+  "discardChangesQuestion": "Descartar as alterações?",
+  "discardChangesBody": "O que alterou não foi guardado.",
+  "discard": "Descartar",
+  "keepEditing": "Continuar a editar"
 }

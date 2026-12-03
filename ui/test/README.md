@@ -155,3 +155,6 @@ and Settings with Advanced in the dark theme, and checks every text against Flut
 `app_theme_tokens_test.dart` (#206) checks that the theme's seed is the brand colour of `branding/tokens.json`.
 - `desktop_recorder_test.dart` checks the desktop recorder (#226): the start popover, the strip, stopping
   with Ctrl+Shift+S (asking after 10 s), notes and marks from the side panel, the level meter.
+- `desktop_settings_people_test.dart` and `inline_notes_test.dart` check the two-pane settings and their search,
+  the People table (Enter assigns, then the next voice), notes edited in place, list continuation and the editor
+  page's unsaved-changes guard (#227). `desktop_presence_test.dart` checks the tray and sleep inhibit (#226).

@@ -3,11 +3,14 @@
 // Voices that sound like one person share a card and are named at once (#82).
 
 // ignore: deprecated_member_use
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:note_taker_ui/controllers/voice_gallery_controller.dart';
 import 'package:note_taker_ui/infrastructure/voice_gallery_bridge.dart';
 import 'package:note_taker_ui/presentation/confirm_delete_dialog.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Groups with at most this many parts show them, each with its own Play, without a tap (#134).
 const int maxPartsShownOpen = 6;
@@ -115,7 +118,11 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
                 ),
               for (final (int index, UnknownVoiceGroup group)
                   in controller.groups.indexed)
-                if (group.voices.length == 1)
+                // Computers list single voices as compact table rows (#227).
+                if (group.voices.length == 1 && isDesktopPlatform)
+                  _buildClusterRow(context, controller, index,
+                      group.voices.single, controller.groups)
+                else if (group.voices.length == 1)
                   _buildClusterCard(
                       context, controller, index, group.voices.single)
                 else
@@ -184,6 +191,107 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
                 .titleSmall
                 ?.copyWith(color: Theme.of(context).colorScheme.primary)),
       );
+
+  /// One voice as a table row on computers (#227): play, the voice and where it was heard, the
+  /// name (Enter assigns, then the next row's name has the keyboard), Assign and delete.
+  Widget _buildClusterRow(
+    BuildContext context,
+    VoiceGalleryController controller,
+    int index,
+    UnknownSpeakerCluster cluster,
+    List<UnknownVoiceGroup> groups,
+  ) {
+    final TextEditingController nameController = _nameControllers.putIfAbsent(
+        cluster.clusterId,
+        () => TextEditingController(text: cluster.suggestedName));
+    final bool isPlaying = controller.playingClusterId == cluster.clusterId;
+    final ThemeData theme = Theme.of(context);
+    final TextStyle? quiet = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    // The next single voice's name field, which takes the keyboard after this one is assigned.
+    final String? nextKey = <String>[
+      for (final UnknownVoiceGroup next in groups.skip(index + 1))
+        if (next.voices.length == 1) next.voices.single.clusterId,
+    ].firstOrNull;
+    Future<void> assign(String typedName) async {
+      await controller.assignCluster(cluster, typedName);
+      if (nextKey != null) {
+        _nameFocusNodes[nextKey]?.requestFocus();
+      }
+    }
+
+    return Material(
+      key: ValueKey<String>('card-${cluster.clusterId}'),
+      color:
+          isPlaying ? theme.colorScheme.primaryContainer : Colors.transparent,
+      child: Container(
+        decoration: BoxDecoration(
+            border: Border(
+                bottom: BorderSide(color: theme.colorScheme.outlineVariant))),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: 48,
+              child: cluster.hasReviewClip
+                  ? IconButton(
+                      key: ValueKey<String>('play-${cluster.clusterId}'),
+                      tooltip: isPlaying ? l10n.stop : l10n.play,
+                      icon: Icon(isPlaying ? Icons.stop : Icons.play_arrow),
+                      onPressed: () => controller.play(cluster),
+                    )
+                  : null,
+            ),
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6, right: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(_voiceTitle(cluster, index),
+                        style: theme.textTheme.titleSmall),
+                    Text(_formatSummary(cluster), style: quiet),
+                    if (cluster.suggestedName != null)
+                      _suggestionLine(
+                          cluster.clusterId, cluster.suggestedName!),
+                  ],
+                ),
+              ),
+            ),
+            if (controller.meetingId == null)
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 12),
+                  child: Text(cluster.meetingTitle ?? l10n.untitledMeeting,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium),
+                ),
+              ),
+            SizedBox(
+              width: 360,
+              child: _nameRow(
+                controller,
+                nameController,
+                cluster.clusterId,
+                (String typedName) => unawaited(assign(typedName)),
+              ),
+            ),
+            IconButton(
+              key: ValueKey<String>('delete-${cluster.clusterId}'),
+              tooltip: l10n.deleteThisVoice,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () =>
+                  _confirmDeleteVoice(context, controller, index, cluster),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// Builds one cluster card with its summary, optional Play action, and name assignment row.
   Widget _buildClusterCard(
