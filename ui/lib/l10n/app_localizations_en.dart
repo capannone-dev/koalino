@@ -3693,4 +3693,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextMatch => 'Next match';
+
+  @override
+  String get stopRecording => 'Stop recording';
+
+  @override
+  String get markMoment => 'Mark this moment';
+
+  @override
+  String get mark => 'Mark';
+
+  @override
+  String get stopRecordingQuestion => 'Stop recording?';
+
+  @override
+  String get stopRecordingExplanation =>
+      'Koalino saves the meeting and finishes its transcript.';
+
+  @override
+  String get quickNoteHint =>
+      'Type a note, then Enter: it is saved with the time';
+
+  @override
+  String get notesDuringRecording => 'Notes';
+
+  @override
+  String get showLiveTranscriptAndNotes => 'Show the live transcript and notes';
+
+  @override
+  String get hideLiveTranscriptAndNotes => 'Hide the live transcript and notes';
+
+  @override
+  String momentMarked(String time) {
+    return 'Moment marked at $time';
+  }
+
+  @override
+  String get microphoneLevel => 'Microphone level';
+
+  @override
+  String get startRecordingButton => 'Start recording';
+
+  @override
+  String get newRecording => 'New recording';
 }

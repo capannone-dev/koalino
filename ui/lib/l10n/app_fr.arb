@@ -978,5 +978,18 @@
   "findInTranscript": "Rechercher dans la transcription",
   "matchOf": "{current} sur {total}",
   "previousMatch": "Occurrence précédente",
-  "nextMatch": "Occurrence suivante"
+  "nextMatch": "Occurrence suivante",
+  "stopRecording": "Arrêter l'enregistrement",
+  "markMoment": "Marquer ce moment",
+  "mark": "Marquer",
+  "stopRecordingQuestion": "Arrêter l'enregistrement ?",
+  "stopRecordingExplanation": "Koalino enregistre la réunion et termine sa transcription.",
+  "quickNoteHint": "Tapez une note puis Entrée : elle est enregistrée avec l'heure",
+  "notesDuringRecording": "Notes",
+  "showLiveTranscriptAndNotes": "Afficher la transcription en direct et les notes",
+  "hideLiveTranscriptAndNotes": "Masquer la transcription en direct et les notes",
+  "momentMarked": "Moment marqué à {time}",
+  "microphoneLevel": "Niveau du micro",
+  "startRecordingButton": "Démarrer l'enregistrement",
+  "newRecording": "Nouvel enregistrement"
 }

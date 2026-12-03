@@ -978,5 +978,18 @@
   "findInTranscript": "Найти в расшифровке",
   "matchOf": "{current} из {total}",
   "previousMatch": "Предыдущее совпадение",
-  "nextMatch": "Следующее совпадение"
+  "nextMatch": "Следующее совпадение",
+  "stopRecording": "Остановить запись",
+  "markMoment": "Отметить момент",
+  "mark": "Отметить",
+  "stopRecordingQuestion": "Остановить запись?",
+  "stopRecordingExplanation": "Koalino сохранит встречу и завершит расшифровку.",
+  "quickNoteHint": "Введите заметку и нажмите Enter: она сохранится со временем",
+  "notesDuringRecording": "Заметки",
+  "showLiveTranscriptAndNotes": "Показать живую расшифровку и заметки",
+  "hideLiveTranscriptAndNotes": "Скрыть живую расшифровку и заметки",
+  "momentMarked": "Момент отмечен в {time}",
+  "microphoneLevel": "Уровень микрофона",
+  "startRecordingButton": "Начать запись",
+  "newRecording": "Новая запись"
 }

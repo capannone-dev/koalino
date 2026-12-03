@@ -978,5 +978,18 @@
   "findInTranscript": "文字起こし内を検索",
   "matchOf": "{total} 件中 {current} 件目",
   "previousMatch": "前の一致",
-  "nextMatch": "次の一致"
+  "nextMatch": "次の一致",
+  "stopRecording": "録音を停止",
+  "markMoment": "この瞬間をマーク",
+  "mark": "マーク",
+  "stopRecordingQuestion": "録音を停止しますか？",
+  "stopRecordingExplanation": "Koalino は会議を保存し、文字起こしを仕上げます。",
+  "quickNoteHint": "メモを入力して Enter：時刻とともに保存されます",
+  "notesDuringRecording": "メモ",
+  "showLiveTranscriptAndNotes": "ライブ文字起こしとメモを表示",
+  "hideLiveTranscriptAndNotes": "ライブ文字起こしとメモを隠す",
+  "momentMarked": "{time} にマークしました",
+  "microphoneLevel": "マイクのレベル",
+  "startRecordingButton": "録音を開始",
+  "newRecording": "新しい録音"
 }

@@ -18,6 +18,12 @@ enum AppCommand {
   /// Pauses or resumes the recording; only while one runs.
   pauseOrResume,
 
+  /// Stops the recording, asking first after 10 s; only while one runs (#226).
+  stopRecording,
+
+  /// Marks the moment in the recorded meeting's notes; only while one runs (#226).
+  markMoment,
+
   /// Opens the command palette.
   palette,
 
@@ -45,6 +51,8 @@ enum AppCommand {
   String get label => switch (this) {
         AppCommand.record => l10n.startRecording,
         AppCommand.pauseOrResume => l10n.pauseOrResumeRecording,
+        AppCommand.stopRecording => l10n.stopRecording,
+        AppCommand.markMoment => l10n.markMoment,
         AppCommand.palette => l10n.openTheCommandPalette,
         AppCommand.meetings => l10n.meetings,
         AppCommand.projects => l10n.projects,
@@ -58,6 +66,8 @@ enum AppCommand {
   IconData get icon => switch (this) {
         AppCommand.record => Icons.mic,
         AppCommand.pauseOrResume => Icons.pause,
+        AppCommand.stopRecording => Icons.stop,
+        AppCommand.markMoment => Icons.star_outline,
         AppCommand.palette => Icons.search,
         AppCommand.meetings => Icons.event_note_outlined,
         AppCommand.projects => Icons.folder_outlined,
@@ -74,6 +84,9 @@ enum AppCommand {
   SingleActivator? get activator => switch (this) {
         AppCommand.record => mod(LogicalKeyboardKey.keyR, shift: true),
         AppCommand.pauseOrResume => mod(LogicalKeyboardKey.keyP, shift: true),
+        AppCommand.stopRecording => mod(LogicalKeyboardKey.keyS, shift: true),
+        // ⌘M minimizes on a Mac, so every recording key is Mod+Shift.
+        AppCommand.markMoment => mod(LogicalKeyboardKey.keyM, shift: true),
         AppCommand.palette => mod(LogicalKeyboardKey.keyK),
         AppCommand.meetings => mod(LogicalKeyboardKey.digit1),
         AppCommand.projects => mod(LogicalKeyboardKey.digit2),

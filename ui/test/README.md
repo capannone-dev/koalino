@@ -153,3 +153,5 @@ copying a snippet, a disabled switch when the server is not installed, and a wor
 `dark_mode_test.dart` (#214) pumps the meeting list (empty and full), a meeting with its tip, tabs and unsure words,
 and Settings with Advanced in the dark theme, and checks every text against Flutter's contrast guideline.
 `app_theme_tokens_test.dart` (#206) checks that the theme's seed is the brand colour of `branding/tokens.json`.
+- `desktop_recorder_test.dart` checks the desktop recorder (#226): the start popover, the strip, stopping
+  with Ctrl+Shift+S (asking after 10 s), notes and marks from the side panel, the level meter.

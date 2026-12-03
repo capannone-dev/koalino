@@ -3759,4 +3759,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nextMatch => 'Следующее совпадение';
+
+  @override
+  String get stopRecording => 'Остановить запись';
+
+  @override
+  String get markMoment => 'Отметить момент';
+
+  @override
+  String get mark => 'Отметить';
+
+  @override
+  String get stopRecordingQuestion => 'Остановить запись?';
+
+  @override
+  String get stopRecordingExplanation =>
+      'Koalino сохранит встречу и завершит расшифровку.';
+
+  @override
+  String get quickNoteHint =>
+      'Введите заметку и нажмите Enter: она сохранится со временем';
+
+  @override
+  String get notesDuringRecording => 'Заметки';
+
+  @override
+  String get showLiveTranscriptAndNotes =>
+      'Показать живую расшифровку и заметки';
+
+  @override
+  String get hideLiveTranscriptAndNotes => 'Скрыть живую расшифровку и заметки';
+
+  @override
+  String momentMarked(String time) {
+    return 'Момент отмечен в $time';
+  }
+
+  @override
+  String get microphoneLevel => 'Уровень микрофона';
+
+  @override
+  String get startRecordingButton => 'Начать запись';
+
+  @override
+  String get newRecording => 'Новая запись';
 }

@@ -4501,3 +4501,16 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
 - **Find marks replace the unclear-word italics** in a passage while the find bar is open:
   combining both styles per character was not worth the complexity.
 - The focus ring skips anything taller than 200 px (lists, panes), which show their own state.
+
+## 2026-12-03 — Desktop recorder and input level (#226)
+
+- **The input level is computed in the core** (owner decision): `note_taker_input_level` returns
+  the RMS of the last 100 ms on a −60…0 dBFS scale, kept in a static atomic so the UI reads it
+  15 times a second on its own thread without the runtime lock. Only the number crosses FFI.
+- **Popover, strip and side panel replace the recorder page on computers**; phones keep the page.
+  The choice is by platform for now (as the rest of the desktop work), not by window size.
+- **Recording keys are all Mod+Shift** (R record, P pause, S stop, M mark): ⌘M minimizes on a Mac.
+- **Stop asks only after 10 s**, so a false start is undone at once.
+- **Notes typed while recording go into the meeting's notes** through the existing
+  `MeetingEditController` (read, append, write), one at a time so quick lines never overwrite each
+  other; a mark is `★ **12:41**`.

@@ -255,7 +255,7 @@ final class _RecordingScreenState extends State<RecordingScreen> {
                           case final TranscriptionLanguageController
                               languageController) ...<Widget>[
                         const SizedBox(height: _sectionGap / 2),
-                        _LanguageSelector(
+                        LanguageSelector(
                           controller: languageController,
                           isRecordingActive: isBusy,
                         ),
@@ -556,10 +556,13 @@ final class _RecordingStatusPanelState extends State<_RecordingStatusPanel> {
 }
 
 /// Chooses the recording's language, before it starts and while it runs.
-final class _LanguageSelector extends StatelessWidget {
-  const _LanguageSelector({
+final class LanguageSelector extends StatelessWidget {
+  /// Creates the selector. Inputs: the language `controller` and whether a recording runs.
+  /// Outputs: The selector. Side effects: Changes the language when one is chosen.
+  const LanguageSelector({
     required this.controller,
     required this.isRecordingActive,
+    super.key,
   });
 
   final TranscriptionLanguageController controller;
@@ -680,7 +683,7 @@ final class _LiveTranscriptState extends State<_LiveTranscript> {
                             separatorBuilder: (BuildContext context, int _) =>
                                 const SizedBox(height: 12),
                             itemBuilder: (BuildContext context, int index) =>
-                                _TranscriptLine(segment: segments[index]),
+                                LiveTranscriptLine(segment: segments[index]),
                           ),
                   ),
                 ),
@@ -692,8 +695,9 @@ final class _LiveTranscriptState extends State<_LiveTranscript> {
 }
 
 /// One line: its time, its speaker when one is known, and its text.
-final class _TranscriptLine extends StatelessWidget {
-  const _TranscriptLine({required this.segment});
+final class LiveTranscriptLine extends StatelessWidget {
+  /// Creates the line for `segment`. Outputs: The line. Side effects: None.
+  const LiveTranscriptLine({required this.segment, super.key});
 
   final MeetingTranscriptSegment segment;
 

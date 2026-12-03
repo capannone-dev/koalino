@@ -487,3 +487,9 @@ files kept in clear from before #99; the daemon does the same, and the CLI seals
 `p2p_network_routes.rs` owns the P2P task's routes to other networks (Issues #64 and #65): Settings'
 relay and peers, applied live and stored in SQLite, and devices found through invites, whose addresses
 are stored once they are paired so they can reconnect after a restart.
+
+`note_taker_input_level() -> float` (Issue #226) returns the loudness of the last ~100 ms the recording
+captured, for the level meter on computers: 0.0 (−60 dBFS or quieter) to 1.0 (0 dBFS, a full-scale sine),
+0.0 while paused, −1.0 with no recording. `ffi.rs` updates a static `InputLevel`
+(`adapters/audio/input_level.rs`) from the microphone it drains and from `note_taker_push_audio_pcm`; the
+call reads one atomic, never the runtime lock, so it never waits behind a stop. No audio crosses the ABI.

@@ -3556,4 +3556,45 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nextMatch => '次の一致';
+
+  @override
+  String get stopRecording => '録音を停止';
+
+  @override
+  String get markMoment => 'この瞬間をマーク';
+
+  @override
+  String get mark => 'マーク';
+
+  @override
+  String get stopRecordingQuestion => '録音を停止しますか？';
+
+  @override
+  String get stopRecordingExplanation => 'Koalino は会議を保存し、文字起こしを仕上げます。';
+
+  @override
+  String get quickNoteHint => 'メモを入力して Enter：時刻とともに保存されます';
+
+  @override
+  String get notesDuringRecording => 'メモ';
+
+  @override
+  String get showLiveTranscriptAndNotes => 'ライブ文字起こしとメモを表示';
+
+  @override
+  String get hideLiveTranscriptAndNotes => 'ライブ文字起こしとメモを隠す';
+
+  @override
+  String momentMarked(String time) {
+    return '$time にマークしました';
+  }
+
+  @override
+  String get microphoneLevel => 'マイクのレベル';
+
+  @override
+  String get startRecordingButton => '録音を開始';
+
+  @override
+  String get newRecording => '新しい録音';
 }

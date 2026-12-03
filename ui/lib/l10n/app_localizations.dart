@@ -5925,6 +5925,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next match'**
   String get nextMatch;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get stopRecording;
+
+  /// No description provided for @markMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this moment'**
+  String get markMoment;
+
+  /// No description provided for @mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get mark;
+
+  /// No description provided for @stopRecordingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording?'**
+  String get stopRecordingQuestion;
+
+  /// No description provided for @stopRecordingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Koalino saves the meeting and finishes its transcript.'**
+  String get stopRecordingExplanation;
+
+  /// No description provided for @quickNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a note, then Enter: it is saved with the time'**
+  String get quickNoteHint;
+
+  /// No description provided for @notesDuringRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesDuringRecording;
+
+  /// No description provided for @showLiveTranscriptAndNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the live transcript and notes'**
+  String get showLiveTranscriptAndNotes;
+
+  /// No description provided for @hideLiveTranscriptAndNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the live transcript and notes'**
+  String get hideLiveTranscriptAndNotes;
+
+  /// No description provided for @momentMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Moment marked at {time}'**
+  String momentMarked(String time);
+
+  /// No description provided for @microphoneLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone level'**
+  String get microphoneLevel;
+
+  /// No description provided for @startRecordingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get startRecordingButton;
+
+  /// No description provided for @newRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'New recording'**
+  String get newRecording;
 }
 
 class _AppLocalizationsDelegate

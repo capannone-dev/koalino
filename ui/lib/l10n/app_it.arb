@@ -978,5 +978,18 @@
   "findInTranscript": "Trova nella trascrizione",
   "matchOf": "{current} di {total}",
   "previousMatch": "Risultato precedente",
-  "nextMatch": "Risultato successivo"
+  "nextMatch": "Risultato successivo",
+  "stopRecording": "Interrompi la registrazione",
+  "markMoment": "Segna questo momento",
+  "mark": "Segna",
+  "stopRecordingQuestion": "Interrompere la registrazione?",
+  "stopRecordingExplanation": "Koalino salva la riunione e completa la trascrizione.",
+  "quickNoteHint": "Scrivi una nota e premi Invio: viene salvata con l'ora",
+  "notesDuringRecording": "Note",
+  "showLiveTranscriptAndNotes": "Mostra la trascrizione in diretta e le note",
+  "hideLiveTranscriptAndNotes": "Nascondi la trascrizione in diretta e le note",
+  "momentMarked": "Momento segnato a {time}",
+  "microphoneLevel": "Livello del microfono",
+  "startRecordingButton": "Avvia la registrazione",
+  "newRecording": "Nuova registrazione"
 }

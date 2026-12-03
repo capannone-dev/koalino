@@ -3777,4 +3777,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nextMatch => 'Nächster Treffer';
+
+  @override
+  String get stopRecording => 'Aufnahme beenden';
+
+  @override
+  String get markMoment => 'Diesen Moment markieren';
+
+  @override
+  String get mark => 'Markieren';
+
+  @override
+  String get stopRecordingQuestion => 'Aufnahme beenden?';
+
+  @override
+  String get stopRecordingExplanation =>
+      'Koalino speichert das Meeting und stellt das Transkript fertig.';
+
+  @override
+  String get quickNoteHint =>
+      'Notiz eingeben, dann Eingabe: Sie wird mit der Zeit gespeichert';
+
+  @override
+  String get notesDuringRecording => 'Notizen';
+
+  @override
+  String get showLiveTranscriptAndNotes => 'Live-Transkript und Notizen zeigen';
+
+  @override
+  String get hideLiveTranscriptAndNotes =>
+      'Live-Transkript und Notizen ausblenden';
+
+  @override
+  String momentMarked(String time) {
+    return 'Moment bei $time markiert';
+  }
+
+  @override
+  String get microphoneLevel => 'Mikrofonpegel';
+
+  @override
+  String get startRecordingButton => 'Aufnahme starten';
+
+  @override
+  String get newRecording => 'Neue Aufnahme';
 }

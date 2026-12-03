@@ -2,7 +2,7 @@
 
 use std::{
     collections::HashMap,
-    ffi::{CStr, CString, c_char, c_int},
+    ffi::{CStr, CString, c_char, c_float, c_int},
     fs,
     path::{Path, PathBuf},
     sync::{Arc, Mutex, OnceLock},
@@ -13,8 +13,8 @@ use std::{
 use crate::{
     adapters::{
         audio::{
-            live_microphone::LiveMicrophone, microphone_silence::MicrophoneSilence,
-            retained_audio_store::RetainedSpeechIndex,
+            input_level::InputLevel, live_microphone::LiveMicrophone,
+            microphone_silence::MicrophoneSilence, retained_audio_store::RetainedSpeechIndex,
         },
         export::{default_export_directory, default_exporters},
         media::local_file_metadata::LocalFileMetadataExtractor,
@@ -98,6 +98,10 @@ pub const FFI_MICROPHONE_UNAVAILABLE: c_int = 7;
 /// transcription needs (for example AVX2 on an old or emulated x86 CPU), so the engine refused to
 /// load. The app says so and points to transcription on another device (#203).
 pub const FFI_PROCESSOR_UNSUPPORTED: c_int = 8;
+/// The recording's input level (#226), written by the recorder and read without the runtime's
+/// lock by `note_taker_input_level`.
+static INPUT_LEVEL: InputLevel = InputLevel::new();
+
 /// From `note_taker_microphone_silence`: the microphone is heard, or none is open.
 pub const FFI_MICROPHONE_HEARD: c_int = 0;
 /// From `note_taker_microphone_silence`: the open microphone gives only digital silence or no
@@ -1598,6 +1602,7 @@ impl FfiRuntime {
             Err(status) => status,
         };
         if status == FFI_SUCCESS {
+            INPUT_LEVEL.started();
             // Fixed for this recording: a later change of the default waits for the next one.
             self.recording_language = Some(language);
         }
@@ -1736,6 +1741,7 @@ impl FfiRuntime {
             return false;
         };
         let blocks = microphone.drain();
+        INPUT_LEVEL.heard(&blocks);
         if let Some(silence) = self.microphone_silence.as_mut() {
             let now = Instant::now();
             for block in &blocks {
@@ -2265,6 +2271,9 @@ impl FfiRuntime {
     /// `FFI_OPERATION_REJECTED` when no recording is active.
     /// Side effects: Buffers audio and queues finished chunks for transcription.
     fn push_audio_pcm(&mut self, samples: Vec<i16>) -> c_int {
+        if self.recording_controller.is_some() {
+            INPUT_LEVEL.heard(std::slice::from_ref(&samples));
+        }
         match self.recording_controller.as_mut() {
             Some(recording_controller) => recording_status(recording_controller.push_pcm(samples)),
             None => FFI_OPERATION_REJECTED,
@@ -2278,10 +2287,14 @@ impl FfiRuntime {
     /// Side effects: Later PCM is discarded until a start resumes the recording.
     fn pause_recording(&mut self) -> c_int {
         self.close_microphone();
-        match self.recording_controller.as_mut() {
+        let status = match self.recording_controller.as_mut() {
             Some(recording_controller) => recording_status(recording_controller.pause()),
             None => FFI_OPERATION_REJECTED,
+        };
+        if status == FFI_SUCCESS {
+            INPUT_LEVEL.paused();
         }
+        status
     }
 
     /// Stops the active recording once all captured audio is transcribed.
@@ -2292,6 +2305,7 @@ impl FfiRuntime {
     /// their segments, and deletes unprocessed raw audio. A later start is a new recording.
     fn stop_recording(&mut self) -> c_int {
         self.close_microphone();
+        INPUT_LEVEL.stopped();
         self.recording_language = None;
         match self.recording_controller.as_mut() {
             Some(recording_controller) => recording_status(recording_controller.stop()),
@@ -2306,6 +2320,7 @@ impl FfiRuntime {
     /// Side effects: Queues buffered audio for transcription; a start resumes the recording.
     fn handle_audio_interruption(&mut self) -> c_int {
         self.close_microphone();
+        INPUT_LEVEL.paused();
         match self.recording_controller.as_mut() {
             Some(recording_controller) => {
                 recording_status(recording_controller.handle_interruption())
@@ -3461,6 +3476,19 @@ pub extern "C" fn note_taker_get_active_meeting_id() -> *mut c_char {
 #[unsafe(no_mangle)]
 pub extern "C" fn note_taker_get_current_state() -> c_int {
     with_runtime(|runtime| runtime.current_recording_state())
+}
+
+/// Returns the loudness of the last ~100 ms the recording captured, for the desktop level meter
+/// (#226).
+///
+/// Inputs: None.
+/// Outputs: 0.0 (−60 dBFS or quieter) to 1.0 (0 dBFS, a full-scale sine); 0.0 while paused;
+/// −1.0 when no recording is active.
+/// Side effects: None: it reads one atomic, never the runtime's lock, so it never waits behind a
+/// stop. No audio crosses the boundary.
+#[unsafe(no_mangle)]
+pub extern "C" fn note_taker_input_level() -> c_float {
+    INPUT_LEVEL.get()
 }
 
 /// Says whether the recording's microphone is heard, or seems muted or turned off.

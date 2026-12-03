@@ -20,6 +20,7 @@ import 'package:note_taker_ui/presentation/app_commands.dart';
 import 'package:note_taker_ui/presentation/desktop_app_frame.dart'
     show contentNavigatorKey;
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
+import 'package:note_taker_ui/presentation/desktop_recorder.dart';
 import 'package:note_taker_ui/presentation/keyboard_shortcuts.dart';
 import 'package:note_taker_ui/controllers/recording_controller.dart';
 import 'package:note_taker_ui/presentation/koalino_logo.dart';
@@ -50,6 +51,7 @@ final class HomeShell extends StatefulWidget {
     this.projectsScreenBuilder,
     this.settingsScreenBuilder,
     this.recordingController,
+    this.desktopRecorder,
     this.desktopCommands,
     this.paletteSearch,
     super.key,
@@ -70,6 +72,10 @@ final class HomeShell extends StatefulWidget {
   final WidgetBuilder? projectsScreenBuilder;
   final WidgetBuilder? settingsScreenBuilder;
   final RecordingController? recordingController;
+
+  /// On computers, the recorder's parts (#226): with them, Record opens a popover and a
+  /// recording shows as a strip with a side panel, instead of the recorder page.
+  final DesktopRecorderParts? desktopRecorder;
 
   /// Opens the recorder as a page from any screen inside the shell, such as an empty meeting
   /// list's button (#204, #208).
@@ -113,8 +119,37 @@ final class _HomeShellState extends State<HomeShell> {
   /// Whether the recorder page is open, so the recording bar hides behind it.
   bool _recorderOpen = false;
 
-  /// Opens the recorder page and waits until it closes.
+  /// Whether the recording side panel is open (#226).
+  bool _panelOpen = false;
+
+  /// The rail's Record button, where the start popover opens.
+  final GlobalKey _recordButtonKey = GlobalKey(debugLabel: 'rail record');
+
+  /// The desktop recorder's parts, when the shell uses it.
+  DesktopRecorderParts? get _desktopParts =>
+      isDesktopPlatform && widget.recordingController != null
+          ? widget.desktopRecorder
+          : null;
+
+  /// Opens the recorder page and waits until it closes; on computers, the start popover, or
+  /// while recording the side panel (#226).
   Future<void> _openRecorder() async {
+    if (_desktopParts case final DesktopRecorderParts parts) {
+      if (_recording) {
+        setState(() => _panelOpen = true);
+        return;
+      }
+      final RenderObject? button =
+          _recordButtonKey.currentContext?.findRenderObject();
+      final Rect? anchor = button is RenderBox && button.hasSize
+          ? button.localToGlobal(Offset.zero) & button.size
+          : null;
+      await showRecordStartPopover(context,
+          controller: widget.recordingController!,
+          parts: parts,
+          anchor: anchor);
+      return;
+    }
     if (_recorderOpen) return;
     setState(() => _recorderOpen = true);
     await Navigator.of(context)
@@ -217,6 +252,14 @@ final class _HomeShellState extends State<HomeShell> {
       AppCommand.pauseOrResume => recording == null || !_recording
           ? null
           : () => _onDesktopCommand(DesktopCommand.pauseOrResume),
+      AppCommand.stopRecording => recording == null || !_recording
+          ? null
+          : () => unawaited(stopRecordingAsking(context, recording)),
+      AppCommand.markMoment => recording == null ||
+              !_recording ||
+              _desktopParts?.editController == null
+          ? null
+          : () => _onDesktopCommand(DesktopCommand.mark),
       AppCommand.palette => _openPalette,
       AppCommand.shortcuts => () => showKeyboardShortcuts(context),
       AppCommand.quit => () => unawaited(
@@ -252,12 +295,41 @@ final class _HomeShellState extends State<HomeShell> {
         _ => false,
       };
 
-  /// The bar shown under the screen while recording and the recorder is closed (#208).
+  /// The bar shown under the screen while recording and the recorder is closed (#208); on
+  /// computers the recording strip (#226).
   List<Widget> _recordingBar() => <Widget>[
         if (widget.recordingController case final RecordingController controller
             when _recording && !_recorderOpen)
-          RecordingBar(controller: controller, onOpen: _openRecorder),
+          if (_desktopParts case final DesktopRecorderParts parts)
+            RecordingStrip(
+              controller: controller,
+              parts: parts,
+              panelOpen: _panelOpen,
+              onTogglePanel: () => setState(() => _panelOpen = !_panelOpen),
+            )
+          else
+            RecordingBar(controller: controller, onOpen: _openRecorder),
       ];
+
+  /// The screen, with the recording side panel beside it while it is open (#226).
+  Widget _withRecordingPanel(Widget screen) {
+    final RecordingController? controller = widget.recordingController;
+    final DesktopRecorderParts? parts = _desktopParts;
+    if (controller == null || parts == null || !_panelOpen || !_recording) {
+      return screen;
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Expanded(child: screen),
+        RecordingSidePanel(
+          controller: controller,
+          parts: parts,
+          onClose: () => setState(() => _panelOpen = false),
+        ),
+      ],
+    );
+  }
 
   StreamSubscription<DesktopCommand>? _commands;
 
@@ -292,7 +364,12 @@ final class _HomeShellState extends State<HomeShell> {
         unawaited(
             ServicesBinding.instance.exitApplication(AppExitType.cancelable));
       case DesktopCommand.mark:
-        break;
+        if (recording != null && _recording) {
+          if (_desktopParts case final DesktopRecorderParts parts) {
+            unawaited(markRecordingMoment(context,
+                controller: recording, parts: parts));
+          }
+        }
     }
   }
 
@@ -315,7 +392,10 @@ final class _HomeShellState extends State<HomeShell> {
     super.dispose();
   }
 
-  void _onRecordingChanged() => setState(() {});
+  void _onRecordingChanged() => setState(() {
+        // A new recording starts with the panel closed.
+        if (!_recording) _panelOpen = false;
+      });
 
   /// The commands of the Ctrl/Cmd+K palette (#215): Record, every destination, the shortcuts.
   List<PaletteCommand> _paletteCommands() => <PaletteCommand>[
@@ -578,14 +658,17 @@ final class _HomeShellState extends State<HomeShell> {
                       children: <Widget>[
                         const KoalinoLogo(size: 40),
                         const SizedBox(height: 16),
-                        FloatingActionButton(
-                          key: const ValueKey<String>('rail-record'),
-                          heroTag: 'record',
-                          tooltip: withShortcut(l10n.record, AppCommand.record),
-                          elevation: 0,
-                          onPressed: _openRecorder,
-                          child: const Icon(Icons.mic),
-                        ),
+                        KeyedSubtree(
+                            key: _recordButtonKey,
+                            child: FloatingActionButton(
+                              key: const ValueKey<String>('rail-record'),
+                              heroTag: 'record',
+                              tooltip:
+                                  withShortcut(l10n.record, AppCommand.record),
+                              elevation: 0,
+                              onPressed: _openRecorder,
+                              child: const Icon(Icons.mic),
+                            )),
                         if (!compactRail) ...<Widget>[
                           const SizedBox(height: 4),
                           Text(l10n.record,
@@ -636,7 +719,7 @@ final class _HomeShellState extends State<HomeShell> {
               Expanded(
                 child: Column(
                   children: <Widget>[
-                    Expanded(child: selectedScreen),
+                    Expanded(child: _withRecordingPanel(selectedScreen)),
                     ..._recordingBar(),
                   ],
                 ),

@@ -3736,4 +3736,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nextMatch => 'Próxima ocorrência';
+
+  @override
+  String get stopRecording => 'Parar a gravação';
+
+  @override
+  String get markMoment => 'Marcar este momento';
+
+  @override
+  String get mark => 'Marcar';
+
+  @override
+  String get stopRecordingQuestion => 'Parar a gravação?';
+
+  @override
+  String get stopRecordingExplanation =>
+      'O Koalino guarda a reunião e termina a transcrição.';
+
+  @override
+  String get quickNoteHint =>
+      'Escreva uma nota e prima Enter: fica guardada com a hora';
+
+  @override
+  String get notesDuringRecording => 'Notas';
+
+  @override
+  String get showLiveTranscriptAndNotes =>
+      'Mostrar a transcrição em direto e as notas';
+
+  @override
+  String get hideLiveTranscriptAndNotes =>
+      'Ocultar a transcrição em direto e as notas';
+
+  @override
+  String momentMarked(String time) {
+    return 'Momento marcado em $time';
+  }
+
+  @override
+  String get microphoneLevel => 'Nível do microfone';
+
+  @override
+  String get startRecordingButton => 'Iniciar a gravação';
+
+  @override
+  String get newRecording => 'Nova gravação';
 }

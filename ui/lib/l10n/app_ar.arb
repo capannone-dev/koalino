@@ -978,5 +978,18 @@
   "findInTranscript": "البحث في النص",
   "matchOf": "{current} من {total}",
   "previousMatch": "التطابق السابق",
-  "nextMatch": "التطابق التالي"
+  "nextMatch": "التطابق التالي",
+  "stopRecording": "إيقاف التسجيل",
+  "markMoment": "علّم هذه اللحظة",
+  "mark": "علامة",
+  "stopRecordingQuestion": "إيقاف التسجيل؟",
+  "stopRecordingExplanation": "يحفظ Koalino الاجتماع ويُكمل نصه.",
+  "quickNoteHint": "اكتب ملاحظة ثم اضغط Enter: تُحفظ مع الوقت",
+  "notesDuringRecording": "ملاحظات",
+  "showLiveTranscriptAndNotes": "إظهار النص المباشر والملاحظات",
+  "hideLiveTranscriptAndNotes": "إخفاء النص المباشر والملاحظات",
+  "momentMarked": "عُلّمت اللحظة عند {time}",
+  "microphoneLevel": "مستوى الميكروفون",
+  "startRecordingButton": "بدء التسجيل",
+  "newRecording": "تسجيل جديد"
 }

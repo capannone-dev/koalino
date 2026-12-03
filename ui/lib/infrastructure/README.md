@@ -53,6 +53,9 @@ both native strings, and maps non-zero statuses to `MeetingRenameException` thro
 
 `recording_bridge.dart` maps start and resume statuses to `RecordingStartOutcome`: `started`
 (0), `microphoneUnavailable` (7, the Rust core could not open the microphone), or `failed`.
+`input_level.dart` reads `note_taker_input_level` (#226) on the UI thread (the core reads one atomic) for the
+desktop level meter.
+
 `microphone_hearing.dart` asks the core (`note_taker_microphone_silence`, on a background isolate)
 whether the recording's microphone is heard, or gives only silence as when it is muted, turned off,
 or blocked by Windows' privacy settings; the Record screen then says so.

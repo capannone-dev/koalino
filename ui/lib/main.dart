@@ -83,6 +83,8 @@ import 'package:note_taker_ui/presentation/devices_screen.dart';
 import 'package:note_taker_ui/presentation/pairing_link_listener.dart';
 import 'package:note_taker_ui/presentation/call_offer_banner.dart';
 import 'package:note_taker_ui/presentation/home_shell.dart';
+import 'package:note_taker_ui/presentation/desktop_recorder.dart';
+import 'package:note_taker_ui/infrastructure/input_level.dart';
 import 'package:note_taker_ui/presentation/meeting_detail_screen.dart';
 import 'package:note_taker_ui/presentation/meeting_list_screen.dart';
 import 'package:note_taker_ui/presentation/photo_capture_screen.dart';
@@ -312,6 +314,18 @@ final class NoteTakerApp extends StatelessWidget {
           const _MeetingsDestination(),
       // A recording in progress shows as a bar on every screen (#208).
       recordingController: recordingController,
+      // Computers record from a popover and a strip with a side panel (#226).
+      desktopRecorder: DesktopRecorderParts(
+        languageController: languageController,
+        liveTranscriptController: liveTranscriptController,
+        modelFetcher: coreStartupController == null ? null : _modelFetcher,
+        editController:
+            coreStartupController == null ? null : _meetingEditController,
+        activeMeetingId: activeMeetingId,
+        attachmentsController: _recordingAttachmentsController,
+        // Tests that build the app without the core read no level.
+        readLevel: coreStartupController == null ? () => -1 : readInputLevel,
+      ),
       desktopCommands: desktopWindow.commands,
       // Ctrl/Cmd+K also finds meetings and projects by name (#224).
       paletteSearch: coreStartupController == null ? null : _paletteSearch,

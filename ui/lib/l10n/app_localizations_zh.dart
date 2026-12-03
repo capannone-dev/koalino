@@ -3479,4 +3479,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nextMatch => '下一个匹配';
+
+  @override
+  String get stopRecording => '停止录音';
+
+  @override
+  String get markMoment => '标记此刻';
+
+  @override
+  String get mark => '标记';
+
+  @override
+  String get stopRecordingQuestion => '停止录音？';
+
+  @override
+  String get stopRecordingExplanation => 'Koalino 会保存会议并完成转写。';
+
+  @override
+  String get quickNoteHint => '输入笔记后按 Enter：将连同时间一起保存';
+
+  @override
+  String get notesDuringRecording => '笔记';
+
+  @override
+  String get showLiveTranscriptAndNotes => '显示实时转写和笔记';
+
+  @override
+  String get hideLiveTranscriptAndNotes => '隐藏实时转写和笔记';
+
+  @override
+  String momentMarked(String time) {
+    return '已在 $time 标记';
+  }
+
+  @override
+  String get microphoneLevel => '麦克风音量';
+
+  @override
+  String get startRecordingButton => '开始录音';
+
+  @override
+  String get newRecording => '新录音';
 }

@@ -978,5 +978,18 @@
   "findInTranscript": "Im Transkript suchen",
   "matchOf": "{current} von {total}",
   "previousMatch": "Vorheriger Treffer",
-  "nextMatch": "Nächster Treffer"
+  "nextMatch": "Nächster Treffer",
+  "stopRecording": "Aufnahme beenden",
+  "markMoment": "Diesen Moment markieren",
+  "mark": "Markieren",
+  "stopRecordingQuestion": "Aufnahme beenden?",
+  "stopRecordingExplanation": "Koalino speichert das Meeting und stellt das Transkript fertig.",
+  "quickNoteHint": "Notiz eingeben, dann Eingabe: Sie wird mit der Zeit gespeichert",
+  "notesDuringRecording": "Notizen",
+  "showLiveTranscriptAndNotes": "Live-Transkript und Notizen zeigen",
+  "hideLiveTranscriptAndNotes": "Live-Transkript und Notizen ausblenden",
+  "momentMarked": "Moment bei {time} markiert",
+  "microphoneLevel": "Mikrofonpegel",
+  "startRecordingButton": "Aufnahme starten",
+  "newRecording": "Neue Aufnahme"
 }

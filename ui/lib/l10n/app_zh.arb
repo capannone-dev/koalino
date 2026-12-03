@@ -978,5 +978,18 @@
   "findInTranscript": "在转录中查找",
   "matchOf": "第 {current} 个，共 {total} 个",
   "previousMatch": "上一个匹配",
-  "nextMatch": "下一个匹配"
+  "nextMatch": "下一个匹配",
+  "stopRecording": "停止录音",
+  "markMoment": "标记此刻",
+  "mark": "标记",
+  "stopRecordingQuestion": "停止录音？",
+  "stopRecordingExplanation": "Koalino 会保存会议并完成转写。",
+  "quickNoteHint": "输入笔记后按 Enter：将连同时间一起保存",
+  "notesDuringRecording": "笔记",
+  "showLiveTranscriptAndNotes": "显示实时转写和笔记",
+  "hideLiveTranscriptAndNotes": "隐藏实时转写和笔记",
+  "momentMarked": "已在 {time} 标记",
+  "microphoneLevel": "麦克风音量",
+  "startRecordingButton": "开始录音",
+  "newRecording": "新录音"
 }

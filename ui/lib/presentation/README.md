@@ -337,3 +337,11 @@ Ctrl/⌘-click and Shift-click choose several. The newest meeting is shown at on
 Summary, Notes and Files in a resizable side panel (`ResizablePane.handleAtStart`). `transcript_find.dart` is the
 Ctrl/⌘+F find bar (F3 / ⌘G next, Shift for previous); `hover_reveal.dart` shows a passage's play and correct buttons
 under the pointer or the focus; photos in the transcript are thumbnails.
+
+**Desktop recorder (#226).** On computers `HomeShell` takes `DesktopRecorderParts` and uses `desktop_recorder.dart`
+instead of the recorder page: Record (rail button, Ctrl/⌘+Shift+R, R, the tray) opens `RecordStartPopover` beside
+the button (title typed at once, language, Start; Enter starts, Escape closes); a recording shows as
+`RecordingStrip` under the content (state, time, title, `LevelMeter` from `level_meter.dart`, Pause/Resume, Stop,
+Attach, Mark), which opens `RecordingSidePanel` (resizable: live transcript and a notes field whose lines are added
+to the meeting's notes as `**12:41** text`). Ctrl/⌘+Shift+S stops (asking after 10 s), Ctrl/⌘+Shift+M adds
+`★ **12:41**` to the notes. Phones keep `recording_screen.dart`.

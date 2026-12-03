@@ -17,6 +17,10 @@ pub mod cpal_microphone;
 /// A hand-driven microphone for tests.
 #[cfg(test)]
 pub mod fake_microphone;
+/// The recording's input level for the desktop level meter (#226).
+pub mod input_level;
+#[cfg(test)]
+mod input_level_tests;
 /// Holds an open microphone stream and the frames it has delivered (Issue #45).
 pub mod live_microphone;
 /// Implements `AudioCapture` using a deterministic local stream seam pending OS integration.
