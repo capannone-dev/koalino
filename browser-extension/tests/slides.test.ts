@@ -1,6 +1,7 @@
 /**
  * Specifies slide capture from a screen share: cropping a frame to the slide, and keeping a
- * frame once the content changed and then held still.
+ * frame once the content changed and then held still, ignoring a laser pointer, animations and
+ * videos inside a slide, and slides shown again (#222).
  */
 import { describe, expect, it } from "vitest";
 import { RgbaImage, SlideChangeDetector, findSlideBox, signatureOf } from "../src/lib/slides";
@@ -107,5 +108,65 @@ describe("SlideChangeDetector", () => {
     const levels = [0, 60, 120, 180, 240];
     const kept = levels.map((level) => detector.offer(signatureOf(frame(64, 36, level))));
     expect(kept.every((wasKept) => !wasKept)).toBe(true);
+  });
+
+  it("does not keep the slide again while a laser dot wanders over it (#222)", () => {
+    const detector = new SlideChangeDetector();
+    const words = [200, 100, 115, 140];
+    const withDot = (x: number, y: number) => {
+      const image = textSlide(words);
+      paint(image, { left: x, top: y, right: x + 14, bottom: y + 14 }, [230, 30, 30]);
+      return signatureOf(image);
+    };
+    const kept: boolean[] = [];
+    for (const [x, y] of [[150, 90], [150, 90], [300, 140], [300, 140], [420, 200], [420, 200], [200, 260], [200, 260]]) {
+      kept.push(detector.offer(withDot(x ?? 0, y ?? 0)));
+    }
+    expect(kept.filter(Boolean)).toHaveLength(1);
+  });
+
+  it("keeps a slide with a looping animation once (#222)", () => {
+    const detector = new SlideChangeDetector();
+    const frames = [0, 1, 2].map((phase) => {
+      const image = textSlide([200, 100, 115, 140]);
+      // A figure in the slide's lower right that changes every sample, like a GIF or a video.
+      paint(image, { left: 380, top: 160, right: 520, bottom: 280 }, [255, 255, 255]);
+      paint(image, { left: 380 + phase * 45, top: 160, right: 425 + phase * 45, bottom: 280 }, [40, 120, 200]);
+      return signatureOf(image);
+    });
+    const kept = Array.from({ length: 12 }, (_, sample) => detector.offer(frames[sample % 3] ?? frames[0]!));
+    expect(kept.filter(Boolean)).toHaveLength(1);
+  });
+
+  it("still keeps each new bullet line of a build, and a new slide after an animated one (#222)", () => {
+    const detector = new SlideChangeDetector();
+    const twoBullets = signatureOf(textSlide([200, 100, 115]));
+    const threeBullets = signatureOf(textSlide([200, 100, 115, 140]));
+    const otherSlide = signatureOf(textSlide([150, 260, 90, 200]));
+    const kept = [twoBullets, twoBullets, threeBullets, threeBullets, otherSlide, otherSlide].map((signature) =>
+      detector.offer(signature),
+    );
+    expect(kept).toEqual([false, true, false, true, false, true]);
+  });
+
+  it("keeps a slide reached through a transition caught halfway (#222)", () => {
+    const detector = new SlideChangeDetector();
+    const first = textSlide([200, 100, 115, 140]);
+    const second = textSlide([120, 220, 60, 180]);
+    const halfway: RgbaImage = {
+      width: first.width,
+      height: first.height,
+      data: first.data.map((value, index) => Math.round((value + (second.data[index] ?? 0)) / 2)),
+    };
+    const kept = [first, first, halfway, second, second].map((image) => detector.offer(signatureOf(image)));
+    expect(kept).toEqual([false, true, false, false, true]);
+  });
+
+  it("does not keep a slide shown again soon after (#222)", () => {
+    const detector = new SlideChangeDetector();
+    const first = signatureOf(textSlide([200, 100, 115, 140]));
+    const second = signatureOf(textSlide([150, 260, 90, 200]));
+    const kept = [first, first, second, second, first, first].map((signature) => detector.offer(signature));
+    expect(kept).toEqual([false, true, false, true, false, false]);
   });
 });

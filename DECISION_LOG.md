@@ -4388,3 +4388,25 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
 - A picture the bundled decoders can't read (WebP: printpdf's `image` build has no WebP decoder)
   is named with a note in PDF and Word, and copied unchanged into the Markdown zip.
 - **Later:** placing a picture where the summary mentions it, instead of in a closing section.
+
+## 2026-12-03 — Slide capture ignores laser dots, animations and slides shown again (#222)
+
+- **Problem:** in a real 40-minute Teams presentation the extension saved 226 slides, many of them
+  repeats of the same slide. The changes were the presenter's laser dot, or another frame of an
+  animated figure or a video playing inside the slide. A frame was kept once 8 of 2,304 signature
+  cells (0.35%) differed from the last kept slide.
+- **Decision:** three rules on top of the existing grid comparison:
+  - **Specks:** changed cells are grouped with their neighbours, and groups of up to 6 cells (a
+    pointer or laser dot) don't count.
+  - **Moving areas:** a cell that changed 3 times while one slide is shown (an animation or video)
+    is left out, both when checking that the frame holds still and when comparing with kept
+    slides. Three changes, so that a transition caught halfway (two changes) is still a new
+    slide; a bullet line that appears once and stays is still kept. The counts restart when a
+    slide is kept or a quarter of the cells change at once.
+  - **Recent slides:** a frame like any of the last 5 kept slides is not kept again.
+- **Measured** on the saved slides of that meeting: specks and recent slides alone take 213 kept
+  slides to 127. Learning the moving areas needs the live one-per-second samples, so it can't be
+  measured on saved slides; an approximation on the saved sequence gave about 60, almost all
+  distinct.
+- The core's desktop detector (`slide_change_detector.rs`) has the same weakness, but no app
+  adapter feeds it yet (`NoScreenShareDetector`), so it is unchanged.

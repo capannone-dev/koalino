@@ -164,43 +164,85 @@ export function signatureOf(image: RgbaImage): Float32Array {
   return signature.map((sum, cell) => sum / Math.max(1, counts[cell] ?? 1));
 }
 
-/** Mean absolute difference between two signatures. */
-function distance(first: Float32Array, second: Float32Array): number {
-  let sum = 0;
-  for (let index = 0; index < first.length; index += 1) sum += Math.abs((first[index] ?? 0) - (second[index] ?? 0));
-  return sum / first.length;
-}
-
-/** Number of cells whose brightness differs by more than `step`. */
-function changedCells(first: Float32Array, second: Float32Array, step: number): number {
-  let count = 0;
-  for (let index = 0; index < first.length; index += 1) {
-    if (Math.abs((first[index] ?? 0) - (second[index] ?? 0)) > step) count += 1;
-  }
-  return count;
-}
-
 /**
  * A cell changed when its brightness moved by more than this (video compression noise stays near
  * 2; a line of text appearing or disappearing moves a cell by 15 to 90 in the #102 live test).
  */
 const CHANGED_CELL_STEP = 12;
 /**
- * Content differs from the last kept slide when at least this many cells changed. The mouse
- * pointer covers at most four cells; slides sharing a layout differed in about 47 in the live test.
- * A mean over the whole frame missed them: text is a small share of a slide.
+ * Content differs when at least this many cells changed, not counting specks (`SPECK_CELLS`) and
+ * moving areas. Slides sharing a layout differed in about 47 in the #102 live test. A mean over
+ * the whole frame missed them: text is a small share of a slide.
  */
 const CHANGED_CELLS = 8;
-/** Two consecutive frames are still when they differ by less than this on average. */
-const STILL = 0.8;
+/**
+ * A group of at most this many touching changed cells is a speck, not content: the mouse pointer
+ * or a presenter's laser dot covers one to four cells (#222), while a line of text spans more.
+ */
+const SPECK_CELLS = 6;
+/**
+ * A cell that changed this many times while one slide is shown is a moving area, such as an
+ * animation or a video in the slide (#222), and is left out of comparisons. Three, so that a
+ * transition caught halfway (two changes) still counts as a new slide.
+ */
+const MOVING_CHANGES = 3;
+/** A change between samples of at least this share of the cells is a different slide. */
+const NEW_SLIDE_SHARE = 0.25;
+/** A frame like one of this many recently kept slides is not kept again (#222). */
+const RECENT_SLIDES = 5;
 
 /**
- * Decides which frames of a share to keep: one per slide, once it settled (a frame equal to the
- * previous one), and only when it differs from the last kept slide.
+ * The cells that changed between two signatures, without specks: changed cells are grouped with
+ * their eight neighbours, and groups of at most `SPECK_CELLS` cells are dropped.
+ *
+ * Inputs: Two signatures of the same size. Outputs: One flag per cell. Side effects: None.
+ */
+function changedContent(first: Float32Array, second: Float32Array): Uint8Array {
+  const changed = new Uint8Array(first.length);
+  for (let index = 0; index < first.length; index += 1) {
+    if (Math.abs((first[index] ?? 0) - (second[index] ?? 0)) > CHANGED_CELL_STEP) changed[index] = 1;
+  }
+  const content = new Uint8Array(first.length);
+  const seen = new Uint8Array(first.length);
+  for (let start = 0; start < changed.length; start += 1) {
+    if (!changed[start] || seen[start]) continue;
+    const group: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    while (stack.length > 0) {
+      const cell = stack.pop() ?? 0;
+      group.push(cell);
+      const x = cell % SIGNATURE_WIDTH;
+      const y = Math.floor(cell / SIGNATURE_WIDTH);
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= SIGNATURE_WIDTH || ny >= SIGNATURE_HEIGHT) continue;
+          const neighbour = ny * SIGNATURE_WIDTH + nx;
+          if (changed[neighbour] && !seen[neighbour]) {
+            seen[neighbour] = 1;
+            stack.push(neighbour);
+          }
+        }
+      }
+    }
+    if (group.length > SPECK_CELLS) for (const cell of group) content[cell] = 1;
+  }
+  return content;
+}
+
+/**
+ * Decides which frames of a share to keep: one per slide, once it settled, and only when it
+ * differs from the recently kept slides. A laser dot or pointer, and areas of the slide that keep
+ * moving (animations, videos), are ignored (#222).
  */
 export class SlideChangeDetector {
-  private kept: Float32Array | null = null;
+  /** The recently kept slides, newest last. */
+  private kept: Float32Array[] = [];
   private previous: Float32Array | null = null;
+  /** How many times each cell changed since the shown slide was kept or the slide changed. */
+  private changeCounts = new Uint8Array(SIGNATURE_WIDTH * SIGNATURE_HEIGHT);
 
   /**
    * Offers the latest frame's signature.
@@ -211,15 +253,35 @@ export class SlideChangeDetector {
   offer(signature: Float32Array): boolean {
     const previous = this.previous;
     this.previous = signature;
-    if (!previous || distance(previous, signature) >= STILL) return false;
-    if (this.kept && changedCells(this.kept, signature, CHANGED_CELL_STEP) < CHANGED_CELLS) return false;
-    this.kept = signature;
+    if (!previous || previous.length !== signature.length) return false;
+    if (this.changeCounts.length !== signature.length) this.changeCounts = new Uint8Array(signature.length);
+    const moved = changedContent(previous, signature);
+    const movedCount = moved.reduce((sum, flag) => sum + flag, 0);
+    if (movedCount >= NEW_SLIDE_SHARE * signature.length) {
+      this.changeCounts.fill(0);
+      return false;
+    }
+    for (let cell = 0; cell < moved.length; cell += 1) {
+      if (moved[cell]) this.changeCounts[cell] = Math.min(255, (this.changeCounts[cell] ?? 0) + 1);
+    }
+    const isMoving = (cell: number) => (this.changeCounts[cell] ?? 0) >= MOVING_CHANGES;
+    const outsideMoving = (cells: Uint8Array) => {
+      let count = 0;
+      for (let cell = 0; cell < cells.length; cell += 1) if (cells[cell] && !isMoving(cell)) count += 1;
+      return count;
+    };
+    if (outsideMoving(moved) >= CHANGED_CELLS) return false;
+    if (this.kept.some((slide) => outsideMoving(changedContent(slide, signature)) < CHANGED_CELLS)) return false;
+    this.kept.push(signature);
+    if (this.kept.length > RECENT_SLIDES) this.kept.shift();
+    this.changeCounts.fill(0);
     return true;
   }
 
-  /** Forgets the kept slide (a new share started). Side effects: Resets the detector. */
+  /** Forgets the kept slides (a new share started). Side effects: Resets the detector. */
   reset(): void {
-    this.kept = null;
+    this.kept = [];
     this.previous = null;
+    this.changeCounts.fill(0);
   }
 }
