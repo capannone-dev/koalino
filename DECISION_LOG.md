@@ -4366,3 +4366,25 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   people nobody saved.
 - **Limit:** the live engine embeds each turn directly, whereas here a turn is the average of the
   final pass's 1-second windows, so live scores may differ slightly.
+
+## 2026-12-03 — Summary export with the meeting's pictures (#219)
+
+- **Request:** the owner wanted the exported summary to contain the meeting's pictures too.
+- **Decision:** an "Include pictures" option in the summary's Export menu (app and web), on by
+  default. The pictures are the meeting's image attachments, oldest first, in a section after the
+  summary, each with its file name; plain text has none.
+- **Markdown** can't hold pictures, so with pictures it is a `.zip` of the `.md` file and an
+  `images/` folder linked by relative paths. A data-URI `.md` was rejected: many viewers don't
+  show it, and the file stops being readable text. The `.zip` name is used even when the
+  meeting has no pictures, so the file always matches the name chosen in the save dialog.
+- **PDF:** printpdf stored pictures as raw pixels (6.6 MB for one 1800×1200 photo). JPEG photos are
+  now stored as JPEG (`DCTDecode`, quality 88) and other pictures losslessly with `FlateDecode`,
+  so screenshot text stays sharp: 360 KB for the same page. This also shrinks the meeting PDF
+  export. Pictures are scaled down to at most 1,800 px on the longest side (about 290 dpi at
+  full width). printpdf's `ColorTransform 0` is removed from JPEG pictures, since it tells
+  readers not to convert YCbCr colours.
+- **Word:** pictures are embedded as inline drawings, sized at 150 dpi and fitted to the page.
+  JPEG, PNG and GIF are kept as they are; other formats are converted to PNG.
+- A picture the bundled decoders can't read (WebP: printpdf's `image` build has no WebP decoder)
+  is named with a note in PDF and Word, and copied unchanged into the Markdown zip.
+- **Later:** placing a picture where the summary mentions it, instead of in a closing section.

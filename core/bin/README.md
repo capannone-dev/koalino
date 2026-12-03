@@ -364,7 +364,10 @@ transaction. `set_meeting_prompt` checks and stores a meeting's own template.
 `summary_export_commands.rs` (#130) exports the stored summary as PDF, text, Word or Markdown,
 named `<title> - summary.<ext>`: `export_summary` returns the bytes (the web API's
 `GET /api/meetings/{id}/summary/export`), `export_summary_to_file` saves them atomically where the
-owner chose (the app's `note_taker_export_summary`).
+owner chose (the app's `note_taker_export_summary`). With `SummaryExportOptions::include_pictures`
+the meeting's image attachments follow the summary, oldest first (#219; the app's
+`note_taker_export_summary_with_options`, the web API's `pictures=true&pictures_heading=…`);
+Markdown then becomes `<title> - summary.zip`.
 `load_summary_request`, `store_summary_request` and `store_answered_request` read, write and
 answer a paired device's request (#107); the last stores the summary and removes the request in
 one write.

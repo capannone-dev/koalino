@@ -49,7 +49,7 @@ use crate::{
         store_answered_request, store_summary, store_summary_request,
     },
     ports::storage::{DocumentChanges, MeetingRecording},
-    summary_export_commands::export_summary,
+    summary_export_commands::{SummaryExportOptions, export_summary},
 };
 
 /// Registers the routes; `build_router` merges them before its layers.
@@ -86,14 +86,20 @@ pub(super) fn routes() -> Router<ServerAppState> {
 struct SummaryExportQuery {
     /// `pdf`, `txt`, `docx` or `md`.
     format: Option<String>,
+    /// `true` adds the meeting's pictures after the summary (#219); Markdown then comes as a zip.
+    pictures: Option<bool>,
+    /// The pictures section's heading in the reader's language; `Pictures` when absent.
+    pictures_heading: Option<String>,
 }
 
-/// `GET /api/meetings/{meeting_id}/summary/export?format=…`: the summary as a file (#130).
+/// `GET /api/meetings/{meeting_id}/summary/export?format=…&pictures=true&pictures_heading=…`:
+/// the summary as a file (#130), optionally followed by the meeting's pictures (#219).
 ///
-/// Outputs: 200 with the file as an attachment named `<title> - summary.<ext>`; 400 for an
-/// unknown format, 404 for an unknown meeting, 409 when the meeting has no summary, 500 when it
-/// can't be read or rendered.
-/// Side effects: Reads the meeting; renders on a blocking thread (the PDF may read font files).
+/// Outputs: 200 with the file as an attachment named `<title> - summary.<ext>` (`.zip` for
+/// Markdown with pictures); 400 for an unknown format, 404 for an unknown meeting, 409 when the
+/// meeting has no summary, 500 when it can't be read or rendered.
+/// Side effects: Reads the meeting and, when asked, its pictures; renders on a blocking thread
+/// (the PDF may read font files).
 async fn export_summary_file(
     State(state): State<ServerAppState>,
     Path(meeting_id): Path<String>,
@@ -112,6 +118,11 @@ async fn export_summary_file(
         Ok(format) => format,
         Err(error) => return failure("invalid_request", &error.to_string()),
     };
+    let options = SummaryExportOptions {
+        include_pictures: query.pictures.unwrap_or(false),
+        pictures_heading: query.pictures_heading,
+    };
+    let content_type = format.exported_content_type(options.pictures_in(format));
     let meeting_id = MeetingId::new(meeting_id);
     let repositories = state.repositories();
     let exported = tokio::task::spawn_blocking(move || {
@@ -120,6 +131,7 @@ async fn export_summary_file(
             &**repositories,
             &meeting_id,
             format,
+            &options,
             &PdfFontConfig::from_environment(),
         )
     })
@@ -128,7 +140,7 @@ async fn export_summary_file(
         Ok(Ok(exported)) => (
             StatusCode::OK,
             [
-                (header::CONTENT_TYPE, String::from(format.content_type())),
+                (header::CONTENT_TYPE, String::from(content_type)),
                 (
                     header::CONTENT_DISPOSITION,
                     attachment_disposition(&exported.file_name),

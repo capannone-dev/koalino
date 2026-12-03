@@ -290,6 +290,16 @@ async fn a_summary_downloads_as_pdf_text_word_or_markdown() {
         );
     }
 
+    let (status, content_type, disposition, bytes) = download(
+        &router,
+        "/api/meetings/m-1/summary/export?format=md&pictures=true&pictures_heading=Immagini",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(content_type, "application/zip", "Markdown with pictures");
+    assert!(disposition.contains("summary.zip"), "{disposition}");
+    assert!(bytes.starts_with(b"PK"));
+
     let (status, ..) = download(&router, "/api/meetings/m-1/summary/export?format=rtf").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     let (status, ..) = download(&router, "/api/meetings/missing/summary/export?format=pdf").await;

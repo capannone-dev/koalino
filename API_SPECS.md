@@ -133,6 +133,18 @@ object with optional `include_attachments`, `include_metadata` (both default `tr
 `output_path`. Unknown keys are rejected. The call writes files synchronously, so Dart must invoke
 it from a background isolate.
 
+### Summary export C ABI
+
+`char *note_taker_export_summary_with_options(const char *meeting_id, const char *format, const char *output_path, const char *options_json)`
+saves a meeting's summary at `output_path` (#130, #219). `format` is `pdf`, `txt`, `docx` or `md`.
+`options_json` may be null, empty, or `{"include_pictures": bool, "pictures_heading": string}`:
+with pictures, the meeting's image attachments follow the summary under that heading (`Pictures`
+by default), oldest first, in every format but `txt`; `md` is then written as a zip of the `.md`
+file and an `images/` folder. It answers `{"ok":true,"file_path","size_bytes"}` or
+`{"ok":false,"error_code","error"}` with `invalid_request`, `meeting_not_found`, `no_summary`,
+`storage_error`, `export_failed` or `runtime_unavailable`. `note_taker_export_summary` takes the
+first three arguments and exports without pictures. Both write synchronously.
+
 ### Voice Gallery C ABI
 
 - `char *note_taker_get_unassigned_clips(const char *meeting_id)` returns an owned UTF-8 JSON
@@ -931,6 +943,14 @@ The web client's `renameMeeting` (`web/lib/api.ts`, Issue #42) throws `MeetingRe
 `kind` `invalid_title` (400), `not_found` (404), `server` (5xx), `unexpected` (any other status,
 such as axum's 422 for a malformed body), or `network` (no response). The dashboard shows its own
 messages and never displays the server's `error` text.
+
+### Summary export
+
+`GET /api/meetings/{id}/summary/export?format=pdf|txt|docx|md` returns the meeting's summary as an
+attachment named `<title> - summary.<ext>` (#130). `pictures=true` adds the meeting's pictures
+after it, under `pictures_heading` (default `Pictures`) (#219); `md` then comes as
+`application/zip` named `<title> - summary.zip`. Errors: `400` unknown format, `404` unknown
+meeting, `409` no summary, `500` read or render failure.
 
 ### Meeting export
 

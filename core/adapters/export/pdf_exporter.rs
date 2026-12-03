@@ -17,8 +17,8 @@ use std::{fs, path::Path};
 use std::collections::{BTreeMap, BTreeSet};
 
 use printpdf::{
-    BuiltinFont, Image, ImageTransform, IndirectFontRef, Mm, PdfDocument, PdfDocumentReference,
-    TextMatrix,
+    BuiltinFont, ColorBits, ColorSpace, Image, ImageFilter, ImageTransform, ImageXObject,
+    IndirectFontRef, Mm, PdfDocument, PdfDocumentReference, Px, TextMatrix,
     image_crate::{self, DynamicImage, GenericImageView},
     lopdf::{self, Dictionary, Object, ObjectId, Stream, StringFormat},
 };
@@ -148,7 +148,7 @@ struct BodyLayout<'fonts> {
     first_page_number: usize,
     pages: Vec<Vec<PlacedItem>>,
     cursor_mm: f32,
-    images: Vec<DynamicImage>,
+    images: Vec<PdfPicture>,
     embedded_attachments: Vec<EmbeddedAttachment>,
     contents_entries: Vec<ContentsEntry>,
 }
@@ -284,9 +284,9 @@ impl<'fonts> BodyLayout<'fonts> {
         self.cursor_mm -= gap_mm;
     }
 
-    /// Fits `decoded_image` to the printable area and places it, on a new page if necessary.
-    fn push_image(&mut self, decoded_image: DynamicImage) {
-        let (pixel_width, pixel_height) = decoded_image.dimensions();
+    /// Fits `picture` to the printable area and places it, on a new page if necessary.
+    fn push_image(&mut self, picture: PdfPicture) {
+        let (pixel_width, pixel_height) = picture.pixels.dimensions();
         let natural_width_mm = pixel_width as f32 / IMAGE_NATURAL_DPI * 25.4;
         let mut width_mm = natural_width_mm.min(TEXT_WIDTH_MM);
         let mut height_mm = width_mm * pixel_height as f32 / pixel_width.max(1) as f32;
@@ -296,7 +296,7 @@ impl<'fonts> BodyLayout<'fonts> {
         }
         self.ensure_space(height_mm + 2.0);
         let image_index = self.images.len();
-        self.images.push(decoded_image);
+        self.images.push(picture);
         self.place(PlacedItem::Image {
             top_mm: self.cursor_mm,
             image_index,
@@ -406,19 +406,22 @@ pub(crate) fn render_pdf(
         &text_fonts,
         &body_layout.embedded_attachments,
         document_title,
+        !body_layout.images.is_empty(),
     )
 }
 
 /// Serializes a drawn document and applies the post-processing pass.
 ///
 /// Inputs: The drawn document, the fonts its text was measured with, attachments to embed, and
-/// the title. Outputs: The PDF bytes or `ExportError::Rendering`.
+/// the title, and whether pictures were drawn (their streams are then finished, see
+/// `finish_picture_streams`). Outputs: The PDF bytes or `ExportError::Rendering`.
 /// Side effects: Logs a count when some characters had no font.
 fn save_pdf(
     pdf_document: PdfDocumentReference,
     text_fonts: &TextFonts,
     embedded_attachments: &[EmbeddedAttachment],
     document_title: &str,
+    has_pictures: bool,
 ) -> Result<Vec<u8>, ExportError> {
     let embedded_fonts = text_fonts.embedded();
     let uncovered_character_count =
@@ -436,6 +439,7 @@ fn save_pdf(
         pdf_bytes,
         embedded_attachments,
         document_title,
+        has_pictures,
         embedded_fonts
             .filter(|embedded_fonts| embedded_fonts.needs_unicode_map_rebuild())
             .map(EmbeddedFonts::drawn_characters)
@@ -461,21 +465,75 @@ pub(crate) struct FlowBlock {
     pub(crate) keep_with_next: bool,
 }
 
-/// Renders a flowing A4 document: the blocks one after another, with `Page N of M` footers and
+/// One item of a flowing document: a block of text or a picture (#219).
+pub(crate) enum FlowItem {
+    /// A paragraph, heading or list item.
+    Block(FlowBlock),
+    /// A picture, fitted to the text width and at most `MAX_IMAGE_HEIGHT_MM` tall.
+    Picture(PdfPicture),
+}
+
+/// A picture to draw (#219).
+pub(crate) struct PdfPicture {
+    /// The decoded, opaque (RGB) pixels.
+    pub(crate) pixels: DynamicImage,
+    /// Stored as JPEG (`DCTDecode`) because the source was a JPEG photo, so a few photos don't
+    /// make a PDF of tens of megabytes; other pictures are stored losslessly and compressed with
+    /// `FlateDecode` when the PDF is finished, so text in screenshots stays sharp.
+    pub(crate) keep_as_jpeg: bool,
+}
+
+/// JPEG quality of pictures stored as JPEG.
+const PDF_JPEG_QUALITY: u8 = 88;
+
+/// The image object for `picture`: JPEG data when asked and encodable, raw pixels otherwise.
+///
+/// Side effects: None.
+fn picture_image(picture: &PdfPicture) -> Image {
+    if picture.keep_as_jpeg {
+        let rgb_pixels = picture.pixels.to_rgb8();
+        let mut jpeg = std::io::Cursor::new(Vec::new());
+        if DynamicImage::ImageRgb8(rgb_pixels.clone())
+            .write_to(
+                &mut jpeg,
+                image_crate::ImageOutputFormat::Jpeg(PDF_JPEG_QUALITY),
+            )
+            .is_ok()
+        {
+            return Image::from(ImageXObject {
+                width: Px(rgb_pixels.width() as usize),
+                height: Px(rgb_pixels.height() as usize),
+                color_space: ColorSpace::Rgb,
+                bits_per_component: ColorBits::Bit8,
+                interpolate: true,
+                image_data: jpeg.into_inner(),
+                image_filter: Some(ImageFilter::DCT),
+                smask: None,
+                clipping_bbox: None,
+            });
+        }
+    }
+    Image::from_dynamic_image(&picture.pixels)
+}
+
+/// Renders a flowing A4 document: the items one after another, with `Page N of M` footers and
 /// no title or contents page (#130).
 ///
-/// Inputs: The document title (PDF metadata), the blocks, and where fonts are found.
+/// Inputs: The document title (PDF metadata), the items, and where fonts are found.
 /// Outputs: The PDF bytes or `ExportError::Rendering`.
 /// Side effects: May read fallback font files, like `render_pdf`.
 pub(crate) fn render_flow_pdf(
     document_title: &str,
-    blocks: &[FlowBlock],
+    items: Vec<FlowItem>,
     font_config: &PdfFontConfig,
 ) -> Result<Vec<u8>, ExportError> {
     let text_fonts = TextFonts::load(font_config);
     let mut body_layout = BodyLayout::new(1, &text_fonts);
-    for block in blocks {
-        body_layout.push_flow_block(block);
+    for item in items {
+        match item {
+            FlowItem::Block(block) => body_layout.push_flow_block(&block),
+            FlowItem::Picture(picture) => body_layout.push_image(picture),
+        }
     }
     let total_pages = body_layout.pages.len();
     let (pdf_document, first_page_index, first_layer_index) = PdfDocument::new(
@@ -502,13 +560,19 @@ pub(crate) fn render_flow_pdf(
         draw_page(
             &layer,
             page_items,
-            &[],
+            &body_layout.images,
             &page_fonts,
             page_offset + 1,
             total_pages,
         );
     }
-    save_pdf(pdf_document, &text_fonts, &[], document_title)
+    save_pdf(
+        pdf_document,
+        &text_fonts,
+        &[],
+        document_title,
+        !body_layout.images.is_empty(),
+    )
 }
 
 /// Counts contents entries before layout so the number of contents pages is known up front.
@@ -641,7 +705,10 @@ fn layout_attachment(body_layout: &mut BodyLayout, attachment: &ExportAttachment
     if attachment.is_image() {
         match image_crate::open(staged_path) {
             Ok(decoded_image) => {
-                body_layout.push_image(flatten_onto_white(decoded_image));
+                body_layout.push_image(PdfPicture {
+                    pixels: flatten_onto_white(decoded_image),
+                    keep_as_jpeg: attachment.mime_type().eq_ignore_ascii_case("image/jpeg"),
+                });
             }
             Err(_) => {
                 tracing::warn!(attachment_id = %attachment.attachment_id(), "PDF export could not decode image attachment");
@@ -860,7 +927,7 @@ fn register_fonts(
 fn draw_page(
     layer: &printpdf::PdfLayerReference,
     items: &[PlacedItem],
-    images: &[DynamicImage],
+    images: &[PdfPicture],
     page_fonts: &PageFonts<'_>,
     page_number: usize,
     total_pages: usize,
@@ -886,12 +953,12 @@ fn draw_page(
                 width_mm,
                 height_mm,
             } => {
-                if let Some(decoded_image) = images.get(*image_index) {
-                    let pixel_width = decoded_image.width().max(1) as f32;
+                if let Some(picture) = images.get(*image_index) {
+                    let pixel_width = picture.pixels.width().max(1) as f32;
                     let rendered_dpi = 300.0_f32;
                     let natural_width_mm = pixel_width / rendered_dpi * 25.4;
                     let scale = width_mm / natural_width_mm;
-                    Image::from_dynamic_image(decoded_image).add_to_layer(
+                    picture_image(picture).add_to_layer(
                         layer.clone(),
                         ImageTransform {
                             translate_x: Some(Mm(LEFT_MARGIN_MM)),
@@ -970,9 +1037,14 @@ fn finalize_pdf(
     pdf_bytes: Vec<u8>,
     embedded_attachments: &[EmbeddedAttachment],
     document_title: &str,
+    has_pictures: bool,
     drawn_characters: Option<&BTreeSet<char>>,
 ) -> Result<Vec<u8>, ExportError> {
-    if embedded_attachments.is_empty() && document_title.is_ascii() && drawn_characters.is_none() {
+    if embedded_attachments.is_empty()
+        && document_title.is_ascii()
+        && drawn_characters.is_none()
+        && !has_pictures
+    {
         return Ok(pdf_bytes);
     }
     let mut pdf_document = lopdf::Document::load_mem(&pdf_bytes)
@@ -986,11 +1058,38 @@ fn finalize_pdf(
     if let Some(drawn_characters) = drawn_characters {
         rebuild_unicode_maps(&mut pdf_document, drawn_characters);
     }
+    if has_pictures {
+        finish_picture_streams(&mut pdf_document);
+    }
     let mut finalized_pdf_bytes = Vec::new();
     pdf_document
         .save_to(&mut finalized_pdf_bytes)
         .map_err(|error| rendering_error("unable to serialize post-processed PDF", &error))?;
     Ok(finalized_pdf_bytes)
+}
+
+/// Finishes the picture streams printpdf wrote (#219): raw pixels are compressed with
+/// `FlateDecode` (printpdf leaves them uncompressed, megabytes per picture), and JPEG pictures
+/// lose the `ColorTransform 0` printpdf adds, which tells readers not to convert the JPEG's
+/// YCbCr colours and would tint photos; without it readers follow the JPEG itself.
+///
+/// Inputs: The reopened document. Outputs: None; a stream that fails to compress stays raw.
+/// Side effects: Mutates `pdf_document`.
+fn finish_picture_streams(pdf_document: &mut lopdf::Document) {
+    for pdf_object in pdf_document.objects.values_mut() {
+        let Object::Stream(stream) = pdf_object else {
+            continue;
+        };
+        if stream.dict.get(b"Subtype").and_then(Object::as_name).ok() != Some(b"Image".as_slice()) {
+            continue;
+        }
+        if stream.dict.has(b"Filter") {
+            stream.dict.remove(b"DecodeParams");
+            stream.dict.remove(b"DecodeParms");
+        } else if stream.compress().is_err() {
+            tracing::warn!("PDF export could not compress a picture");
+        }
+    }
 }
 
 /// Stores `document_title` in the `Info` dictionary as a UTF-16 text string; printpdf writes raw

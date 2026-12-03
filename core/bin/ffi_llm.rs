@@ -16,7 +16,8 @@
 //! request. `note_taker_get_meeting_summary` reports the request's state.
 //!
 //! `note_taker_export_summary` saves a meeting's summary as a PDF, text, Word or Markdown file
-//! where the owner chose (#130).
+//! where the owner chose (#130); `note_taker_export_summary_with_options` can add the meeting's
+//! pictures (#219).
 //!
 //! `start_auto_summaries` runs the app's automatic summaries (#101) once the runtime opens, and
 //! a stopped recording wakes them.
@@ -62,7 +63,7 @@ use crate::{
     },
     ports::storage::{DocumentChanges, MeetingRecording, NoteRepository},
     project_handoff::{NotesHandoffScope, write_notes_handoff},
-    summary_export_commands::export_summary_to_file,
+    summary_export_commands::{SummaryExportOptions, export_summary_to_file},
     transcription_settings::TranscriptionPaths,
 };
 
@@ -336,15 +337,10 @@ pub unsafe extern "C" fn note_taker_get_meeting_summary(meeting_id: *const c_cha
     into_c(answer.map_or_else(runtime_unavailable, |answer| answer.to_string()))
 }
 
-/// Saves a meeting's summary as a file (#130).
+/// Saves a meeting's summary as a file (#130), without pictures.
 ///
-/// Inputs: The meeting ID; the format (`pdf`, `txt`, `docx` or `md`); the file to write, which
-/// the owner chose (an existing file is replaced).
-/// Outputs: Caller-freed `{"ok":true,"file_path","size_bytes"}`, or `{"ok":false,"error_code","error"}` with
-/// `invalid_request`, `meeting_not_found`, `no_summary`, `storage_error`, `export_failed` or
-/// `runtime_unavailable`.
-/// Side effects: Reads the meeting; may read font files; writes the file. It runs synchronously,
-/// so the app calls it off the UI thread.
+/// Inputs, outputs and side effects: As `note_taker_export_summary_with_options` with no
+/// options.
 ///
 /// # Safety
 /// Each pointer must be null or a valid NUL-terminated string that stays alive for the call.
@@ -353,6 +349,56 @@ pub unsafe extern "C" fn note_taker_export_summary(
     meeting_id: *const c_char,
     format: *const c_char,
     output_path: *const c_char,
+) -> *mut c_char {
+    unsafe {
+        note_taker_export_summary_with_options(meeting_id, format, output_path, std::ptr::null())
+    }
+}
+
+/// Reads the summary export options (#219): `{"include_pictures"?: bool, "pictures_heading"?:
+/// string}`; null or empty text is no options.
+///
+/// Outputs: The options, or `None` when the text is not such an object. Side effects: None.
+fn summary_export_options(options_json: Option<&str>) -> Option<SummaryExportOptions> {
+    let Some(text) = options_json.map(str::trim).filter(|text| !text.is_empty()) else {
+        return Some(SummaryExportOptions::default());
+    };
+    let options = serde_json::from_str::<Value>(text).ok()?;
+    let options = options.as_object()?;
+    let include_pictures = match options.get("include_pictures") {
+        None | Some(Value::Null) => false,
+        Some(value) => value.as_bool()?,
+    };
+    let pictures_heading = match options.get("pictures_heading") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(String::from(value.as_str()?)),
+    };
+    Some(SummaryExportOptions {
+        include_pictures,
+        pictures_heading,
+    })
+}
+
+/// Saves a meeting's summary as a file (#130), optionally followed by its pictures (#219).
+///
+/// Inputs: The meeting ID; the format (`pdf`, `txt`, `docx` or `md`); the file to write, which
+/// the owner chose (an existing file is replaced); and null or the options JSON
+/// `{"include_pictures": bool, "pictures_heading": "<heading in the owner's language>"}`.
+/// Markdown with pictures is written as a zip of the `.md` file and an `images/` folder.
+/// Outputs: Caller-freed `{"ok":true,"file_path","size_bytes"}`, or `{"ok":false,"error_code","error"}` with
+/// `invalid_request`, `meeting_not_found`, `no_summary`, `storage_error`, `export_failed` or
+/// `runtime_unavailable`.
+/// Side effects: Reads the meeting and, when asked, its picture files; may read font files;
+/// writes the file. It runs synchronously, so the app calls it off the UI thread.
+///
+/// # Safety
+/// Each pointer must be null or a valid NUL-terminated string that stays alive for the call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn note_taker_export_summary_with_options(
+    meeting_id: *const c_char,
+    format: *const c_char,
+    output_path: *const c_char,
+    options_json: *const c_char,
 ) -> *mut c_char {
     let arguments = (
         unsafe { ffi_string(meeting_id) },
@@ -363,6 +409,13 @@ pub unsafe extern "C" fn note_taker_export_summary(
         return into_c(failure(
             "invalid_request",
             "the meeting ID, format and path must be UTF-8 C strings",
+        ));
+    };
+    let Some(options) = summary_export_options(unsafe { ffi_string(options_json) }) else {
+        return into_c(failure(
+            "invalid_request",
+            "the options must be a JSON object with a boolean include_pictures and a text \
+             pictures_heading",
         ));
     };
     let format = match format.parse::<SummaryExportFormat>() {
@@ -378,6 +431,7 @@ pub unsafe extern "C" fn note_taker_export_summary(
             repository,
             &meeting_id,
             format,
+            &options,
             std::path::Path::new(output_path),
             &PdfFontConfig::from_environment(),
         ) {
@@ -613,8 +667,9 @@ mod tests {
     use std::ffi::{CStr, CString};
 
     use super::{
-        note_taker_handoff_meeting, note_taker_llm_command, note_taker_request_paired_summary,
-        note_taker_summarize_meeting,
+        SummaryExportOptions, note_taker_export_summary_with_options, note_taker_handoff_meeting,
+        note_taker_llm_command, note_taker_request_paired_summary, note_taker_summarize_meeting,
+        summary_export_options,
     };
 
     fn answer(pointer: *mut std::ffi::c_char) -> serde_json::Value {
@@ -658,5 +713,46 @@ mod tests {
             let refused = answer(unsafe { note_taker_handoff_meeting(request.as_ptr()) });
             assert_eq!(refused["error_code"], "invalid_request", "{request:?}");
         }
+    }
+
+    #[test]
+    fn summary_export_options_are_read_from_json_or_left_out() {
+        assert_eq!(
+            summary_export_options(None),
+            Some(SummaryExportOptions::default())
+        );
+        assert_eq!(
+            summary_export_options(Some(" ")),
+            Some(SummaryExportOptions::default())
+        );
+        assert_eq!(
+            summary_export_options(Some(
+                r#"{"include_pictures":true,"pictures_heading":"Immagini"}"#
+            )),
+            Some(SummaryExportOptions {
+                include_pictures: true,
+                pictures_heading: Some(String::from("Immagini")),
+            })
+        );
+        for malformed in ["[]", "not json", r#"{"include_pictures":"yes"}"#] {
+            assert_eq!(summary_export_options(Some(malformed)), None, "{malformed}");
+        }
+    }
+
+    #[test]
+    fn a_summary_export_with_malformed_options_is_refused() {
+        let meeting = CString::new("m").unwrap_or_default();
+        let format = CString::new("pdf").unwrap_or_default();
+        let path = CString::new("/tmp/never-written.pdf").unwrap_or_default();
+        let options = CString::new(r#"{"include_pictures":1}"#).unwrap_or_default();
+        let refused = answer(unsafe {
+            note_taker_export_summary_with_options(
+                meeting.as_ptr(),
+                format.as_ptr(),
+                path.as_ptr(),
+                options.as_ptr(),
+            )
+        });
+        assert_eq!(refused["error_code"], "invalid_request");
     }
 }
