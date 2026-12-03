@@ -44,6 +44,9 @@ Meeting-title tests (Issue #36):
 - `meeting_detail_screen_test.dart` checks the bold headline header (also as a semantic
   header), the transcript, the fallback title, load errors, and the paperclip action.
 - `home_shell_test.dart` checks the adaptive navigation.
+- `desktop_app_frame_test.dart` checks the desktop back keys, quitting while recording and the
+  `koalino/desktop` bridge (#223); `desktop_navigation_test.dart` checks pages beside the rail, the
+  command table's keys, menus and tooltips, palette results and the focus ring (#224).
 
 Meeting rename tests (Issue #41):
 

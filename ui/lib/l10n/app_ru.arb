@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "Выход остановит запись. Можно продолжить запись, свернув окно.",
   "stopAndQuit": "Остановить и выйти",
   "keepRecording": "Продолжить запись",
-  "back": "Назад"
+  "back": "Назад",
+  "pauseOrResumeRecording": "Приостановить или продолжить запись",
+  "appMenu": "Меню",
+  "goBack": "Назад",
+  "paletteCommands": "Команды",
+  "appMenuView": "Вид",
+  "appMenuWindow": "Окно",
+  "appMenuHelp": "Справка"
 }

@@ -1376,7 +1376,8 @@ final class MeetingAttachmentView extends StatelessWidget {
         photos,
       _ => <MeetingAttachment>[attachment],
     };
-    Navigator.of(context).push(MaterialPageRoute<void>(
+    // Over the whole window, rail included, on computers too (#224).
+    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
       builder: (BuildContext context) => PhotoGallery(
         count: all.length,
         initialIndex: all.indexWhere((MeetingAttachment photo) =>

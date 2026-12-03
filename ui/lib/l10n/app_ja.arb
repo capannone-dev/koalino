@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "終了すると録音が止まります。ウィンドウを最小化して録音を続けることもできます。",
   "stopAndQuit": "停止して終了",
   "keepRecording": "録音を続ける",
-  "back": "戻る"
+  "back": "戻る",
+  "pauseOrResumeRecording": "録音を一時停止・再開",
+  "appMenu": "メニュー",
+  "goBack": "戻る",
+  "paletteCommands": "コマンド",
+  "appMenuView": "表示",
+  "appMenuWindow": "ウインドウ",
+  "appMenuHelp": "ヘルプ"
 }

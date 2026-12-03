@@ -74,6 +74,9 @@ import 'package:note_taker_ui/presentation/app_lock_gate.dart';
 import 'package:note_taker_ui/presentation/app_theme.dart';
 import 'package:note_taker_ui/infrastructure/desktop_window_bridge.dart';
 import 'package:note_taker_ui/presentation/desktop_app_frame.dart';
+import 'package:note_taker_ui/presentation/app_commands.dart';
+import 'package:note_taker_ui/presentation/keyboard_shortcuts.dart'
+    show PaletteCommand;
 import 'package:note_taker_ui/presentation/handoff_widgets.dart';
 import 'package:note_taker_ui/presentation/core_startup_gate.dart';
 import 'package:note_taker_ui/presentation/devices_screen.dart';
@@ -310,6 +313,8 @@ final class NoteTakerApp extends StatelessWidget {
       // A recording in progress shows as a bar on every screen (#208).
       recordingController: recordingController,
       desktopCommands: desktopWindow.commands,
+      // Ctrl/Cmd+K also finds meetings and projects by name (#224).
+      paletteSearch: coreStartupController == null ? null : _paletteSearch,
       voicesScreenBuilder: (BuildContext context) =>
           const _VoiceGalleryDestination(),
       projectsScreenBuilder: (BuildContext context) => ProjectsScreen(
@@ -416,6 +421,54 @@ final class NoteTakerApp extends StatelessWidget {
                 app(language.locale),
           );
   }
+}
+
+/// Finds meetings and projects whose names contain `query`, for the command palette (#224). A
+/// meeting opens beside the rail on computers; a project opens in Projects.
+///
+/// Inputs: A context inside the shell and the typed text. Outputs: At most eight meetings (newest
+/// first) and five projects. Side effects: Reads the meeting list from the core.
+Future<List<PaletteCommand>> _paletteSearch(
+    BuildContext shellContext, String query) async {
+  final String needle = query.toLowerCase();
+  List<MeetingSummary> meetings;
+  try {
+    meetings = await const RustMeetingBridge().getMeetings();
+  } on Object {
+    meetings = const <MeetingSummary>[];
+  }
+  return <PaletteCommand>[
+    for (final MeetingSummary meeting in meetings
+        .where((MeetingSummary m) => m.title.toLowerCase().contains(needle))
+        .take(8))
+      (
+        icon: Icons.event_note_outlined,
+        label: meeting.title,
+        shortcut: null,
+        run: () {
+          if (shellContext.mounted) {
+            unawaited(HomeShell.openPage(
+                shellContext,
+                (BuildContext context) =>
+                    _MeetingsDestination(openMeetingId: meeting.meetingId)));
+          }
+        },
+      ),
+    for (final ProjectSummary project in _projectsController.projects
+        .where((ProjectSummary p) => p.name.toLowerCase().contains(needle))
+        .take(5))
+      (
+        icon: Icons.folder_outlined,
+        label: project.name,
+        shortcut: null,
+        run: () {
+          if (shellContext.mounted) {
+            HomeShell.goTo(shellContext, AppCommand.projects);
+            unawaited(_projectsController.openProject(project.projectId));
+          }
+        },
+      ),
+  ];
 }
 
 /// The root navigator, for the desktop frame's Back key and its dialogs (#223).

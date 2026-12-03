@@ -4465,3 +4465,23 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   edit. Phones keep long press.
 - **Wording:** "same network" instead of "Wi-Fi" in every language; computer-specific variants
   for the model hint, the uncertain-words tip and the speaker rename tooltip.
+
+## 2026-12-03 — Desktop navigation, command table, menus and focus ring (#224)
+
+- **Pages beside the rail:** on computers each destination has its own `Navigator`, so a
+  settings page, a meeting opened from search or the palette, or a summary opens in the content
+  area and the rail stays. Switching destination starts it again at its main screen (its pages
+  are not kept), and choosing the destination on screen closes its pages, as desktop apps with a
+  sidebar do. Phones keep one navigator: Android's back gesture is unchanged. The full-screen
+  photo viewer and dialogs still cover the whole window.
+- **One command table** (`app_commands.dart`): label, icon and key per command. The shell's keys,
+  the ≡ menu (Windows, Linux), the macOS menu bar, the palette, the shortcuts sheet and the
+  tooltips are generated from it; a test checks no two commands share a key. Single keys (R, ?,
+  /, Space, J, L) stay in `AppShortcuts`, which ignores them while typing.
+- **Back** pops the navigator nearest the focus, else the destination's (`contentNavigatorKey`),
+  so it works with the focus on the rail or nowhere.
+- **Focus ring:** one overlay in the desktop frame outlines the focused control while
+  `FocusManager.highlightMode` is traditional (keyboard), and hides on a mouse click, like
+  `:focus-visible`. Restyling every widget's focus state was rejected as too wide a change.
+- **Transitions:** pages fade (`FadeUpwardsPageTransitionsBuilder`) on computers; phones keep
+  their default.

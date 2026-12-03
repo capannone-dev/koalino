@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "退出会停止录制。你可以将窗口最小化并继续录制。",
   "stopAndQuit": "停止并退出",
   "keepRecording": "继续录制",
-  "back": "上一步"
+  "back": "上一步",
+  "pauseOrResumeRecording": "暂停或继续录制",
+  "appMenu": "菜单",
+  "goBack": "返回",
+  "paletteCommands": "命令",
+  "appMenuView": "显示",
+  "appMenuWindow": "窗口",
+  "appMenuHelp": "帮助"
 }

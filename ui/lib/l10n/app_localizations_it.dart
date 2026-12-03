@@ -3684,4 +3684,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get back => 'Indietro';
+
+  @override
+  String get pauseOrResumeRecording =>
+      'Metti in pausa o riprendi la registrazione';
+
+  @override
+  String get appMenu => 'Menu';
+
+  @override
+  String get goBack => 'Torna indietro';
+
+  @override
+  String get paletteCommands => 'Comandi';
+
+  @override
+  String get appMenuView => 'Vista';
+
+  @override
+  String get appMenuWindow => 'Finestra';
+
+  @override
+  String get appMenuHelp => 'Aiuto';
 }

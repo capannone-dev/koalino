@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "Sair para a gravação. Você pode continuar gravando com a janela minimizada.",
   "stopAndQuit": "Parar e sair",
   "keepRecording": "Continuar gravando",
-  "back": "Voltar"
+  "back": "Voltar",
+  "pauseOrResumeRecording": "Pausar ou retomar a gravação",
+  "appMenu": "Menu",
+  "goBack": "Voltar",
+  "paletteCommands": "Comandos",
+  "appMenuView": "Visualizar",
+  "appMenuWindow": "Janela",
+  "appMenuHelp": "Ajuda"
 }

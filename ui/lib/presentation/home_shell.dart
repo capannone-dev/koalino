@@ -2,14 +2,24 @@
 // home; Record is a button on every main screen (a floating button on phones, the top of the rail
 // on desktops) that opens the recorder as a page, and a recording in progress shows as a bar
 // that stops it or reopens the recorder from anywhere (#208).
+//
+// On computers (#224) the rail is always shown, each destination has its own navigator so pages
+// open beside the rail, the app's command table (`app_commands.dart`) gives every command a key,
+// and the commands are also in the ≡ menu (Windows, Linux) or the menu bar (macOS).
 
 // ignore: deprecated_member_use
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:ui' show AppExitType;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:note_taker_ui/infrastructure/desktop_window_bridge.dart';
+import 'package:note_taker_ui/presentation/about_tile.dart';
+import 'package:note_taker_ui/presentation/app_commands.dart';
+import 'package:note_taker_ui/presentation/desktop_app_frame.dart'
+    show contentNavigatorKey;
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 import 'package:note_taker_ui/presentation/keyboard_shortcuts.dart';
 import 'package:note_taker_ui/controllers/recording_controller.dart';
 import 'package:note_taker_ui/presentation/koalino_logo.dart';
@@ -41,8 +51,14 @@ final class HomeShell extends StatefulWidget {
     this.settingsScreenBuilder,
     this.recordingController,
     this.desktopCommands,
+    this.paletteSearch,
     super.key,
   });
+
+  /// Finds meetings and projects for the command palette (#224). It gets a context inside the
+  /// shell, for [openPage] and [goTo].
+  final Future<List<PaletteCommand>> Function(
+      BuildContext shellContext, String query)? paletteSearch;
 
   /// Commands from the desktop runner (#223): `record` opens the recorder (a second launch with
   /// `--record`, the desktop's "New recording" action), and the recording ones act on it.
@@ -63,6 +79,28 @@ final class HomeShell extends StatefulWidget {
   static Future<void> openRecorder(BuildContext context) =>
       context.findAncestorStateOfType<_HomeShellState>()?._openRecorder() ??
       Future<void>.value();
+
+  /// Opens `builder`'s page: beside the rail in the destination on screen on computers (#224),
+  /// over everything on phones.
+  ///
+  /// Inputs: a `context` below the shell and the page. Outputs: completes when the page closes.
+  /// Side effects: pushes a route.
+  static Future<void> openPage(BuildContext context, WidgetBuilder builder) {
+    final NavigatorState? content = isDesktopPlatform
+        ? context
+            .findAncestorStateOfType<_HomeShellState>()
+            ?._contentNavigator
+            .currentState
+        : null;
+    return (content ?? Navigator.of(context))
+        .push(MaterialPageRoute<void>(builder: builder));
+  }
+
+  /// Shows the destination `command` names (Meetings, Projects, People or Settings).
+  ///
+  /// Inputs: a `context` below the shell. Outputs: None. Side effects: switches the screen.
+  static void goTo(BuildContext context, AppCommand command) =>
+      context.findAncestorStateOfType<_HomeShellState>()?._goTo(command);
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -126,7 +164,84 @@ final class _HomeShellState extends State<HomeShell> {
               ),
           ];
 
-  void _selectDestination(int index) => setState(() => _selectedIndex = index);
+  /// One navigator per destination on computers, so its pages open beside the rail (#224).
+  final Map<String, GlobalKey<NavigatorState>> _navigatorKeys =
+      <String, GlobalKey<NavigatorState>>{};
+
+  /// The navigator of the destination on screen.
+  GlobalKey<NavigatorState> get _contentNavigator {
+    final destinations = _destinations;
+    final int index = _selectedIndex < destinations.length ? _selectedIndex : 0;
+    return _navigatorKeys.putIfAbsent(
+        destinations[index].label, GlobalKey<NavigatorState>.new);
+  }
+
+  /// Selects destination `index`; choosing the one on screen again closes its pages.
+  void _selectDestination(int index) {
+    if (index == _selectedIndex) {
+      _contentNavigator.currentState
+          ?.popUntil((Route<Object?> route) => route.isFirst);
+      return;
+    }
+    setState(() => _selectedIndex = index);
+  }
+
+  /// Shows the destination a command names, when the shell has it.
+  void _goTo(AppCommand command) {
+    final String? label = switch (command) {
+      AppCommand.meetings => l10n.meetings,
+      AppCommand.projects =>
+        widget.projectsScreenBuilder == null ? null : l10n.projects,
+      AppCommand.people => l10n.people,
+      AppCommand.settings =>
+        widget.settingsScreenBuilder == null ? null : l10n.settings,
+      _ => null,
+    };
+    final int index = _destinations.indexWhere((({
+              IconData icon,
+              IconData selectedIcon,
+              String label,
+              WidgetBuilder builder
+            }) d) =>
+        d.label == label);
+    if (index >= 0) {
+      _selectDestination(index);
+    }
+  }
+
+  /// What each command of the table does here, or `null` when it cannot run now.
+  VoidCallback? _handler(AppCommand command) {
+    final RecordingController? recording = widget.recordingController;
+    return switch (command) {
+      AppCommand.record => _recording ? null : _openRecorder,
+      AppCommand.pauseOrResume => recording == null || !_recording
+          ? null
+          : () => _onDesktopCommand(DesktopCommand.pauseOrResume),
+      AppCommand.palette => _openPalette,
+      AppCommand.shortcuts => () => showKeyboardShortcuts(context),
+      AppCommand.quit => () => unawaited(
+          ServicesBinding.instance.exitApplication(AppExitType.cancelable)),
+      AppCommand.meetings ||
+      AppCommand.projects ||
+      AppCommand.people ||
+      AppCommand.settings =>
+        () => _goTo(command),
+    };
+  }
+
+  /// Opens the command palette, which also finds meetings and projects (#224).
+  void _openPalette() {
+    final Future<List<PaletteCommand>> Function(BuildContext, String)? search =
+        widget.paletteSearch;
+    unawaited(showCommandPalette(context, _paletteCommands(),
+        search: search == null
+            ? null
+            : (String query) => search(_shellContextForPalette, query)));
+  }
+
+  /// A context inside the shell, for palette results that open a page.
+  BuildContext get _shellContextForPalette =>
+      _contentNavigator.currentContext ?? context;
 
   /// Whether a recording runs or is paused (or is starting or being saved).
   bool get _recording => switch (widget.recordingController?.state) {
@@ -171,10 +286,12 @@ final class _HomeShellState extends State<HomeShell> {
         if (recording != null && _recording) {
           unawaited(recording.stopRecording());
         }
+      case DesktopCommand.show:
+        break;
       case DesktopCommand.quit:
         unawaited(
             ServicesBinding.instance.exitApplication(AppExitType.cancelable));
-      case DesktopCommand.mark || DesktopCommand.show:
+      case DesktopCommand.mark:
         break;
     }
   }
@@ -192,6 +309,9 @@ final class _HomeShellState extends State<HomeShell> {
   void dispose() {
     widget.recordingController?.removeListener(_onRecordingChanged);
     unawaited(_commands?.cancel());
+    if (_navigatorKeys.values.contains(contentNavigatorKey)) {
+      contentNavigatorKey = null;
+    }
     super.dispose();
   }
 
@@ -222,30 +342,185 @@ final class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Power-user keys on every main screen (#215).
-    return AppShortcuts(
+    // Power-user keys on every main screen (#215): the command table's keys (#224; Quit is the
+    // desktop frame's, so it also works before the shell), and the single keys.
+    final Widget shell = AppShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
-        commandPaletteActivator: () =>
-            showCommandPalette(context, _paletteCommands()),
+        for (final AppCommand command in AppCommand.values)
+          if (command != AppCommand.quit)
+            if (command.activator case final SingleActivator activator)
+              if (_handler(command) case final VoidCallback run) activator: run,
         const CharacterActivator('r'): _openRecorder,
         const CharacterActivator('?'): () => showKeyboardShortcuts(context),
       },
       child: _layout(context),
     );
+    // macOS shows the commands in the system menu bar (#224); only on a real Mac, since the
+    // menu bar talks to the native app.
+    if (!Platform.isMacOS) {
+      return shell;
+    }
+    return PlatformMenuBar(menus: _macMenus(), child: shell);
   }
+
+  /// A menu item for `command`, with its key, disabled when it cannot run now.
+  PlatformMenuItem _macItem(AppCommand command, {String? label}) =>
+      PlatformMenuItem(
+        label: label ?? command.label,
+        shortcut: command.activator,
+        onSelected: _handler(command),
+      );
+
+  /// The macOS menu bar: Koalino, File, View, Window and Help.
+  List<PlatformMenuItem> _macMenus() => <PlatformMenuItem>[
+        PlatformMenu(label: 'Koalino', menus: <PlatformMenuItem>[
+          PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            PlatformMenuItem(
+              label: l10n.about(appName),
+              onSelected: () => showAboutKoalino(context),
+            ),
+          ]),
+          if (widget.settingsScreenBuilder != null)
+            PlatformMenuItemGroup(members: <PlatformMenuItem>[
+              _macItem(AppCommand.settings),
+            ]),
+          const PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.servicesSubmenu),
+          ]),
+          const PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.hide),
+            PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.hideOtherApplications),
+            PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.showAllApplications),
+          ]),
+          // Quit goes through Dart, which asks first while recording.
+          PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            _macItem(AppCommand.quit),
+          ]),
+        ]),
+        PlatformMenu(label: l10n.record, menus: <PlatformMenuItem>[
+          _macItem(AppCommand.record),
+          _macItem(AppCommand.pauseOrResume),
+        ]),
+        PlatformMenu(label: l10n.appMenuView, menus: <PlatformMenuItem>[
+          PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            _macItem(AppCommand.meetings),
+            if (widget.projectsScreenBuilder != null)
+              _macItem(AppCommand.projects),
+            _macItem(AppCommand.people),
+          ]),
+          PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            _macItem(AppCommand.palette),
+          ]),
+          const PlatformMenuItemGroup(members: <PlatformMenuItem>[
+            PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.toggleFullScreen),
+          ]),
+        ]),
+        PlatformMenu(label: l10n.appMenuWindow, menus: const <PlatformMenuItem>[
+          PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.minimizeWindow),
+          PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.zoomWindow),
+          PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.arrangeWindowsInFront),
+        ]),
+        PlatformMenu(label: l10n.appMenuHelp, menus: <PlatformMenuItem>[
+          _macItem(AppCommand.shortcuts),
+        ]),
+      ];
+
+  /// The ≡ menu at the bottom of the rail on Windows and Linux (#224): the palette, the
+  /// shortcuts, About and Quit, each with its key.
+  Widget _appMenu() => MenuAnchor(
+        menuChildren: <Widget>[
+          for (final AppCommand command in <AppCommand>[
+            AppCommand.palette,
+            AppCommand.shortcuts,
+          ])
+            MenuItemButton(
+              leadingIcon: Icon(command.icon),
+              shortcut: command.activator,
+              onPressed: _handler(command),
+              child: Text(command.label),
+            ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.info_outline),
+            onPressed: () => showAboutKoalino(context),
+            child: Text(l10n.about(appName)),
+          ),
+          const Divider(height: 8),
+          MenuItemButton(
+            leadingIcon: Icon(AppCommand.quit.icon),
+            shortcut: AppCommand.quit.activator,
+            onPressed: _handler(AppCommand.quit),
+            child: Text(AppCommand.quit.label),
+          ),
+        ],
+        builder: (BuildContext context, MenuController menu, Widget? child) =>
+            IconButton(
+          key: appMenuButtonKey,
+          tooltip: l10n.appMenu,
+          icon: const Icon(Icons.menu),
+          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        ),
+      );
+
+  /// The destination command of the rail entry labelled `label`.
+  AppCommand? _destinationCommand(String label) => label == l10n.meetings
+      ? AppCommand.meetings
+      : label == l10n.projects
+          ? AppCommand.projects
+          : label == l10n.people
+              ? AppCommand.people
+              : label == l10n.settings
+                  ? AppCommand.settings
+                  : null;
+
+  /// `label` with the key of its destination, for the rail's tooltips.
+  String _railTooltip(String label) => switch (_destinationCommand(label)) {
+        final AppCommand command => withShortcut(label, command),
+        null => label,
+      };
 
   /// The phone or desktop layout around the selected screen.
   Widget _layout(BuildContext context) {
     final destinations = _destinations;
     final int selectedIndex =
         _selectedIndex < destinations.length ? _selectedIndex : 0;
-    final Widget selectedScreen = KeyedSubtree(
-      key: ValueKey<String>(destinations[selectedIndex].label),
-      child: Builder(builder: destinations[selectedIndex].builder),
-    );
+    final WidgetBuilder selectedBuilder = destinations[selectedIndex].builder;
+    final Widget selectedScreen;
+    if (isDesktopPlatform) {
+      // Its own navigator: pages open beside the rail, and Back closes them (#224).
+      final GlobalKey<NavigatorState> navigatorKey = _contentNavigator;
+      contentNavigatorKey = navigatorKey;
+      selectedScreen = KeyedSubtree(
+        key: ValueKey<String>(destinations[selectedIndex].label),
+        child: Navigator(
+          key: navigatorKey,
+          onGenerateInitialRoutes: (NavigatorState navigator, String name) =>
+              <Route<void>>[
+            PageRouteBuilder<void>(
+              pageBuilder: (BuildContext context, _, __) =>
+                  selectedBuilder(context),
+              transitionDuration: Duration.zero,
+            ),
+          ],
+        ),
+      );
+    } else {
+      selectedScreen = KeyedSubtree(
+        key: ValueKey<String>(destinations[selectedIndex].label),
+        child: Builder(builder: selectedBuilder),
+      );
+    }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        if (constraints.maxWidth < twoPaneBreakpoint) {
+        // Computers always keep the rail (#224); it drops its labels in a narrow window.
+        final bool compactRail = constraints.maxWidth < twoPaneBreakpoint;
+        if (compactRail && !isDesktopPlatform) {
           // Record floats over Meetings and People; Projects has its own New project button
           // there, and the settings need none. While recording, the bar takes its place.
           final String selectedLabel = destinations[selectedIndex].label;
@@ -292,7 +567,9 @@ final class _HomeShellState extends State<HomeShell> {
                   selectedIndex:
                       selectedIndex < railCount ? selectedIndex : null,
                   onDestinationSelected: _selectDestination,
-                  labelType: NavigationRailLabelType.all,
+                  labelType: compactRail
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
                   // The logo tops the rail, so the app shows its own icon (#172); Record sits
                   // under it, the first thing on every screen (#208).
                   leading: Padding(
@@ -304,33 +581,52 @@ final class _HomeShellState extends State<HomeShell> {
                         FloatingActionButton(
                           key: const ValueKey<String>('rail-record'),
                           heroTag: 'record',
-                          tooltip: l10n.record,
+                          tooltip: withShortcut(l10n.record, AppCommand.record),
                           elevation: 0,
                           onPressed: _openRecorder,
                           child: const Icon(Icons.mic),
                         ),
-                        const SizedBox(height: 4),
-                        Text(l10n.record,
-                            style: Theme.of(context).textTheme.labelMedium),
+                        if (!compactRail) ...<Widget>[
+                          const SizedBox(height: 4),
+                          Text(l10n.record,
+                              style: Theme.of(context).textTheme.labelMedium),
+                        ],
                       ],
                     ),
                   ),
                   trailingAtBottom: true,
-                  trailing: settingsApart
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: _RailButton(
-                            destination: destinations.last,
-                            selected: selectedIndex == railCount,
-                            onTap: () => _selectDestination(railCount),
+                  trailing: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (settingsApart)
+                          Tooltip(
+                            message: _railTooltip(destinations.last.label),
+                            child: _RailButton(
+                              destination: destinations.last,
+                              selected: selectedIndex == railCount,
+                              showLabel: !compactRail,
+                              onTap: () => _selectDestination(railCount),
+                            ),
                           ),
-                        )
-                      : null,
+                        // macOS has the menu bar instead (#224).
+                        if (isDesktopPlatform && !usesCommandKey) ...<Widget>[
+                          const SizedBox(height: 8),
+                          _appMenu(),
+                        ],
+                      ],
+                    ),
+                  ),
                   destinations: <NavigationRailDestination>[
                     for (final destination in destinations.take(railCount))
                       NavigationRailDestination(
-                        icon: Icon(destination.icon),
-                        selectedIcon: Icon(destination.selectedIcon),
+                        icon: Tooltip(
+                            message: _railTooltip(destination.label),
+                            child: Icon(destination.icon)),
+                        selectedIcon: Tooltip(
+                            message: _railTooltip(destination.label),
+                            child: Icon(destination.selectedIcon)),
                         label: Text(destination.label),
                       ),
                   ],
@@ -356,7 +652,13 @@ final class _HomeShellState extends State<HomeShell> {
 /// A destination drawn like the rail's own, for Settings at the rail's bottom (#142).
 final class _RailButton extends StatelessWidget {
   const _RailButton(
-      {required this.destination, required this.selected, required this.onTap});
+      {required this.destination,
+      required this.selected,
+      required this.onTap,
+      this.showLabel = true});
+
+  /// Whether the label shows under the icon (not in a narrow window's compact rail).
+  final bool showLabel;
 
   final ({
     IconData icon,
@@ -396,10 +698,12 @@ final class _RailButton extends StatelessWidget {
                     selected ? destination.selectedIcon : destination.icon,
                     color: foreground),
               ),
-              const SizedBox(height: 4),
-              Text(destination.label,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: selected ? colors.onSurface : foreground)),
+              if (showLabel) ...<Widget>[
+                const SizedBox(height: 4),
+                Text(destination.label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: selected ? colors.onSurface : foreground)),
+              ],
             ],
           ),
         ),
@@ -486,3 +790,6 @@ final class RecordingBar extends StatelessWidget {
     );
   }
 }
+
+/// The ≡ app menu's button on Windows and Linux, for tests.
+const Key appMenuButtonKey = ValueKey<String>('app-menu');

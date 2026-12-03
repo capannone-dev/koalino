@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "Beim Beenden stoppt die Aufnahme. Du kannst mit minimiertem Fenster weiter aufnehmen.",
   "stopAndQuit": "Stoppen und beenden",
   "keepRecording": "Weiter aufnehmen",
-  "back": "Zurück"
+  "back": "Zurück",
+  "pauseOrResumeRecording": "Aufnahme pausieren oder fortsetzen",
+  "appMenu": "Menü",
+  "goBack": "Zurück",
+  "paletteCommands": "Befehle",
+  "appMenuView": "Darstellung",
+  "appMenuWindow": "Fenster",
+  "appMenuHelp": "Hilfe"
 }

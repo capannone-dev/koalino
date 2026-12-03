@@ -20,6 +20,16 @@ ThemeData noteTakerTheme(Brightness brightness) => ThemeData(
       colorScheme: ColorScheme.fromSeed(
           seedColor: noteTakerSeedColor, brightness: brightness),
       useMaterial3: true,
+      // Pages fade on computers instead of sliding like a phone's (#224).
+      pageTransitionsTheme: isDesktopPlatform
+          ? const PageTransitionsTheme(
+              builders: <TargetPlatform, PageTransitionsBuilder>{
+                TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+              },
+            )
+          : null,
       appBarTheme: isDesktopPlatform
           ? const AppBarThemeData(
               actionsPadding: EdgeInsetsDirectional.only(end: 8))

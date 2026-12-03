@@ -3700,4 +3700,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get back => 'Назад';
+
+  @override
+  String get pauseOrResumeRecording => 'Приостановить или продолжить запись';
+
+  @override
+  String get appMenu => 'Меню';
+
+  @override
+  String get goBack => 'Назад';
+
+  @override
+  String get paletteCommands => 'Команды';
+
+  @override
+  String get appMenuView => 'Вид';
+
+  @override
+  String get appMenuWindow => 'Окно';
+
+  @override
+  String get appMenuHelp => 'Справка';
 }

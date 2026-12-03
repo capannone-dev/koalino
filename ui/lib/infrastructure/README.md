@@ -200,6 +200,10 @@ start-up. `RustHandoffCore(inline: true)` asks for a message that carries the me
 (`all`). `PreparedHandoff.hasFilesToDrag` is true when files, or the Markdown itself
 (`documentAttached`), must be dragged into a website.
 
+`desktop_window_bridge.dart` (#223) is the Dart side of the runners' `koalino/desktop` channel: `DesktopWindow`
+minimises, shows and recolours the window, and `commands` delivers what the runner was asked (`record` from a second
+launch with `--record`), holding early ones until the shell listens. Phones and tests use `NoDesktopWindow`.
+
 `desktop_handoff.dart` (#126) is the computer's `HandoffPlatform`, for owners who use claude.ai or
 chatgpt.com rather than Claude Code or Codex. Both websites are always offered (`viaBrowser`).
 `share` opens the website with `openWithSystem` (`xdg-open`, or Explorer's URL handler on

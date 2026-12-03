@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "Al salir se detiene la grabación. Puedes seguir grabando con la ventana minimizada.",
   "stopAndQuit": "Detener y salir",
   "keepRecording": "Seguir grabando",
-  "back": "Atrás"
+  "back": "Atrás",
+  "pauseOrResumeRecording": "Pausar o reanudar la grabación",
+  "appMenu": "Menú",
+  "goBack": "Volver",
+  "paletteCommands": "Comandos",
+  "appMenuView": "Ver",
+  "appMenuWindow": "Ventana",
+  "appMenuHelp": "Ayuda"
 }

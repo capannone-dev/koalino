@@ -3421,4 +3421,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get back => '上一步';
+
+  @override
+  String get pauseOrResumeRecording => '暂停或继续录制';
+
+  @override
+  String get appMenu => '菜单';
+
+  @override
+  String get goBack => '返回';
+
+  @override
+  String get paletteCommands => '命令';
+
+  @override
+  String get appMenuView => '显示';
+
+  @override
+  String get appMenuWindow => '窗口';
+
+  @override
+  String get appMenuHelp => '帮助';
 }

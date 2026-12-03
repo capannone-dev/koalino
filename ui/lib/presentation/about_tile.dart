@@ -33,12 +33,18 @@ final class AboutKoalinoTile extends StatelessWidget {
         leading: const Icon(Icons.info_outline),
         title: Text(l10n.about(appName)),
         subtitle: Text(l10n.versionLicenseAndTheSoftwareIt),
-        onTap: () => showAboutDialog(
-          context: context,
-          applicationName: appName,
-          applicationVersion: appVersion,
-          applicationIcon: const KoalinoLogo(size: 56),
-          applicationLegalese: licenseNotice,
-        ),
+        onTap: () => showAboutKoalino(context),
       );
 }
+
+/// Shows the About dialog: name, version, logo, the GPL notice and the licenses page. Used by
+/// Settings and by the desktop app menu (#224).
+///
+/// Side effects: Shows a dialog.
+void showAboutKoalino(BuildContext context) => showAboutDialog(
+      context: context,
+      applicationName: appName,
+      applicationVersion: appVersion,
+      applicationIcon: const KoalinoLogo(size: 56),
+      applicationLegalese: licenseNotice,
+    );

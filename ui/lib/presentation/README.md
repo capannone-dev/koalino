@@ -306,3 +306,22 @@ the start, desktops show Delete while the pointer is over a row.
 start-up gate: what Koalino does and the privacy promise; the microphone with its reason (Android only, where the
 system asks; the same request covers notifications); the default transcription language with the recommended model.
 Skipping or finishing records `first-run` in the seen-tips store, so it is never shown again.
+
+**Desktop frame (#223).** `desktop_platform.dart` says whether the app runs on a computer
+(`isDesktopPlatform`, from `defaultTargetPlatform` so tests can pick a platform) and whether keys use ⌘
+(`usesCommandKey`). `desktop_app_frame.dart` wraps the navigator in `MaterialApp.builder` on computers: Escape
+(closes a dialog, then leaves a text field, then closes the page in front), Alt+←, ⌘[, Ctrl+W and the mouse's back
+button go back; Ctrl/⌘+Q quits; quitting while recording asks Keep recording / Stop and quit / Cancel
+(`AppLifecycleListener.onExitRequested`); the window's background follows the theme. The window itself is the
+runner's (`infrastructure/desktop_window_bridge.dart`). On computers the transcript is selectable
+(`TranscriptSelectionArea` in `meeting_edit_widgets.dart`) and its right-click menu adds Play from here and Correct.
+
+**Desktop navigation and commands (#224).** `app_commands.dart` is the one table of app commands (record, pause,
+palette, the destinations, settings, shortcuts, quit) with their labels, icons and keys (Mod = ⌘ or Ctrl);
+`shortcutLabel` writes a key the platform's way and `withShortcut` adds it to a tooltip. HomeShell binds the
+table's keys, lists the commands in the ≡ menu at the rail's bottom (Windows, Linux) or the macOS menu bar
+(`PlatformMenuBar`), and the shortcuts sheet is generated from it. On computers the rail is always shown (without
+labels in a narrow window) and each destination has its own `Navigator`, so pages open beside the rail;
+`HomeShell.openPage` opens one there, `HomeShell.goTo` switches destination, and `contentNavigatorKey` lets Back
+close them wherever the focus is. Choosing the destination on screen again closes its pages. The palette also finds
+meetings and projects (`paletteSearch`). `focus_ring.dart` outlines the focused control while the keyboard is in use.

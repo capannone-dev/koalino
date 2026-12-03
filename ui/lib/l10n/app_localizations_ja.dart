@@ -3498,4 +3498,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get back => '戻る';
+
+  @override
+  String get pauseOrResumeRecording => '録音を一時停止・再開';
+
+  @override
+  String get appMenu => 'メニュー';
+
+  @override
+  String get goBack => '戻る';
+
+  @override
+  String get paletteCommands => 'コマンド';
+
+  @override
+  String get appMenuView => '表示';
+
+  @override
+  String get appMenuWindow => 'ウインドウ';
+
+  @override
+  String get appMenuHelp => 'ヘルプ';
 }

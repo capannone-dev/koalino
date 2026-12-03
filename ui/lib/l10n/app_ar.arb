@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "يؤدي الخروج إلى إيقاف التسجيل. يمكنك مواصلة التسجيل مع تصغير النافذة.",
   "stopAndQuit": "إيقاف وخروج",
   "keepRecording": "متابعة التسجيل",
-  "back": "رجوع"
+  "back": "رجوع",
+  "pauseOrResumeRecording": "إيقاف التسجيل مؤقتًا أو استئنافه",
+  "appMenu": "القائمة",
+  "goBack": "الرجوع",
+  "paletteCommands": "الأوامر",
+  "appMenuView": "عرض",
+  "appMenuWindow": "نافذة",
+  "appMenuHelp": "مساعدة"
 }

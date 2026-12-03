@@ -3677,4 +3677,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get back => 'Voltar';
+
+  @override
+  String get pauseOrResumeRecording => 'Pausar ou retomar a gravação';
+
+  @override
+  String get appMenu => 'Menu';
+
+  @override
+  String get goBack => 'Voltar';
+
+  @override
+  String get paletteCommands => 'Comandos';
+
+  @override
+  String get appMenuView => 'Visualizar';
+
+  @override
+  String get appMenuWindow => 'Janela';
+
+  @override
+  String get appMenuHelp => 'Ajuda';
 }

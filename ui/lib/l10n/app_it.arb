@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "Uscendo, la registrazione si ferma. Puoi continuare a registrare con la finestra ridotta a icona.",
   "stopAndQuit": "Ferma ed esci",
   "keepRecording": "Continua a registrare",
-  "back": "Indietro"
+  "back": "Indietro",
+  "pauseOrResumeRecording": "Metti in pausa o riprendi la registrazione",
+  "appMenu": "Menu",
+  "goBack": "Torna indietro",
+  "paletteCommands": "Comandi",
+  "appMenuView": "Vista",
+  "appMenuWindow": "Finestra",
+  "appMenuHelp": "Aiuto"
 }

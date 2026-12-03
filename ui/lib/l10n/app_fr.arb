@@ -960,5 +960,12 @@
   "quittingStopsTheRecording": "Quitter arrête l'enregistrement. Vous pouvez continuer à enregistrer avec la fenêtre réduite.",
   "stopAndQuit": "Arrêter et quitter",
   "keepRecording": "Continuer l'enregistrement",
-  "back": "Retour"
+  "back": "Retour",
+  "pauseOrResumeRecording": "Mettre en pause ou reprendre l'enregistrement",
+  "appMenu": "Menu",
+  "goBack": "Revenir en arrière",
+  "paletteCommands": "Commandes",
+  "appMenuView": "Présentation",
+  "appMenuWindow": "Fenêtre",
+  "appMenuHelp": "Aide"
 }

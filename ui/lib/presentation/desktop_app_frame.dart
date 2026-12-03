@@ -1,6 +1,6 @@
 // The desktop frame around every screen (#223): standard back keys (Escape, Alt+←, the mouse's
 // back button, ⌘[), Quit (Ctrl+Q / ⌘Q), a question before the app quits while recording, and the
-// window's background following the theme.
+// window's background following the theme, and a visible keyboard focus ring (#224).
 //
 // It sits in `MaterialApp.builder`, above the navigator, so its keys work on every page. Back
 // pops the navigator that holds the keyboard focus: a page opened inside a destination closes,
@@ -15,7 +15,9 @@ import 'package:flutter/services.dart';
 import 'package:note_taker_ui/controllers/recording_controller.dart';
 import 'package:note_taker_ui/infrastructure/desktop_window_bridge.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/app_commands.dart';
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
+import 'package:note_taker_ui/presentation/focus_ring.dart';
 
 /// Goes back one page in the navigator that has the focus.
 final class BackIntent extends Intent {
@@ -35,30 +37,34 @@ final class QuitIntent extends Intent {
   const QuitIntent();
 }
 
-/// The modifier-based shortcut for `key`: ⌘ on Apple systems, Ctrl elsewhere.
-///
-/// Inputs: The key and whether Shift is part of it. Outputs: The activator. Side effects: None.
-SingleActivator modKey(LogicalKeyboardKey key, {bool shift = false}) =>
-    usesCommandKey
-        ? SingleActivator(key, meta: true, shift: shift)
-        : SingleActivator(key, control: true, shift: shift);
-
 /// Whether the keyboard focus is in a text field.
 bool _typingInField() =>
     FocusManager.instance.primaryFocus?.context
         ?.findAncestorWidgetOfExactType<EditableText>() !=
     null;
 
-/// Pops the navigator closest to the focus.
+/// The navigator of the destination on screen, which the shell sets on computers (#224): pages
+/// open inside it, so Back pops it even when the focus is on the rail or nowhere.
+GlobalKey<NavigatorState>? contentNavigatorKey;
+
+/// Pops the navigator closest to the focus, or else the destination's own (`contentNavigatorKey`).
 ///
-/// Inputs: `fallback`, the root navigator, used when nothing has the focus.
+/// Inputs: `fallback`, the root navigator, used when neither can go back.
 /// Outputs: Whether a page was closed. Side effects: Pops a route (which may ask first).
 Future<bool> popFocusedNavigator(GlobalKey<NavigatorState> fallback) async {
   final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
-  final NavigatorState? navigator = (focused == null || !focused.mounted)
-      ? fallback.currentState
-      : Navigator.maybeOf(focused) ?? fallback.currentState;
-  return await navigator?.maybePop() ?? false;
+  final NavigatorState? nearest =
+      focused != null && focused.mounted ? Navigator.maybeOf(focused) : null;
+  for (final NavigatorState? navigator in <NavigatorState?>[
+    nearest,
+    contentNavigatorKey?.currentState,
+    fallback.currentState,
+  ]) {
+    if (navigator != null && navigator.mounted && navigator.canPop()) {
+      return navigator.maybePop();
+    }
+  }
+  return false;
 }
 
 /// The desktop frame. See the file header.
@@ -252,7 +258,9 @@ final class _DesktopAppFrameState extends State<DesktopAppFrame> {
           if (usesCommandKey)
             const SingleActivator(LogicalKeyboardKey.bracketLeft, meta: true):
                 const BackIntent(),
-          modKey(LogicalKeyboardKey.keyQ): const QuitIntent(),
+          AppCommand.quit.activator!: const QuitIntent(),
+          // Ctrl+W closes the page in front on Windows and Linux; on macOS ⌘W is the window's.
+          if (!usesCommandKey) mod(LogicalKeyboardKey.keyW): const BackIntent(),
           const SingleActivator(LogicalKeyboardKey.escape):
               const EscapeIntent(),
         },
@@ -265,7 +273,8 @@ final class _DesktopAppFrameState extends State<DesktopAppFrame> {
                 CallbackAction<EscapeIntent>(onInvoke: (_) => _escape()),
             QuitIntent: CallbackAction<QuitIntent>(onInvoke: (_) => _quit()),
           },
-          child: widget.child,
+          // A clear focus ring while the keyboard is in use (#224).
+          child: FocusRingOverlay(child: widget.child),
         ),
       ),
     );

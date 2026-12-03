@@ -1,14 +1,15 @@
 // Keyboard shortcuts for power users (#215): a handler that binds keys while a screen is shown, the
-// Ctrl/Cmd+K command palette, and the cheat sheet that `?` opens.
+// Ctrl/Cmd+K command palette (which also finds meetings and projects, #224), and the cheat sheet
+// that `?` opens, listing the app's command table (`app_commands.dart`) and the single keys.
 //
 // Single keys (R, /, Space, J, L, ?) never fire while the owner types in a text field, and only
 // on the page in front, so they cannot surprise anyone typing a note or a title.
 
-import 'dart:io' show Platform;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/app_commands.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Whether the keyboard focus is in a text field, where single keys are text.
 bool _typing() =>
@@ -30,10 +31,7 @@ bool _withModifier(ShortcutActivator activator) => switch (activator) {
     };
 
 /// The palette's activator on this platform: Cmd+K on Apple systems, Ctrl+K elsewhere.
-ShortcutActivator get commandPaletteActivator =>
-    Platform.isMacOS || Platform.isIOS
-        ? const SingleActivator(LogicalKeyboardKey.keyK, meta: true)
-        : const SingleActivator(LogicalKeyboardKey.keyK, control: true);
+ShortcutActivator get commandPaletteActivator => mod(LogicalKeyboardKey.keyK);
 
 /// Binds `bindings` while this widget is mounted and its page is the one in front.
 ///
@@ -99,26 +97,34 @@ typedef PaletteCommand = ({
   VoidCallback run,
 });
 
+/// Finds things for the palette beyond its commands, such as meetings and projects whose names
+/// contain `query` (#224). Each result's `run` opens it.
+typedef PaletteSearch = Future<List<PaletteCommand>> Function(String query);
+
 /// The command palette's search field, for tests.
 const Key commandPaletteFieldKey = ValueKey<String>('command-palette-field');
 
 /// Opens the command palette: a field that filters `commands` as the owner types; Enter runs the
-/// first match, a click runs any.
+/// first match, a click runs any. With `search`, things found for the typed text (meetings,
+/// projects) are listed under the commands.
 ///
 /// Side effects: Shows a dialog; runs the chosen command after it closes.
 Future<void> showCommandPalette(
-    BuildContext context, List<PaletteCommand> commands) async {
+    BuildContext context, List<PaletteCommand> commands,
+    {PaletteSearch? search}) async {
   final PaletteCommand? chosen = await showDialog<PaletteCommand>(
     context: context,
-    builder: (BuildContext context) => _CommandPalette(commands: commands),
+    builder: (BuildContext context) =>
+        _CommandPalette(commands: commands, search: search),
   );
   chosen?.run();
 }
 
 final class _CommandPalette extends StatefulWidget {
-  const _CommandPalette({required this.commands});
+  const _CommandPalette({required this.commands, this.search});
 
   final List<PaletteCommand> commands;
+  final PaletteSearch? search;
 
   @override
   State<_CommandPalette> createState() => _CommandPaletteState();
@@ -127,13 +133,35 @@ final class _CommandPalette extends StatefulWidget {
 final class _CommandPaletteState extends State<_CommandPalette> {
   String _query = '';
 
+  /// What `search` found for the text typed last, once it answered.
+  List<PaletteCommand> _found = const <PaletteCommand>[];
+
+  /// Counts searches, so a slow answer for older text is dropped.
+  int _searchGeneration = 0;
+
   List<PaletteCommand> get _matches {
     final String query = _query.trim().toLowerCase();
     return <PaletteCommand>[
       for (final PaletteCommand command in widget.commands)
         if (query.isEmpty || command.label.toLowerCase().contains(query))
           command,
+      if (query.isNotEmpty) ..._found,
     ];
+  }
+
+  Future<void> _onChanged(String value) async {
+    setState(() => _query = value);
+    final PaletteSearch? search = widget.search;
+    final String query = value.trim();
+    final int generation = ++_searchGeneration;
+    if (search == null || query.isEmpty) {
+      setState(() => _found = const <PaletteCommand>[]);
+      return;
+    }
+    final List<PaletteCommand> found = await search(query);
+    if (mounted && generation == _searchGeneration) {
+      setState(() => _found = found);
+    }
   }
 
   @override
@@ -156,7 +184,7 @@ final class _CommandPaletteState extends State<_CommandPalette> {
                   hintText: l10n.typeACommand,
                   border: const OutlineInputBorder(),
                 ),
-                onChanged: (String value) => setState(() => _query = value),
+                onChanged: _onChanged,
                 onSubmitted: (_) {
                   if (matches.isNotEmpty) {
                     Navigator.of(context).pop(matches.first);
@@ -197,14 +225,22 @@ final class _CommandPaletteState extends State<_CommandPalette> {
 ///
 /// Side effects: Shows a dialog.
 Future<void> showKeyboardShortcuts(BuildContext context) {
-  final String palette = Platform.isMacOS || Platform.isIOS ? '⌘ K' : 'Ctrl K';
   final List<(String, String)> rows = <(String, String)>[
-    (palette, l10n.openTheCommandPalette),
+    // Every command of the table that has a key (#224).
+    for (final AppCommand command in AppCommand.values)
+      if (command != AppCommand.shortcuts)
+        if (command.activator case final SingleActivator activator)
+          (shortcutLabel(activator), command.label),
+    if (isDesktopPlatform)
+      (usesCommandKey ? 'Esc  ⌘[' : 'Esc  Alt+←', l10n.goBack),
     ('R', l10n.startRecording),
     ('/', l10n.searchMeetings),
     (l10n.spaceKey, l10n.playOrPauseTheRecording),
     ('J  L', l10n.back10SecondsForward10Seconds),
-    ('?', l10n.showTheseShortcuts),
+    (
+      '?  ${shortcutLabel(AppCommand.shortcuts.activator!)}',
+      l10n.showTheseShortcuts
+    ),
   ];
   return showDialog<void>(
     context: context,
@@ -212,15 +248,15 @@ Future<void> showKeyboardShortcuts(BuildContext context) {
       title: Text(l10n.keyboardShortcuts),
       content: SizedBox(
         width: 400,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
           children: <Widget>[
             for (final (String keys, String what) in rows)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: <Widget>[
-                    SizedBox(width: 96, child: _KeyCap(keys)),
+                    SizedBox(width: 120, child: _KeyCap(keys)),
                     const SizedBox(width: 12),
                     Expanded(child: Text(what)),
                   ],

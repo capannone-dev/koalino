@@ -2685,5 +2685,19 @@
   "keepRecording": "Keep recording",
   "@keepRecording": {},
   "back": "Back",
-  "@back": {}
+  "@back": {},
+  "pauseOrResumeRecording": "Pause or resume the recording",
+  "@pauseOrResumeRecording": {},
+  "appMenu": "Menu",
+  "@appMenu": {},
+  "goBack": "Go back",
+  "@goBack": {},
+  "paletteCommands": "Commands",
+  "@paletteCommands": {},
+  "appMenuView": "View",
+  "@appMenuView": {},
+  "appMenuWindow": "Window",
+  "@appMenuWindow": {},
+  "appMenuHelp": "Help",
+  "@appMenuHelp": {}
 }

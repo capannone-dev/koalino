@@ -3718,4 +3718,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get back => 'Zurück';
+
+  @override
+  String get pauseOrResumeRecording => 'Aufnahme pausieren oder fortsetzen';
+
+  @override
+  String get appMenu => 'Menü';
+
+  @override
+  String get goBack => 'Zurück';
+
+  @override
+  String get paletteCommands => 'Befehle';
+
+  @override
+  String get appMenuView => 'Darstellung';
+
+  @override
+  String get appMenuWindow => 'Fenster';
+
+  @override
+  String get appMenuHelp => 'Hilfe';
 }

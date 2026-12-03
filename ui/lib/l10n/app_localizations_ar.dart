@@ -3687,4 +3687,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get back => 'رجوع';
+
+  @override
+  String get pauseOrResumeRecording => 'إيقاف التسجيل مؤقتًا أو استئنافه';
+
+  @override
+  String get appMenu => 'القائمة';
+
+  @override
+  String get goBack => 'الرجوع';
+
+  @override
+  String get paletteCommands => 'الأوامر';
+
+  @override
+  String get appMenuView => 'عرض';
+
+  @override
+  String get appMenuWindow => 'نافذة';
+
+  @override
+  String get appMenuHelp => 'مساعدة';
 }

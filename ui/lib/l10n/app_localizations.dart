@@ -5817,6 +5817,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @pauseOrResumeRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause or resume the recording'**
+  String get pauseOrResumeRecording;
+
+  /// No description provided for @appMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get appMenu;
+
+  /// No description provided for @goBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
+
+  /// No description provided for @paletteCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands'**
+  String get paletteCommands;
+
+  /// No description provided for @appMenuView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get appMenuView;
+
+  /// No description provided for @appMenuWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get appMenuWindow;
+
+  /// No description provided for @appMenuHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get appMenuHelp;
 }
 
 class _AppLocalizationsDelegate
