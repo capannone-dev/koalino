@@ -366,3 +366,60 @@ fn real_tools_summarize_a_made_up_meeting() {
         assert!(text.to_lowercase().contains("friday"), "{kind:?}: {text}");
     }
 }
+
+/// Runs Codex with a fake that writes `answer` as its reply, and returns what Koalino keeps.
+fn codex_answer(answer: &'static str) -> (Result<String, LlmError>, CliInvocation) {
+    let runner = FakeRunner::new(move |invocation| {
+        let file = output_file(&invocation.args).unwrap_or_else(|| panic!("an -o file"));
+        std::fs::write(file, answer).unwrap_or_else(|error| panic!("{error}"));
+        ok("")
+    });
+    let text = engine(LlmKind::Codex, "", Arc::clone(&runner))
+        .complete(&request())
+        .map(|completion| completion.text);
+    (text, runner.only().0)
+}
+
+#[test]
+fn codex_is_told_to_answer_with_text_only_and_not_to_write_files() {
+    let (_, invocation) = codex_answer("Fine.");
+    let instructions = invocation
+        .stdin
+        .split("<instructions>")
+        .next()
+        .unwrap_or_default();
+    for expected in ["Do not create", "files", "workspace", "image-1"] {
+        assert!(
+            instructions.contains(expected),
+            "{expected:?} in {instructions:?}"
+        );
+    }
+}
+
+#[test]
+fn a_note_about_the_read_only_workspace_and_links_to_its_pictures_are_removed() {
+    let (text, _) = codex_answer(
+        "## Panoramica\nBudget approvato.\n\n![Lavagna](image-1.jpg)\n\n\
+         Vedi [la slide](/tmp/koalino-codex-x/image-2.png).\n\n\
+         Non ho potuto creare il file Markdown nel workspace perché il filesystem è disponibile \
+         in sola lettura; il riepilogo è riportato integralmente qui sopra.\n",
+    );
+    assert_eq!(
+        text,
+        Ok("## Panoramica\nBudget approvato.\n\nVedi la slide.".to_owned())
+    );
+
+    let (text, _) = codex_answer(
+        "## Overview\nThe team moved to a shared workspace.\n\n## Open questions\n\
+         Which Markdown editor will the workspace use?\n",
+    );
+    assert_eq!(
+        text,
+        Ok(
+            "## Overview\nThe team moved to a shared workspace.\n\n## Open questions\n\
+            Which Markdown editor will the workspace use?"
+                .to_owned()
+        ),
+        "a summary that only talks about a workspace is kept whole"
+    );
+}

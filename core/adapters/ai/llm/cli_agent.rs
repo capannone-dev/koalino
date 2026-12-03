@@ -12,6 +12,12 @@
 //!   it from changing anything; the answer is read from the `-o` file, since standard output
 //!   echoes the prompt.
 //!
+//! Codex is a coding agent: asked for a summary "as Markdown", it tries to save a `.md` file,
+//! is refused by the sandbox, and adds a note about it to its answer (#220). So its prompt starts
+//! with `CODEX_PREAMBLE` (answer in text, write no files, don't describe the environment), and
+//! `cleaned_codex_answer` removes such a note that still gets through, as well as links to the
+//! copies of the pictures in the private folder, which is deleted after the run.
+//!
 //! The prompt (instructions, transcript, notes) goes on standard input, never on the command
 //! line, which other processes can read. API key variables are removed from the tool's
 //! environment, so the subscription login answers rather than a key that bills API credit.
@@ -328,7 +334,7 @@ impl CliAgentEngine {
         })
     }
 
-    /// Runs Codex and reads its answer file.
+    /// Runs Codex and reads its answer file, cleaned by `cleaned_codex_answer`.
     fn run_codex(
         &self,
         program: PathBuf,
@@ -372,7 +378,7 @@ impl CliAgentEngine {
             &CliInvocation {
                 program,
                 args,
-                stdin: prompt,
+                stdin: format!("{CODEX_PREAMBLE}\n\n{prompt}"),
                 working_dir: folder.to_path_buf(),
                 removed_env: REMOVED_ENVIRONMENT.to_vec(),
             },
@@ -381,7 +387,7 @@ impl CliAgentEngine {
         if !output.success {
             return Err(failure(&output));
         }
-        let text = std::fs::read_to_string(&answer_file).unwrap_or_default();
+        let text = cleaned_codex_answer(&std::fs::read_to_string(&answer_file).unwrap_or_default());
         if text.trim().is_empty() {
             return Err(LlmError::InvalidResponse);
         }
@@ -416,6 +422,122 @@ impl LlmEngine for CliAgentEngine {
     fn reads_images(&self) -> bool {
         self.kind == LlmKind::Codex
     }
+}
+
+/// Put before every Codex prompt (#220): Koalino stores Codex's reply as it is, so the reply
+/// must be the answer itself.
+const CODEX_PREAMBLE: &str = "You are answering inside Koalino, a meeting notes app, which \
+stores your final reply exactly as you write it. Reply with the answer text only (Markdown is \
+fine). Do not create, edit or save files, and do not run commands: the workspace is read-only \
+and nothing you save there is kept. Do not mention files, the workspace, the sandbox or your \
+environment. Attached pictures (image-1, image-2, …) are for you to look at; describe what \
+matters in words and do not link to them or name their files.";
+
+/// Words that mark a note about a read-only or sandboxed workspace, in the app's languages.
+const READ_ONLY_NOTE_MARKERS: [&str; 12] = [
+    "read-only",
+    "read only",
+    "sandbox",
+    "sola lettura",
+    "solo lectura",
+    "lecture seule",
+    "schreibgeschützt",
+    "somente leitura",
+    "только для чтения",
+    "只读",
+    "読み取り専用",
+    "للقراءة فقط",
+];
+
+/// The longest final paragraph that is treated as a note about the workspace, in characters.
+const MAX_NOTE_CHARACTERS: usize = 400;
+
+/// Whether `paragraph` is Codex's note about not being able to write in its workspace: short,
+/// not a heading or list item, and naming a read-only or sandboxed workspace.
+fn is_read_only_note(paragraph: &str) -> bool {
+    let paragraph = paragraph.trim();
+    let lowered = paragraph.to_lowercase();
+    paragraph.chars().count() <= MAX_NOTE_CHARACTERS
+        && !paragraph.starts_with(['#', '-', '*', '|', '>'])
+        && READ_ONLY_NOTE_MARKERS
+            .iter()
+            .any(|marker| lowered.contains(marker))
+}
+
+/// Whether a link target is one of the picture copies handed to Codex (`image-<n>.<ext>`, with
+/// or without a folder).
+fn is_private_picture(target: &str) -> bool {
+    let file_name = target
+        .trim()
+        .trim_matches(['<', '>'])
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or_default();
+    let Some((stem, extension)) = file_name.rsplit_once('.') else {
+        return false;
+    };
+    stem.strip_prefix("image-")
+        .is_some_and(|number| !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()))
+        && ["png", "jpg", "jpeg", "webp", "gif"].contains(&extension.to_ascii_lowercase().as_str())
+}
+
+/// Removes Markdown images that show a private picture and turns links to one into their text.
+fn without_private_picture_links(text: &str) -> String {
+    let mut kept = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('[') {
+        let is_image = rest[..open].ends_with('!');
+        let parsed = rest[open + 1..].find("](").and_then(|label_end| {
+            let label = &rest[open + 1..open + 1 + label_end];
+            let target_start = open + 1 + label_end + 2;
+            let target_end = rest[target_start..].find(')')? + target_start;
+            Some((label, &rest[target_start..target_end], target_end + 1))
+        });
+        match parsed {
+            Some((label, target, end))
+                if !label.contains('[') && !label.contains('\n') && is_private_picture(target) =>
+            {
+                let before = if is_image {
+                    &rest[..open - 1]
+                } else {
+                    &rest[..open]
+                };
+                kept.push_str(before);
+                if !is_image {
+                    kept.push_str(label);
+                }
+                rest = &rest[end..];
+            }
+            _ => {
+                kept.push_str(&rest[..=open]);
+                rest = &rest[open + 1..];
+            }
+        }
+    }
+    kept.push_str(rest);
+    kept
+}
+
+/// Cleans Codex's answer (#220): removes links to the private picture copies and a final
+/// paragraph about the read-only workspace, then drops the blank paragraphs left behind.
+///
+/// Inputs: The answer as Codex wrote it. Outputs: The answer to keep, trimmed; empty when
+/// nothing else was written. Side effects: None.
+fn cleaned_codex_answer(answer: &str) -> String {
+    let unlinked = without_private_picture_links(&answer.replace("\r\n", "\n"));
+    let mut paragraphs: Vec<&str> = unlinked
+        .split("\n\n")
+        .map(str::trim_end)
+        .filter(|paragraph| !paragraph.trim().is_empty())
+        .collect();
+    if paragraphs.len() > 1
+        && paragraphs
+            .last()
+            .is_some_and(|last| is_read_only_note(last))
+    {
+        paragraphs.pop();
+    }
+    paragraphs.join("\n\n").trim().to_owned()
 }
 
 /// Writes the whole request as one text: the instructions, then the conversation.
