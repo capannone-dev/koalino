@@ -3,6 +3,8 @@
 
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:note_taker_ui/controllers/meeting_edit_controller.dart';
@@ -209,4 +211,70 @@ void main() {
     expect(meetings.selectedMeeting!.segments.single.text, 'we ship on Monday');
     expect(find.textContaining("won't be re-transcribed"), findsOneWidget);
   });
+
+  testWidgets(
+      'on a computer the transcript is selectable and a right-click offers '
+      'Correct (#223)', (WidgetTester tester) async {
+    final MeetingListController meetings = MeetingListController(
+      meetingBridge: FakeMeetingBridge(details: <String, MeetingDetail>{
+        'meeting-titled': MeetingDetail(
+          summary: titledMeeting,
+          transcript: null,
+          segments: const <MeetingTranscriptSegment>[friday],
+        ),
+      }),
+    );
+    await meetings.selectMeeting('meeting-titled');
+    core.answer('edit:edit_segment', <String, Object?>{
+      'ok': true,
+      'segment': <String, Object?>{
+        'start_time_ms': 61000,
+        'end_time_ms': 65000,
+        'text': 'we ship on Monday',
+      },
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: TranscriptSelectionArea(
+          passageActions:
+              (BuildContext context, MeetingTranscriptSegment segment) =>
+                  <ContextMenuButtonItem>[
+            ContextMenuButtonItem(
+              label: 'Correct',
+              onPressed: () => correctSegmentAfterAsking(context,
+                  controller: edits,
+                  meetings: meetings,
+                  meetingId: 'meeting-titled',
+                  segment: segment),
+            ),
+          ],
+          child: Builder(
+            builder: (BuildContext context) => EditableSegment(
+              controller: edits,
+              meetings: meetings,
+              meetingId: 'meeting-titled',
+              segment: friday,
+              child: const Text('we ship on Friday'),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    expect(find.byType(SelectionArea), findsOneWidget);
+    final TestGesture mouse = await tester.startGesture(
+        tester.getCenter(find.text('we ship on Friday')),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Correct'), findsOneWidget);
+    await tester.tap(find.text('Correct'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(segmentEditFieldKey), 'we ship on Monday');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(meetings.selectedMeeting!.segments.single.text, 'we ship on Monday');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

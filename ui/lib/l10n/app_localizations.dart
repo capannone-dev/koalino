@@ -1840,7 +1840,7 @@ abstract class AppLocalizations {
   /// No description provided for @whenTeamsZoomMeetInA.
   ///
   /// In en, this message translates to:
-  /// **'When Teams, Zoom, Meet in a browser or another call app starts using the microphone. Nothing records until you tap Record.'**
+  /// **'When Teams, Zoom, Meet in a browser or another call app starts using the microphone. Nothing records until you choose Record.'**
   String get whenTeamsZoomMeetInA;
 
   /// No description provided for @stopWhenTheCallEnds.
@@ -2194,13 +2194,13 @@ abstract class AppLocalizations {
   /// No description provided for @noOtherDevicesFoundOnThis.
   ///
   /// In en, this message translates to:
-  /// **'No other devices found on this network. Nearby only finds devices on the same Wi-Fi. For a device on another network, use an invite.'**
+  /// **'No other devices found on this network. Nearby only finds devices on the same network. For a device on another network, use an invite.'**
   String get noOtherDevicesFoundOnThis;
 
   /// No description provided for @noOtherDevicesFoundOnThis2.
   ///
   /// In en, this message translates to:
-  /// **'No other devices found on this network. Nearby only finds devices on the same Wi-Fi. For a device on another network, use an invite or set a relay in Settings.'**
+  /// **'No other devices found on this network. Nearby only finds devices on the same network. For a device on another network, use an invite or set a relay in Settings.'**
   String get noOtherDevicesFoundOnThis2;
 
   /// No description provided for @notConnectedItReconnectsWhenIt.
@@ -2212,7 +2212,7 @@ abstract class AppLocalizations {
   /// No description provided for @notConnectedPutBothDevicesOn.
   ///
   /// In en, this message translates to:
-  /// **'Not connected. Put both devices on the same Wi-Fi, or set a relay in Settings.'**
+  /// **'Not connected. Put both devices on the same network, or set a relay in Settings.'**
   String get notConnectedPutBothDevicesOn;
 
   /// No description provided for @whisperOnDevice.
@@ -3528,7 +3528,7 @@ abstract class AppLocalizations {
   /// No description provided for @aRelayOnYourOwnAlways.
   ///
   /// In en, this message translates to:
-  /// **'A relay on your own always-on device lets your devices reach each other away from the same Wi-Fi. Syncing on the same network keeps working without it.'**
+  /// **'A relay on your own always-on device lets your devices reach each other away from the same network. Syncing on the same network keeps working without it.'**
   String get aRelayOnYourOwnAlways;
 
   /// No description provided for @relayAddress.
@@ -5763,6 +5763,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{step} of {total}'**
   String firstRunStep(int step, int total);
+
+  /// No description provided for @modelRecommendedDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: Automatic (recommended). Koalino picks the best model this computer runs well and downloads it by itself.'**
+  String get modelRecommendedDesktop;
+
+  /// No description provided for @downloadTheBestModelByItselfHintDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'When it fits, the model Automatic picks for this computer is downloaded at start. Recordings use the current model meanwhile.'**
+  String get downloadTheBestModelByItselfHintDesktop;
+
+  /// No description provided for @tipUnsureWordsAfterDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **', in grey italics, are ones Koalino wasn\'t sure it heard right. To fix a passage, press ✎ Correct beside it, or right-click it.'**
+  String get tipUnsureWordsAfterDesktop;
+
+  /// No description provided for @doubleClickToRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click to rename'**
+  String get doubleClickToRename;
+
+  /// No description provided for @koalinoIsRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Koalino is recording'**
+  String get koalinoIsRecording;
+
+  /// No description provided for @quittingStopsTheRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Quitting stops the recording. You can keep recording with the window minimised.'**
+  String get quittingStopsTheRecording;
+
+  /// No description provided for @stopAndQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and quit'**
+  String get stopAndQuit;
+
+  /// No description provided for @keepRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep recording'**
+  String get keepRecording;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 }
 
 class _AppLocalizationsDelegate

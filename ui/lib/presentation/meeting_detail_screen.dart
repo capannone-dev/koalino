@@ -37,6 +37,7 @@ import 'package:note_taker_ui/presentation/rename_meeting_dialog.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/infrastructure/speaker_rename_bridge.dart';
 import 'package:note_taker_ui/presentation/speaker_label.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Builds a screen about one meeting, such as the voice gallery for its unknown speakers.
 typedef MeetingScreenBuilder = Widget Function(
@@ -847,7 +848,7 @@ final class _MeetingContent extends StatelessWidget {
   /// The transcript, with photos and documents where they were taken.
   Widget _transcriptTab(BuildContext context, ThemeData theme) {
     // The list fills the pane so the wheel scrolls anywhere across it (#142).
-    final Widget content = ReadableWidth(
+    final Widget list = ReadableWidth(
       maxWidth: _maxReadableWidth,
       builder: (BuildContext context, EdgeInsets padding) => ListView(
         padding: padding,
@@ -865,6 +866,14 @@ final class _MeetingContent extends StatelessWidget {
         ],
       ),
     );
+    // On a computer the transcript is selected and copied with the mouse, and a right-click
+    // opens its menu (#223); phones keep long press for correcting.
+    final Widget content = isDesktopPlatform
+        ? TranscriptSelectionArea(
+            passageActions: _passageActions,
+            child: list,
+          )
+        : list;
     final RecordingPlayerController? recordingPlayer = player;
     if (recordingPlayer == null) {
       return content;
@@ -883,6 +892,26 @@ final class _MeetingContent extends StatelessWidget {
   }
 
   /// Every photo and document of the meeting, with the buttons that add more.
+  /// The right-click menu's entries for one passage (#223): play from it, and correct it.
+  List<ContextMenuButtonItem> _passageActions(
+          BuildContext context, MeetingTranscriptSegment segment) =>
+      <ContextMenuButtonItem>[
+        if (player case final RecordingPlayerController player)
+          ContextMenuButtonItem(
+            label: l10n.playFromHere,
+            onPressed: () => player.playFrom(segment.startTimeMs),
+          ),
+        if (editController case final MeetingEditController edits)
+          ContextMenuButtonItem(
+            label: l10n.correct,
+            onPressed: () => correctSegmentAfterAsking(context,
+                controller: edits,
+                meetings: controller,
+                meetingId: meeting.summary.meetingId,
+                segment: segment),
+          ),
+      ];
+
   Widget _filesTab(BuildContext context, ThemeData theme) {
     final List<MeetingAttachment> attachments = meeting.attachments;
     final List<MeetingAttachment> photos = <MeetingAttachment>[

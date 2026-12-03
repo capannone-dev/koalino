@@ -969,7 +969,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get whenTeamsZoomMeetInA =>
-      '当 Teams、Zoom、浏览器中的 Meet 或其他通话应用开始使用麦克风时。在你点按“录制”前不会录制任何内容。';
+      '当 Teams、Zoom、浏览器中的 Meet 或其他通话应用开始使用麦克风时。在你选择“录制”前不会录制任何内容。';
 
   @override
   String get stopWhenTheCallEnds => '通话结束时停止';
@@ -1172,18 +1172,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noOtherDevicesFoundOnThis =>
-      '此网络中未找到其他设备。“附近”只能找到同一 Wi-Fi 中的设备。对于其他网络中的设备，请使用邀请。';
+      '此网络中未找到其他设备。“附近”只能找到同一网络中的设备。对于其他网络中的设备，请使用邀请。';
 
   @override
   String get noOtherDevicesFoundOnThis2 =>
-      '此网络中未找到其他设备。“附近”只能找到同一 Wi-Fi 中的设备。对于其他网络中的设备，请使用邀请或在“设置”中设置中继。';
+      '此网络中未找到其他设备。“附近”只能找到同一网络中的设备。对于其他网络中的设备，请使用邀请或在“设置”中设置中继。';
 
   @override
   String get notConnectedItReconnectsWhenIt => '未连接。它联网并能访问你的中继时会重新连接。';
 
   @override
-  String get notConnectedPutBothDevicesOn =>
-      '未连接。请将两台设备连到同一 Wi-Fi，或在“设置”中设置中继。';
+  String get notConnectedPutBothDevicesOn => '未连接。请将两台设备连到同一网络，或在“设置”中设置中继。';
 
   @override
   String get whisperOnDevice => 'Whisper（设备端）';
@@ -1908,7 +1907,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aRelayOnYourOwnAlways =>
-      '在你自己的常开设备上运行中继，可让你的设备在不同 Wi-Fi 下互相访问。同一网络内的同步无需中继也能正常工作。';
+      '在你自己的常开设备上运行中继，可让你的设备在不同网络下互相访问。同一网络内的同步无需中继也能正常工作。';
 
   @override
   String get relayAddress => '中继地址';
@@ -3392,4 +3391,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String firstRunStep(int step, int total) {
     return '第 $step 步，共 $total 步';
   }
+
+  @override
+  String get modelRecommendedDesktop =>
+      '模型：自动（推荐）。Koalino 会为这台电脑挑选运行良好的最佳模型并自动下载。';
+
+  @override
+  String get downloadTheBestModelByItselfHintDesktop =>
+      '空间足够时，会在启动时下载“自动”为这台电脑选择的模型。在此期间，录音使用当前模型。';
+
+  @override
+  String get tipUnsureWordsAfterDesktop =>
+      '以灰色斜体显示的词，是 Koalino 不确定是否听对的。要修改某段，点旁边的 ✎ 更正，或右键点击它。';
+
+  @override
+  String get doubleClickToRename => '双击以重命名';
+
+  @override
+  String get koalinoIsRecording => 'Koalino 正在录制';
+
+  @override
+  String get quittingStopsTheRecording => '退出会停止录制。你可以将窗口最小化并继续录制。';
+
+  @override
+  String get stopAndQuit => '停止并退出';
+
+  @override
+  String get keepRecording => '继续录制';
+
+  @override
+  String get back => '上一步';
 }

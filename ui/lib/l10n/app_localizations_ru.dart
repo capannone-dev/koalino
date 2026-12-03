@@ -1063,7 +1063,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get whenTeamsZoomMeetInA =>
-      'Когда Teams, Zoom, Meet в браузере или другое приложение для звонков начинает использовать микрофон. Ничего не записывается, пока вы не нажмёте «Записать».';
+      'Когда Teams, Zoom, Meet в браузере или другое приложение для звонков начинает использовать микрофон. Ничего не записывается, пока вы не выберете «Записать».';
 
   @override
   String get stopWhenTheCallEnds => 'Останавливать по окончании звонка';
@@ -1274,11 +1274,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noOtherDevicesFoundOnThis =>
-      'В этой сети других устройств не найдено. «Поблизости» находит только устройства в той же сети Wi-Fi; для устройства в другой сети используйте приглашение.';
+      'В этой сети других устройств не найдено. «Поблизости» находит только устройства в той же сети; для устройства в другой сети используйте приглашение.';
 
   @override
   String get noOtherDevicesFoundOnThis2 =>
-      'В этой сети других устройств не найдено. «Поблизости» находит только устройства в той же сети Wi-Fi; для устройства в другой сети используйте приглашение или укажите ретранслятор в настройках.';
+      'В этой сети других устройств не найдено. «Поблизости» находит только устройства в той же сети; для устройства в другой сети используйте приглашение или укажите ретранслятор в настройках.';
 
   @override
   String get notConnectedItReconnectsWhenIt =>
@@ -1286,7 +1286,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notConnectedPutBothDevicesOn =>
-      'Не подключено. Подключите оба устройства к одной сети Wi-Fi или укажите ретранслятор в настройках.';
+      'Не подключено. Подключите оба устройства к одной сети или укажите ретранслятор в настройках.';
 
   @override
   String get whisperOnDevice => 'Whisper (на устройстве)';
@@ -2050,7 +2050,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aRelayOnYourOwnAlways =>
-      'Ретранслятор на вашем постоянно включённом устройстве позволяет устройствам связываться, даже когда они не в одной сети Wi-Fi. Синхронизация в одной сети работает и без него.';
+      'Ретранслятор на вашем постоянно включённом устройстве позволяет устройствам связываться, даже когда они не в одной сети. Синхронизация в одной сети работает и без него.';
 
   @override
   String get relayAddress => 'Адрес ретранслятора';
@@ -3669,4 +3669,35 @@ class AppLocalizationsRu extends AppLocalizations {
   String firstRunStep(int step, int total) {
     return '$step из $total';
   }
+
+  @override
+  String get modelRecommendedDesktop =>
+      'Модель: автоматически (рекомендуется). Koalino выбирает лучшую модель, которая хорошо работает на этом компьютере, и сам её загружает.';
+
+  @override
+  String get downloadTheBestModelByItselfHintDesktop =>
+      'Если хватает места, модель, которую «Автоматически» выбирает для этого компьютера, загружается при запуске. До этого записи используют текущую модель.';
+
+  @override
+  String get tipUnsureWordsAfterDesktop =>
+      ', серым курсивом, Koalino мог расслышать неверно. Чтобы исправить фрагмент, нажмите ✎ Исправить рядом с ним или щёлкните по нему правой кнопкой.';
+
+  @override
+  String get doubleClickToRename => 'Дважды щёлкните, чтобы переименовать';
+
+  @override
+  String get koalinoIsRecording => 'Koalino записывает';
+
+  @override
+  String get quittingStopsTheRecording =>
+      'Выход остановит запись. Можно продолжить запись, свернув окно.';
+
+  @override
+  String get stopAndQuit => 'Остановить и выйти';
+
+  @override
+  String get keepRecording => 'Продолжить запись';
+
+  @override
+  String get back => 'Назад';
 }

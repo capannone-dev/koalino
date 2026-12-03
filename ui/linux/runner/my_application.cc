@@ -5,15 +5,25 @@
 // only GTK 4 and libadwaita follow, so the bar stayed white over a dark app. The window now reads
 // the style from the XDG desktop portal (GNOME, KDE and others) and follows its changes. The
 // Flutter content already follows the system style (`ThemeMode.system`).
+//
+// Koalino runs once per session (#223): a second launch (the menu, a dock icon, the
+// "New recording" desktop action) raises the running window and hands its arguments to it,
+// instead of opening a second core over the same database. The window keeps its size and
+// position between runs (desktop_integration.cc).
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
 
+#include "desktop_integration.h"
 #include "flutter/generated_plugin_registrant.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  // The application window, once the first launch created it.
+  GtkWindow* window;
+  // The koalino/desktop channel and window state, for the window's lifetime.
+  DesktopIntegration* desktop;
   // The session bus, while the portal's style changes are followed; null otherwise.
   GDBusConnection* session_bus;
   // The subscription to the portal's SettingChanged signal; 0 when there is none.
@@ -143,10 +153,17 @@ static void set_window_icon(GtkWindow* window) {
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+  // Activated again (D-Bus activation, a launcher): show the window there is.
+  if (self->window != nullptr) {
+    gtk_window_present(self->window);
+    return;
+  }
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
-  gtk_window_set_default_size(window, 1280, 720);
+  self->window = window;
+  // The minimum size, and the size and position of the last run (#223).
+  desktop_window_state_attach(window);
 
   // If you want to use a header bar, uncomment the following lines.
   // Header bars are commonly used in GNOME based desktop environments and
@@ -169,7 +186,9 @@ static void my_application_activate(GApplication* application) {
   GdkRGBA background_color;
   // Background defaults to black, override it here if necessary, e.g. #00000000
   // for transparent.
-  gdk_rgba_parse(&background_color, "#000000");
+  // A neutral grey until Dart sends its theme's surface colour (#223), so a resize never
+  // flashes black on a light theme or white on a dark one.
+  gdk_rgba_parse(&background_color, "#808080");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
@@ -181,29 +200,34 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  self->desktop =
+      desktop_integration_new(window, view, self->dart_entrypoint_arguments);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
-// Implements GApplication::local_command_line.
-static gboolean my_application_local_command_line(GApplication* application,
-                                                  gchar*** arguments,
-                                                  int* exit_status) {
+// Implements GApplication::command_line, which runs in the first instance for every launch:
+// its own, and each later one forwarded over D-Bus (#223).
+//
+// Inputs: The launch's arguments. Outputs: 0, the launching process's exit status.
+// Side effects: The first launch creates the window; a later one raises it and passes its
+// arguments (such as `--record`) to Dart.
+static gint my_application_command_line(GApplication* application,
+                                        GApplicationCommandLine* command_line) {
   MyApplication* self = MY_APPLICATION(application);
+  gint argc = 0;
+  g_auto(GStrv) arguments =
+      g_application_command_line_get_arguments(command_line, &argc);
   // Strip out the first argument as it is the binary name.
-  self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
-
-  g_autoptr(GError) error = nullptr;
-  if (!g_application_register(application, nullptr, &error)) {
-    g_warning("Failed to register: %s", error->message);
-    *exit_status = 1;
-    return TRUE;
+  gchar** without_program = argc > 0 ? arguments + 1 : arguments;
+  if (self->window == nullptr) {
+    g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+    self->dart_entrypoint_arguments = g_strdupv(without_program);
+    g_application_activate(application);
+  } else if (self->desktop != nullptr) {
+    desktop_integration_handle_arguments(self->desktop, without_program);
   }
-
-  g_application_activate(application);
-  *exit_status = 0;
-
-  return TRUE;
+  return 0;
 }
 
 // Implements GApplication::startup.
@@ -228,6 +252,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_pointer(&self->desktop, desktop_integration_free);
   if (self->session_bus != nullptr && self->color_scheme_subscription != 0) {
     g_dbus_connection_signal_unsubscribe(self->session_bus,
                                          self->color_scheme_subscription);
@@ -239,8 +264,7 @@ static void my_application_dispose(GObject* object) {
 
 static void my_application_class_init(MyApplicationClass* klass) {
   G_APPLICATION_CLASS(klass)->activate = my_application_activate;
-  G_APPLICATION_CLASS(klass)->local_command_line =
-      my_application_local_command_line;
+  G_APPLICATION_CLASS(klass)->command_line = my_application_command_line;
   G_APPLICATION_CLASS(klass)->startup = my_application_startup;
   G_APPLICATION_CLASS(klass)->shutdown = my_application_shutdown;
   G_OBJECT_CLASS(klass)->dispose = my_application_dispose;
@@ -257,5 +281,5 @@ MyApplication* my_application_new() {
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
-                                     G_APPLICATION_NON_UNIQUE, nullptr));
+                                     G_APPLICATION_HANDLES_COMMAND_LINE, nullptr));
 }

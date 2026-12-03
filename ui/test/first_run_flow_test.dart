@@ -3,6 +3,7 @@
 // the transcription language with the recommended model), never shown again.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:note_taker_ui/controllers/transcription_language_controller.dart';
 import 'package:note_taker_ui/infrastructure/microphone_permission.dart';
@@ -139,5 +140,28 @@ void main() {
     await tester.tap(find.text('Choose another model'));
     await tester.pumpAndSettle();
     expect(find.text('Model settings'), findsOneWidget);
+  });
+
+  group('on a computer (#223)', () {
+    testWidgets('Enter goes on, Escape skips, and the wording is for computers',
+        (WidgetTester tester) async {
+      final MemorySeenTipsStore store = MemorySeenTipsStore();
+      await pumpFlow(tester,
+          store: store,
+          language: TranscriptionLanguageController(
+              languageBridge: FakeLanguageBridge()));
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome to Koalino'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('downloads it by itself'), findsOneWidget);
+      expect(find.textContaining('Wi-Fi'), findsNothing);
+      expect(find.text('Back'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('The app'), findsOneWidget);
+      expect(await store.seen(firstRunTipName), isTrue);
+    }, variant: TargetPlatformVariant.desktop());
   });
 }

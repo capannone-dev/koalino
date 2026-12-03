@@ -1081,7 +1081,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get whenTeamsZoomMeetInA =>
-      'Quando Teams, Zoom, Meet in un browser o un\'altra app di chiamate inizia a usare il microfono. Non si registra nulla finché non tocchi Registra.';
+      'Quando Teams, Zoom, Meet in un browser o un\'altra app di chiamate inizia a usare il microfono. Non si registra nulla finché non scegli Registra.';
 
   @override
   String get stopWhenTheCallEnds => 'Ferma quando la chiamata termina';
@@ -1293,11 +1293,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noOtherDevicesFoundOnThis =>
-      'Nessun altro dispositivo trovato su questa rete. Vicini trova solo i dispositivi sulla stessa Wi-Fi. Per un dispositivo su un\'altra rete, usa un invito.';
+      'Nessun altro dispositivo trovato su questa rete. Vicini trova solo i dispositivi sulla stessa rete. Per un dispositivo su un\'altra rete, usa un invito.';
 
   @override
   String get noOtherDevicesFoundOnThis2 =>
-      'Nessun altro dispositivo trovato su questa rete. Vicini trova solo i dispositivi sulla stessa Wi-Fi. Per un dispositivo su un\'altra rete, usa un invito o imposta un relay nelle Impostazioni.';
+      'Nessun altro dispositivo trovato su questa rete. Vicini trova solo i dispositivi sulla stessa rete. Per un dispositivo su un\'altra rete, usa un invito o imposta un relay nelle Impostazioni.';
 
   @override
   String get notConnectedItReconnectsWhenIt =>
@@ -1305,7 +1305,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notConnectedPutBothDevicesOn =>
-      'Non connesso. Metti entrambi i dispositivi sulla stessa Wi-Fi, o imposta un relay nelle Impostazioni.';
+      'Non connesso. Metti entrambi i dispositivi sulla stessa rete, o imposta un relay nelle Impostazioni.';
 
   @override
   String get whisperOnDevice => 'Whisper (sul dispositivo)';
@@ -2075,7 +2075,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aRelayOnYourOwnAlways =>
-      'Un relay su un tuo dispositivo sempre acceso permette ai tuoi dispositivi di raggiungersi anche lontano dalla stessa Wi-Fi. La sincronizzazione sulla stessa rete funziona anche senza.';
+      'Un relay su un tuo dispositivo sempre acceso permette ai tuoi dispositivi di raggiungersi anche lontano dalla stessa rete. La sincronizzazione sulla stessa rete funziona anche senza.';
 
   @override
   String get relayAddress => 'Indirizzo del relay';
@@ -3653,4 +3653,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String firstRunStep(int step, int total) {
     return '$step di $total';
   }
+
+  @override
+  String get modelRecommendedDesktop =>
+      'Modello: Automatico (consigliato). Koalino sceglie il modello migliore per questo computer e lo scarica da solo.';
+
+  @override
+  String get downloadTheBestModelByItselfHintDesktop =>
+      'Se c\'è spazio, il modello che Automatico sceglie per questo computer viene scaricato all\'avvio. Nel frattempo le registrazioni usano il modello attuale.';
+
+  @override
+  String get tipUnsureWordsAfterDesktop =>
+      ', in corsivo grigio, sono quelle che Koalino non è sicuro di aver sentito bene. Per correggere un passaggio premi ✎ Correggi accanto, oppure fai clic destro.';
+
+  @override
+  String get doubleClickToRename => 'Doppio clic per rinominare';
+
+  @override
+  String get koalinoIsRecording => 'Koalino sta registrando';
+
+  @override
+  String get quittingStopsTheRecording =>
+      'Uscendo, la registrazione si ferma. Puoi continuare a registrare con la finestra ridotta a icona.';
+
+  @override
+  String get stopAndQuit => 'Ferma ed esci';
+
+  @override
+  String get keepRecording => 'Continua a registrare';
+
+  @override
+  String get back => 'Indietro';
 }

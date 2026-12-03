@@ -46,13 +46,14 @@ void main() {
       await pumpDevices(tester,
           FakeP2pBridge(status: disconnectedStatus(const NetworkRoutes())));
 
-      expect(find.textContaining('Nearby only finds devices on the same Wi-Fi'),
+      expect(
+          find.textContaining('Nearby only finds devices on the same network'),
           findsOneWidget);
       expect(find.textContaining('use an invite or set a relay in Settings'),
           findsOneWidget);
       expect(
           find.textContaining(
-              'Put both devices on the same Wi-Fi, or set a relay in Settings'),
+              'Put both devices on the same network, or set a relay in Settings'),
           findsOneWidget);
     });
   });
@@ -62,7 +63,8 @@ void main() {
       await pumpDevices(
           tester, FakeP2pBridge(status: disconnectedStatus(withRelay)));
 
-      expect(find.textContaining('Nearby only finds devices on the same Wi-Fi'),
+      expect(
+          find.textContaining('Nearby only finds devices on the same network'),
           findsOneWidget);
       expect(find.textContaining('set a relay in Settings'), findsNothing);
       expect(find.textContaining('can reach your relay'), findsOneWidget);

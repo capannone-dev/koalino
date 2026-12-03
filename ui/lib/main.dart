@@ -72,6 +72,8 @@ import 'package:note_taker_ui/infrastructure/transcription_settings_bridge.dart'
 import 'package:note_taker_ui/infrastructure/voice_gallery_bridge.dart';
 import 'package:note_taker_ui/presentation/app_lock_gate.dart';
 import 'package:note_taker_ui/presentation/app_theme.dart';
+import 'package:note_taker_ui/infrastructure/desktop_window_bridge.dart';
+import 'package:note_taker_ui/presentation/desktop_app_frame.dart';
 import 'package:note_taker_ui/presentation/handoff_widgets.dart';
 import 'package:note_taker_ui/presentation/core_startup_gate.dart';
 import 'package:note_taker_ui/presentation/devices_screen.dart';
@@ -167,8 +169,15 @@ Future<void> main() async {
       // Widths then last until the app closes.
     }
   }
+  // The desktop runner's window and the commands it was launched with, such as `--record` (#223).
+  final DesktopWindow desktopWindow =
+      Platform.isLinux || Platform.isWindows || Platform.isMacOS
+          ? ChannelDesktopWindow()
+          : const NoDesktopWindow();
+  unawaited(desktopWindow.start());
   runApp(NoteTakerApp(
     recordingController: recordingController,
+    desktopWindow: desktopWindow,
     appLanguageController: appLanguageController,
     liveTranscriptController: liveTranscriptController,
     activeMeetingId: recordingBridge.activeMeetingId,
@@ -238,10 +247,15 @@ final class NoteTakerApp extends StatelessWidget {
     this.appLanguageController,
     this.firstRunStore,
     this.firstRunMicrophonePermission,
+    this.desktopWindow = const NoDesktopWindow(),
     super.key,
   });
 
   final RecordingController recordingController;
+
+  /// The desktop window (#223): Back and Quit keys, the quit-while-recording question, and
+  /// commands such as a second launch's `--record`. Phones and tests use `NoDesktopWindow`.
+  final DesktopWindow desktopWindow;
 
   /// Remembers the first-run flow (#202); without it (tests) the flow is not shown.
   final SeenTipsStore? firstRunStore;
@@ -295,6 +309,7 @@ final class NoteTakerApp extends StatelessWidget {
           const _MeetingsDestination(),
       // A recording in progress shows as a bar on every screen (#208).
       recordingController: recordingController,
+      desktopCommands: desktopWindow.commands,
       voicesScreenBuilder: (BuildContext context) =>
           const _VoiceGalleryDestination(),
       projectsScreenBuilder: (BuildContext context) => ProjectsScreen(
@@ -369,6 +384,7 @@ final class NoteTakerApp extends StatelessWidget {
     final AppLanguageController? language = appLanguageController;
     Widget app(Locale? locale) => MaterialApp(
           title: 'Koalino',
+          navigatorKey: _rootNavigatorKey,
           theme: noteTakerTheme(Brightness.light),
           darkTheme: noteTakerTheme(Brightness.dark),
           // Follows the system's light or dark setting, including changes while the app runs.
@@ -381,9 +397,14 @@ final class NoteTakerApp extends StatelessWidget {
           // Wraps the navigator, so pushed screens and dialogs are covered as well.
           builder: (BuildContext context, Widget? navigator) =>
               AppLocalizationScope(
-            child: appLock == null
-                ? navigator!
-                : AppLockGate(controller: appLock, child: navigator!),
+            child: DesktopAppFrame(
+              navigatorKey: _rootNavigatorKey,
+              recordingController: recordingController,
+              desktopWindow: desktopWindow,
+              child: appLock == null
+                  ? navigator!
+                  : AppLockGate(controller: appLock, child: navigator!),
+            ),
           ),
           home: home,
         );
@@ -396,6 +417,9 @@ final class NoteTakerApp extends StatelessWidget {
           );
   }
 }
+
+/// The root navigator, for the desktop frame's Back key and its dialogs (#223).
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Closes the app: Android finishes the activity; desktops exit the process.
 void _quit() {

@@ -14,6 +14,14 @@ Flutter generated this runner; Koalino changes only its settings:
 - `Runner/Info.plist`: the microphone and local-network explanations macOS shows when it asks,
   and the Bonjour service libp2p's mDNS uses (`_p2p._udp`).
 
+The window (#223, `Runner/MainFlutterWindow.swift` and `Runner/AppDelegate.swift`): at least
+720×520 points, its frame remembered under the autosave name `KoalinoMainWindow` (a first run
+opens centred, at most 1280×820). The red button hides the window and Koalino keeps running, as
+macOS apps do; clicking the Dock icon shows it again and ⌘Q quits (Dart asks first while a
+recording runs). The `koalino/desktop` channel answers `ready`, `minimize`, `show` and
+`setBackgroundColor`, like the other desktop runners. macOS keeps one copy of an app running by
+itself.
+
 The Rust core is not built here: `tools/macos/build-macos.sh` builds it, adds it to the finished
 `Koalino.app` with the models, signs the bundle ad hoc, and zips it. The Dart side opens the core
 from `Contents/Frameworks` (`lib/infrastructure/core_library.dart`) and the models from

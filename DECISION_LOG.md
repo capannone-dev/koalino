@@ -4439,3 +4439,29 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   every distinct slide kept. Most of the rest are full-screen video clips and a slide whose large
   video paused on different frames; in a live share playing videos are learned as moving areas,
   so fewer are expected. To be confirmed on a live presentation.
+
+## 2026-12-03 — Desktop window, back keys and quick fixes (#223)
+
+- **Context:** the desktop review (`desktop_ui_improvement.md`) found that the desktop app behaved
+  like a phone in a window: no minimum size, a new 1280×720 window at a fixed place each run, a
+  second copy over the same database when launched twice, no Escape or Alt+← to go back, Ctrl+Q
+  ignored, the transcript not selectable, and phone wording ("Wi-Fi", "tap", "long press").
+- **Decision — native window code instead of packages:** `window_manager` 0.7.2 and
+  `tray_manager` 0.9.2 need Flutter 3.50 and a separate native library, so each runner implements
+  the window behaviour itself behind one method channel, `koalino/desktop`
+  (`lib/infrastructure/desktop_window_bridge.dart`). Linux: `GApplication` uniqueness with
+  `HANDLES_COMMAND_LINE`, an INI file for the size. Windows: a session mutex, `WM_COPYDATA`,
+  `WM_GETMINMAXINFO`, `GetWindowPlacement` in the registry. macOS: frame autosave, red button
+  hides, the Dock reopens.
+- **Decision — back keys:** `DesktopAppFrame` in `MaterialApp.builder` maps Escape, Alt+←, ⌘[ and
+  the mouse's back button. Escape closes a dialog first, then leaves a text field, then pops the
+  navigator holding the focus; the main screens stay. Material's per-route `DismissIntent` could
+  not be used: every page route claims Escape and does nothing with it.
+- **Decision — quitting while recording** asks Keep recording (minimises), Stop and quit (waits
+  for the transcript), or Cancel, through `AppLifecycleListener.onExitRequested`, which every
+  desktop embedder calls for the close button and for Ctrl/⌘Q.
+- **Transcript:** on computers it sits in a `SelectionArea`; right-click opens Copy / Select all
+  plus Play from here and Correct for the passage under the pointer, replacing right-click =
+  edit. Phones keep long press.
+- **Wording:** "same network" instead of "Wi-Fi" in every language; computer-specific variants
+  for the model hint, the uncertain-words tip and the speaker rename tooltip.

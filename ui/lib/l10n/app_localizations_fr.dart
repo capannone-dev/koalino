@@ -1084,7 +1084,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whenTeamsZoomMeetInA =>
-      'Quand Teams, Zoom, Meet dans un navigateur ou une autre app d\'appel commence à utiliser le micro. Rien n\'est enregistré tant que vous n\'appuyez pas sur Enregistrer.';
+      'Quand Teams, Zoom, Meet dans un navigateur ou une autre app d\'appel commence à utiliser le micro. Rien n\'est enregistré tant que vous ne choisissez pas Enregistrer.';
 
   @override
   String get stopWhenTheCallEnds => 'Arrêter à la fin de l\'appel';
@@ -1296,11 +1296,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noOtherDevicesFoundOnThis =>
-      'Aucun autre appareil trouvé sur ce réseau. À proximité ne trouve que les appareils sur le même Wi-Fi. Pour un appareil sur un autre réseau, utilisez une invitation.';
+      'Aucun autre appareil trouvé sur ce réseau. À proximité ne trouve que les appareils sur le même réseau. Pour un appareil sur un autre réseau, utilisez une invitation.';
 
   @override
   String get noOtherDevicesFoundOnThis2 =>
-      'Aucun autre appareil trouvé sur ce réseau. À proximité ne trouve que les appareils sur le même Wi-Fi. Pour un appareil sur un autre réseau, utilisez une invitation ou définissez un relais dans les Paramètres.';
+      'Aucun autre appareil trouvé sur ce réseau. À proximité ne trouve que les appareils sur le même réseau. Pour un appareil sur un autre réseau, utilisez une invitation ou définissez un relais dans les Paramètres.';
 
   @override
   String get notConnectedItReconnectsWhenIt =>
@@ -1308,7 +1308,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notConnectedPutBothDevicesOn =>
-      'Non connecté. Mettez les deux appareils sur le même Wi-Fi, ou définissez un relais dans les Paramètres.';
+      'Non connecté. Mettez les deux appareils sur le même réseau, ou définissez un relais dans les Paramètres.';
 
   @override
   String get whisperOnDevice => 'Whisper (sur l\'appareil)';
@@ -2075,7 +2075,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aRelayOnYourOwnAlways =>
-      'Un relais sur l\'un de vos appareils toujours allumés permet à vos appareils de se joindre loin du même Wi-Fi. La synchronisation sur le même réseau fonctionne sans lui.';
+      'Un relais sur l\'un de vos appareils toujours allumés permet à vos appareils de se joindre loin du même réseau. La synchronisation sur le même réseau fonctionne sans lui.';
 
   @override
   String get relayAddress => 'Adresse du relais';
@@ -3660,4 +3660,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String firstRunStep(int step, int total) {
     return '$step sur $total';
   }
+
+  @override
+  String get modelRecommendedDesktop =>
+      'Modèle : Automatique (recommandé). Koalino choisit le meilleur modèle que cet ordinateur exécute bien et le télécharge tout seul.';
+
+  @override
+  String get downloadTheBestModelByItselfHintDesktop =>
+      'S\'il y a la place, le modèle qu\'Automatique choisit pour cet ordinateur est téléchargé au démarrage. En attendant, les enregistrements utilisent le modèle actuel.';
+
+  @override
+  String get tipUnsureWordsAfterDesktop =>
+      ', en italique gris, sont ceux que Koalino n\'est pas sûr d\'avoir bien entendus. Pour corriger un passage, cliquez sur ✎ Corriger à côté, ou faites un clic droit dessus.';
+
+  @override
+  String get doubleClickToRename => 'Double-cliquez pour renommer';
+
+  @override
+  String get koalinoIsRecording => 'Koalino enregistre';
+
+  @override
+  String get quittingStopsTheRecording =>
+      'Quitter arrête l\'enregistrement. Vous pouvez continuer à enregistrer avec la fenêtre réduite.';
+
+  @override
+  String get stopAndQuit => 'Arrêter et quitter';
+
+  @override
+  String get keepRecording => 'Continuer l\'enregistrement';
+
+  @override
+  String get back => 'Retour';
 }

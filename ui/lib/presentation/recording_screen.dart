@@ -17,6 +17,7 @@ import 'package:note_taker_ui/infrastructure/microphone_hearing.dart';
 import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/presentation/meeting_detail_screen.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Longest title Rust accepts, in characters (`MeetingTitle::MAX_CHARACTERS`).
 const int _maxMeetingTitleLength = 200;
@@ -235,6 +236,8 @@ final class _RecordingScreenState extends State<RecordingScreen> {
                         ModelDownloadBanner(fetcher: fetcher),
                       TextField(
                         controller: _titleController,
+                        // A computer types the title at once; Enter starts (#223).
+                        autofocus: isDesktopPlatform && !isBusy,
                         enabled: !isBusy,
                         maxLength: _maxMeetingTitleLength,
                         textCapitalization: TextCapitalization.sentences,

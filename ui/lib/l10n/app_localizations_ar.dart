@@ -1051,7 +1051,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whenTeamsZoomMeetInA =>
-      'عندما يبدأ Teams أو Zoom أو Meet في المتصفح أو أي تطبيق مكالمات آخر باستخدام الميكروفون. لا يُسجَّل شيء حتى تنقر «تسجيل».';
+      'عندما يبدأ Teams أو Zoom أو Meet في المتصفح أو أي تطبيق مكالمات آخر باستخدام الميكروفون. لا يُسجَّل شيء حتى تختار «تسجيل».';
 
   @override
   String get stopWhenTheCallEnds => 'الإيقاف عند انتهاء المكالمة';
@@ -1262,11 +1262,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noOtherDevicesFoundOnThis =>
-      'لم يُعثر على أجهزة أخرى في هذه الشبكة. «القريبة» تجد الأجهزة على شبكة Wi-Fi نفسها فقط؛ استخدم دعوة لجهاز على شبكة أخرى.';
+      'لم يُعثر على أجهزة أخرى في هذه الشبكة. «القريبة» تجد الأجهزة على الشبكة نفسها فقط؛ استخدم دعوة لجهاز على شبكة أخرى.';
 
   @override
   String get noOtherDevicesFoundOnThis2 =>
-      'لم يُعثر على أجهزة أخرى في هذه الشبكة. «القريبة» تجد الأجهزة على شبكة Wi-Fi نفسها فقط؛ استخدم دعوة لجهاز على شبكة أخرى، أو حدّد مُرحِّلاً في الإعدادات.';
+      'لم يُعثر على أجهزة أخرى في هذه الشبكة. «القريبة» تجد الأجهزة على الشبكة نفسها فقط؛ استخدم دعوة لجهاز على شبكة أخرى، أو حدّد مُرحِّلاً في الإعدادات.';
 
   @override
   String get notConnectedItReconnectsWhenIt =>
@@ -1274,7 +1274,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notConnectedPutBothDevicesOn =>
-      'غير متصل. ضع الجهازين على شبكة Wi-Fi نفسها، أو حدّد مُرحِّلاً في الإعدادات.';
+      'غير متصل. ضع الجهازين على الشبكة نفسها، أو حدّد مُرحِّلاً في الإعدادات.';
 
   @override
   String get whisperOnDevice => 'Whisper (على الجهاز)';
@@ -2027,7 +2027,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aRelayOnYourOwnAlways =>
-      'يتيح مُرحِّل على جهاز خاص بك يعمل دائمًا وصول أجهزتك إلى بعضها حتى عندما لا تكون على شبكة Wi-Fi نفسها. المزامنة في الشبكة نفسها تعمل دونه.';
+      'يتيح مُرحِّل على جهاز خاص بك يعمل دائمًا وصول أجهزتك إلى بعضها حتى عندما لا تكون على الشبكة نفسها. المزامنة في الشبكة نفسها تعمل دونه.';
 
   @override
   String get relayAddress => 'عنوان المُرحِّل';
@@ -3656,4 +3656,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String firstRunStep(int step, int total) {
     return '$step من $total';
   }
+
+  @override
+  String get modelRecommendedDesktop =>
+      'النموذج: تلقائي (موصى به). يختار Koalino أفضل نموذج يعمل جيدًا على هذا الحاسوب وينزّله بنفسه.';
+
+  @override
+  String get downloadTheBestModelByItselfHintDesktop =>
+      'إن توفرت المساحة، يُنزَّل عند البدء النموذج الذي يختاره «تلقائي» لهذا الحاسوب. وحتى ذلك الحين تستخدم التسجيلات النموذج الحالي.';
+
+  @override
+  String get tipUnsureWordsAfterDesktop =>
+      '، المكتوبة بخط مائل رمادي، هي كلمات لم يكن Koalino متأكدًا من سماعها جيدًا. لتصحيح مقطع، اضغط ✎ تصحيح بجانبه، أو انقر عليه بزر الفأرة الأيمن.';
+
+  @override
+  String get doubleClickToRename => 'انقر نقرًا مزدوجًا لإعادة التسمية';
+
+  @override
+  String get koalinoIsRecording => 'Koalino يسجّل الآن';
+
+  @override
+  String get quittingStopsTheRecording =>
+      'يؤدي الخروج إلى إيقاف التسجيل. يمكنك مواصلة التسجيل مع تصغير النافذة.';
+
+  @override
+  String get stopAndQuit => 'إيقاف وخروج';
+
+  @override
+  String get keepRecording => 'متابعة التسجيل';
+
+  @override
+  String get back => 'رجوع';
 }

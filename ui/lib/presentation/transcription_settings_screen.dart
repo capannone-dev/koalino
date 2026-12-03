@@ -8,6 +8,7 @@ import 'package:note_taker_ui/infrastructure/background_core.dart';
 import 'package:note_taker_ui/infrastructure/npu_download.dart';
 import 'package:note_taker_ui/infrastructure/transcription_settings_bridge.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 import 'package:note_taker_ui/presentation/background_pass_tile.dart';
 
 /// Finds the button applying the proposed model in tests.
@@ -350,7 +351,9 @@ final class _TranscriptionSettingsScreenState
         key: autoDownloadKey,
         secondary: const Icon(Icons.download_for_offline_outlined),
         title: Text(l10n.downloadTheBestModelByItself),
-        subtitle: Text(l10n.downloadTheBestModelByItselfHint),
+        subtitle: Text(isDesktopPlatform
+            ? l10n.downloadTheBestModelByItselfHintDesktop
+            : l10n.downloadTheBestModelByItselfHint),
         value: enabled,
         onChanged: widget.controller.isBusy
             ? null

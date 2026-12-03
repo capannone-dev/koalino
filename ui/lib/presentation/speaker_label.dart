@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:note_taker_ui/infrastructure/speaker_rename_bridge.dart';
 import 'package:note_taker_ui/infrastructure/voice_gallery_bridge.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Key of the dialog's name field, for tests.
 const Key speakerNameFieldKey = ValueKey<String>('speaker-name-field');
@@ -63,7 +64,9 @@ final class SpeakerLabel extends StatelessWidget {
       return label;
     }
     return Tooltip(
-      message: l10n.doubleClickOrLongPressToRename,
+      message: isDesktopPlatform
+          ? l10n.doubleClickToRename
+          : l10n.doubleClickOrLongPressToRename,
       waitDuration: const Duration(milliseconds: 800),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,

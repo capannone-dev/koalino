@@ -6,10 +6,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:note_taker_ui/controllers/transcription_language_controller.dart';
 import 'package:note_taker_ui/infrastructure/microphone_permission.dart';
 import 'package:note_taker_ui/infrastructure/seen_tips_store.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 import 'package:note_taker_ui/presentation/koalino_logo.dart';
 
 /// The name the flow is remembered under in the seen-tips store.
@@ -140,6 +142,9 @@ final class _FirstRunFlowState extends State<FirstRunFlow> {
     final List<Widget> screens = _screens(context);
     final bool last = _page >= screens.length - 1;
     final ThemeData theme = Theme.of(context);
+    if (isDesktopPlatform) {
+      return _desktopLayout(context, screens, last);
+    }
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -205,6 +210,107 @@ final class _FirstRunFlowState extends State<FirstRunFlow> {
   }
 
   /// What Koalino does, and the privacy promise.
+  /// Goes to the next screen, or finishes on the last one.
+  void _next({required bool last}) {
+    if (last) {
+      unawaited(_finish());
+      return;
+    }
+    unawaited(_pages.nextPage(
+        duration: const Duration(milliseconds: 250), curve: Curves.easeOut));
+  }
+
+  /// The flow on a computer (#223): a centred card with Skip, Back and Next under its content;
+  /// Next has the focus, so Enter goes on, and Escape skips.
+  Widget _desktopLayout(BuildContext context, List<Widget> screens, bool last) {
+    final ThemeData theme = Theme.of(context);
+    return Scaffold(
+      backgroundColor: theme.colorScheme.surfaceContainerLow,
+      body: CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              unawaited(_finish()),
+        },
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600, maxHeight: 640),
+              child: Card(
+                elevation: 0,
+                color: theme.colorScheme.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: <Widget>[
+                    Expanded(
+                      child: PageView(
+                        controller: _pages,
+                        onPageChanged: (int page) =>
+                            setState(() => _page = page),
+                        children: <Widget>[
+                          for (final Widget screen in screens)
+                            Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.all(32),
+                                child: screen,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: Row(
+                        children: <Widget>[
+                          TextButton(
+                            key: firstRunSkipKey,
+                            onPressed: _finish,
+                            child: Text(l10n.skip),
+                          ),
+                          Expanded(
+                            child: Text(
+                              l10n.firstRunStep(_page + 1, screens.length),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                          if (_page > 0) ...<Widget>[
+                            OutlinedButton(
+                              onPressed: () => unawaited(_pages.previousPage(
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeOut)),
+                              child: Text(l10n.back),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          FilledButton(
+                            key: firstRunNextKey,
+                            autofocus: true,
+                            onPressed: () => _next(last: last),
+                            child:
+                                Text(last ? l10n.startUsingKoalino : l10n.next),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _welcome(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Column(
@@ -317,7 +423,11 @@ final class _FirstRunFlowState extends State<FirstRunFlow> {
             },
           ),
           const SizedBox(height: 24),
-          _Promise(icon: Icons.memory, text: l10n.modelRecommended),
+          _Promise(
+              icon: Icons.memory,
+              text: isDesktopPlatform
+                  ? l10n.modelRecommendedDesktop
+                  : l10n.modelRecommended),
           if (widget.modelSettingsBuilder case final WidgetBuilder builder)
             TextButton(
               onPressed: () => Navigator.of(context)

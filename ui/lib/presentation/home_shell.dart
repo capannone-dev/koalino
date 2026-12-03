@@ -4,7 +4,12 @@
 // that stops it or reopens the recorder from anywhere (#208).
 
 // ignore: deprecated_member_use
+import 'dart:async';
+import 'dart:ui' show AppExitType;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show ServicesBinding;
+import 'package:note_taker_ui/infrastructure/desktop_window_bridge.dart';
 import 'package:note_taker_ui/presentation/keyboard_shortcuts.dart';
 import 'package:note_taker_ui/controllers/recording_controller.dart';
 import 'package:note_taker_ui/presentation/koalino_logo.dart';
@@ -35,8 +40,13 @@ final class HomeShell extends StatefulWidget {
     this.projectsScreenBuilder,
     this.settingsScreenBuilder,
     this.recordingController,
+    this.desktopCommands,
     super.key,
   });
+
+  /// Commands from the desktop runner (#223): `record` opens the recorder (a second launch with
+  /// `--record`, the desktop's "New recording" action), and the recording ones act on it.
+  final Stream<DesktopCommand>? desktopCommands;
 
   final WidgetBuilder recordingScreenBuilder;
   final WidgetBuilder meetingsScreenBuilder;
@@ -134,10 +144,39 @@ final class _HomeShellState extends State<HomeShell> {
           RecordingBar(controller: controller, onOpen: _openRecorder),
       ];
 
+  StreamSubscription<DesktopCommand>? _commands;
+
   @override
   void initState() {
     super.initState();
     widget.recordingController?.addListener(_onRecordingChanged);
+    _commands = widget.desktopCommands?.listen(_onDesktopCommand);
+  }
+
+  /// Carries out a command from the desktop runner.
+  void _onDesktopCommand(DesktopCommand command) {
+    final RecordingController? recording = widget.recordingController;
+    switch (command) {
+      case DesktopCommand.record:
+        if (!_recording) {
+          unawaited(_openRecorder());
+        }
+      case DesktopCommand.pauseOrResume:
+        if (recording?.state == RecordingUiState.recording) {
+          unawaited(recording?.pauseRecording());
+        } else if (recording?.state == RecordingUiState.paused) {
+          unawaited(recording?.resumeRecording());
+        }
+      case DesktopCommand.stop:
+        if (recording != null && _recording) {
+          unawaited(recording.stopRecording());
+        }
+      case DesktopCommand.quit:
+        unawaited(
+            ServicesBinding.instance.exitApplication(AppExitType.cancelable));
+      case DesktopCommand.mark || DesktopCommand.show:
+        break;
+    }
   }
 
   @override
@@ -152,6 +191,7 @@ final class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     widget.recordingController?.removeListener(_onRecordingChanged);
+    unawaited(_commands?.cancel());
     super.dispose();
   }
 

@@ -1004,7 +1004,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get whenTeamsZoomMeetInA =>
-      'Teams、Zoom、ブラウザーの Meet、その他の通話アプリがマイクを使い始めたとき。「録音」をタップするまで何も録音されません。';
+      'Teams、Zoom、ブラウザーの Meet、その他の通話アプリがマイクを使い始めたとき。「録音」を選ぶまで何も録音されません。';
 
   @override
   String get stopWhenTheCallEnds => '通話が終わったら停止';
@@ -1212,18 +1212,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noOtherDevicesFoundOnThis =>
-      'このネットワークに他のデバイスは見つかりませんでした。「近く」は同じ Wi-Fi 上のデバイスのみ検出します。別のネットワークのデバイスには招待を使ってください。';
+      'このネットワークに他のデバイスは見つかりませんでした。「近く」は同じネットワーク上のデバイスのみ検出します。別のネットワークのデバイスには招待を使ってください。';
 
   @override
   String get noOtherDevicesFoundOnThis2 =>
-      'このネットワークに他のデバイスは見つかりませんでした。「近く」は同じ Wi-Fi 上のデバイスのみ検出します。別のネットワークのデバイスには招待を使うか、設定でリレーを指定してください。';
+      'このネットワークに他のデバイスは見つかりませんでした。「近く」は同じネットワーク上のデバイスのみ検出します。別のネットワークのデバイスには招待を使うか、設定でリレーを指定してください。';
 
   @override
   String get notConnectedItReconnectsWhenIt => '未接続。オンラインになりリレーに届くと再接続します。';
 
   @override
   String get notConnectedPutBothDevicesOn =>
-      '未接続。両方のデバイスを同じ Wi-Fi に接続するか、設定でリレーを指定してください。';
+      '未接続。両方のデバイスを同じネットワークに接続するか、設定でリレーを指定してください。';
 
   @override
   String get whisperOnDevice => 'Whisper（デバイス上）';
@@ -1960,7 +1960,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aRelayOnYourOwnAlways =>
-      '常時稼働している自分のデバイスでリレーを動かすと、同じ Wi-Fi にいなくてもデバイス同士がつながります。同じネットワーク内の同期はリレーなしでも動作します。';
+      '常時稼働している自分のデバイスでリレーを動かすと、同じネットワークにいなくてもデバイス同士がつながります。同じネットワーク内の同期はリレーなしでも動作します。';
 
   @override
   String get relayAddress => 'リレーのアドレス';
@@ -3467,4 +3467,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String firstRunStep(int step, int total) {
     return '$step / $total';
   }
+
+  @override
+  String get modelRecommendedDesktop =>
+      'モデル：自動（推奨）。Koalino がこのコンピューターで快適に動く最適なモデルを選び、自動でダウンロードします。';
+
+  @override
+  String get downloadTheBestModelByItselfHintDesktop =>
+      '容量が足りれば、「自動」がこのコンピューター用に選んだモデルが起動時にダウンロードされます。それまでは現在のモデルで録音します。';
+
+  @override
+  String get tipUnsureWordsAfterDesktop =>
+      '」のように灰色の斜体で表示されるのは、Koalino が正しく聞き取れたか自信のない語です。箇所を直すには横の ✎ 修正 を押すか、右クリックします。';
+
+  @override
+  String get doubleClickToRename => 'ダブルクリックで名前を変更';
+
+  @override
+  String get koalinoIsRecording => 'Koalino は録音中です';
+
+  @override
+  String get quittingStopsTheRecording =>
+      '終了すると録音が止まります。ウィンドウを最小化して録音を続けることもできます。';
+
+  @override
+  String get stopAndQuit => '停止して終了';
+
+  @override
+  String get keepRecording => '録音を続ける';
+
+  @override
+  String get back => '戻る';
 }

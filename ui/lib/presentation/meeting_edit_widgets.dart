@@ -1,8 +1,9 @@
 // The owner's editing tools in the app (#96): a Markdown editor page with a preview, a meeting's
-// notes section, and a wrapper that lets a transcript segment be corrected by a long press, a
-// right-click, or the screen reader's "Edit text" action. Edits are saved by the core; these
+// notes section, and a wrapper that lets a transcript segment be corrected by a long press (phones),
+// the transcript's right-click menu (computers, #223), or the screen reader's "Edit text" action. Edits are saved by the core; these
 // widgets only collect the text and show what came back.
 
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:note_taker_ui/infrastructure/seen_tips_store.dart';
 import 'package:flutter/semantics.dart';
@@ -11,6 +12,7 @@ import 'package:note_taker_ui/controllers/meeting_list_controller.dart';
 import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/presentation/markdown_view.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Key of the Markdown editor's text field, for tests.
 const Key markdownEditorFieldKey = ValueKey<String>('markdown-editor-field');
@@ -284,18 +286,98 @@ final class EditableSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget gestures = isDesktopPlatform
+        // On a computer the text is selectable and a right-click opens the transcript's menu
+        // (`TranscriptSelectionArea`), which offers Correct for the passage under the pointer.
+        ? Listener(
+            onPointerDown: (PointerDownEvent event) {
+              if (event.buttons & kSecondaryMouseButton != 0) {
+                TranscriptSelectionArea.pointAt(context, segment);
+              }
+            },
+            child: child,
+          )
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: () => _edit(context),
+            onSecondaryTap: () => _edit(context),
+            child: child,
+          );
     return Semantics(
       customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
         CustomSemanticsAction(label: l10n.editText): () => _edit(context),
       },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onLongPress: () => _edit(context),
-        onSecondaryTap: () => _edit(context),
-        child: child,
-      ),
+      child: gestures,
     );
   }
+}
+
+/// Makes a transcript selectable with the mouse and gives it a desktop right-click menu (#223):
+/// the usual Copy and Select all, plus actions on the passage under the pointer.
+///
+/// `EditableSegment` reports the passage a right-click lands on through [pointAt]; on phones it
+/// keeps its long press instead and this area adds only selection.
+final class TranscriptSelectionArea extends StatefulWidget {
+  /// Creates the area around `child`, the transcript list.
+  ///
+  /// Inputs: `passageActions` builds the extra menu entries for the passage right-clicked (or
+  /// none when the click missed every passage). Outputs: The selectable transcript.
+  /// Side effects: None until a menu entry is chosen.
+  const TranscriptSelectionArea(
+      {required this.child, required this.passageActions, super.key});
+
+  final Widget child;
+
+  /// The extra menu entries for `segment`, such as Correct.
+  final List<ContextMenuButtonItem> Function(
+      BuildContext context, MeetingTranscriptSegment segment) passageActions;
+
+  /// Remembers `segment` as the passage a right-click landed on, for the menu about to open.
+  ///
+  /// Inputs: A context inside the area and the passage. Outputs: None.
+  /// Side effects: Replaces the remembered passage; nothing outside an area.
+  static void pointAt(BuildContext context, MeetingTranscriptSegment segment) {
+    context.findAncestorStateOfType<_TranscriptSelectionAreaState>()?._pointed =
+        segment;
+  }
+
+  @override
+  State<TranscriptSelectionArea> createState() =>
+      _TranscriptSelectionAreaState();
+}
+
+final class _TranscriptSelectionAreaState
+    extends State<TranscriptSelectionArea> {
+  /// The passage the last right-click landed on, or `null`.
+  MeetingTranscriptSegment? _pointed;
+
+  @override
+  Widget build(BuildContext context) => SelectionArea(
+        contextMenuBuilder:
+            (BuildContext menuContext, SelectableRegionState region) {
+          final MeetingTranscriptSegment? pointed = _pointed;
+          _pointed = null;
+          final List<ContextMenuButtonItem> items = <ContextMenuButtonItem>[
+            ...region.contextMenuButtonItems,
+            if (pointed != null)
+              for (final ContextMenuButtonItem item
+                  in widget.passageActions(context, pointed))
+                ContextMenuButtonItem(
+                  label: item.label,
+                  type: item.type,
+                  onPressed: () {
+                    ContextMenuController.removeAny();
+                    item.onPressed?.call();
+                  },
+                ),
+          ];
+          return AdaptiveTextSelectionToolbar.buttonItems(
+            anchors: region.contextMenuAnchors,
+            buttonItems: items,
+          );
+        },
+        child: widget.child,
+      );
 }
 
 /// Asks for a transcript passage's new text, saves it, and says what happened. Used by the
@@ -392,7 +474,10 @@ final class _TranscriptTipState extends State<TranscriptTip> {
                             fontStyle: FontStyle.italic,
                             color: theme.colorScheme.outline),
                       ),
-                      TextSpan(text: l10n.tipUnsureWordsAfter),
+                      TextSpan(
+                          text: isDesktopPlatform
+                              ? l10n.tipUnsureWordsAfterDesktop
+                              : l10n.tipUnsureWordsAfter),
                     ]),
                     style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSecondaryContainer),

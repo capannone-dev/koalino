@@ -16,3 +16,21 @@ the desktop's light or dark style. GTK 3 draws the title bar itself on GNOME (Wa
 the dark style, so the runner reads `org.freedesktop.appearance` `color-scheme` from the XDG
 desktop portal, sets `gtk-application-prefer-dark-theme`, and follows the portal's
 `SettingChanged` signal. Without a portal the title bar keeps GTK's default.
+
+## Desktop integration (#223)
+
+`runner/desktop_integration.{h,cc}` adds what a desktop app is expected to do:
+
+- **One Koalino per session.** The application registers `APPLICATION_ID` on D-Bus
+  (`G_APPLICATION_HANDLES_COMMAND_LINE`). A second launch — the menu, a dock icon, the desktop
+  entry's "New recording" action — raises the running window and hands its arguments over;
+  `--record` becomes the `record` command.
+- **Window size.** At least 720×520. The size, maximised state and (on X11 only; Wayland does not
+  let apps place windows) the position are kept in
+  `$XDG_DATA_HOME/io.github.capannone_dev.koalino/window-state.ini` and clamped to the monitor's
+  work area. The first run opens at most 1280×820, 90% of the work area, centred.
+- **The `koalino/desktop` method channel** (Dart side: `lib/infrastructure/desktop_window_bridge.dart`):
+  `ready` returns the commands received before Dart was listening, `minimize`, `show`, and
+  `setBackgroundColor` (an ARGB integer, the theme's surface, so a resize never flashes another
+  colour). The runner sends `command` with a command name. Unknown methods answer
+  "not implemented", which Dart ignores.

@@ -23,6 +23,21 @@ cross-built on Linux.
 The database key is kept in Windows Credential Manager (generic credential
 `note-taker:encryption-key`).
 
+## Desktop integration (#223)
+
+`runner/desktop_integration.{h,cpp}`:
+
+- **One Koalino per session.** A session-local mutex (`Local\io.github.capannone_dev.koalino.instance`).
+  A second launch finds the running window (class `FLUTTER_RUNNER_WIN32_WINDOW`, title
+  `Koalino`), sends its arguments in a `WM_COPYDATA` message, and exits; `--record` becomes the
+  `record` command, and the running window comes to the front.
+- **Window size.** At least 720×520 (scaled for DPI, `WM_GETMINMAXINFO`). The placement is saved
+  with `GetWindowPlacement` in `HKCU\Software\Koalino\WindowPlacement` on close and restored only
+  if it still touches a monitor; otherwise the window opens centred, at most 1280×820 and 90% of
+  the work area.
+- **The `koalino/desktop` method channel**, as on Linux: `ready`, `minimize`, `show`, and
+  `setBackgroundColor` (accepted and ignored: the Flutter view covers the client area).
+
 ## Background-control integration guide
 
 Do not add C# or platform-specific service code to the Rust core. A Windows runner, tray host, or
