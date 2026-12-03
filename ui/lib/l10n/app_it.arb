@@ -967,5 +967,16 @@
   "paletteCommands": "Comandi",
   "appMenuView": "Vista",
   "appMenuWindow": "Finestra",
-  "appMenuHelp": "Aiuto"
+  "appMenuHelp": "Aiuto",
+  "today": "Oggi",
+  "yesterday": "Ieri",
+  "earlierThisWeek": "Questa settimana",
+  "filterMeetings": "Filtra le riunioni",
+  "searchTranscriptsFor": "Cerca “{query}” nelle trascrizioni",
+  "noMeetingMatches": "Nessun titolo corrisponde. Premi Invio per cercare nelle trascrizioni.",
+  "clearFilter": "Cancella",
+  "findInTranscript": "Trova nella trascrizione",
+  "matchOf": "{current} di {total}",
+  "previousMatch": "Risultato precedente",
+  "nextMatch": "Risultato successivo"
 }

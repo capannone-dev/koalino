@@ -967,5 +967,16 @@
   "paletteCommands": "Befehle",
   "appMenuView": "Darstellung",
   "appMenuWindow": "Fenster",
-  "appMenuHelp": "Hilfe"
+  "appMenuHelp": "Hilfe",
+  "today": "Heute",
+  "yesterday": "Gestern",
+  "earlierThisWeek": "Diese Woche",
+  "filterMeetings": "Besprechungen filtern",
+  "searchTranscriptsFor": "Transkripte nach „{query}“ durchsuchen",
+  "noMeetingMatches": "Kein Titel passt. Drücke Enter, um die Transkripte zu durchsuchen.",
+  "clearFilter": "Leeren",
+  "findInTranscript": "Im Transkript suchen",
+  "matchOf": "{current} von {total}",
+  "previousMatch": "Vorheriger Treffer",
+  "nextMatch": "Nächster Treffer"
 }

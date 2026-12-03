@@ -967,5 +967,16 @@
   "paletteCommands": "Команды",
   "appMenuView": "Вид",
   "appMenuWindow": "Окно",
-  "appMenuHelp": "Справка"
+  "appMenuHelp": "Справка",
+  "today": "Сегодня",
+  "yesterday": "Вчера",
+  "earlierThisWeek": "На этой неделе",
+  "filterMeetings": "Фильтр встреч",
+  "searchTranscriptsFor": "Искать «{query}» в расшифровках",
+  "noMeetingMatches": "Нет совпадений в названиях. Нажмите Enter, чтобы искать в расшифровках.",
+  "clearFilter": "Очистить",
+  "findInTranscript": "Найти в расшифровке",
+  "matchOf": "{current} из {total}",
+  "previousMatch": "Предыдущее совпадение",
+  "nextMatch": "Следующее совпадение"
 }

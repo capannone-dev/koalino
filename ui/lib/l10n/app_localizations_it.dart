@@ -3706,4 +3706,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appMenuHelp => 'Aiuto';
+
+  @override
+  String get today => 'Oggi';
+
+  @override
+  String get yesterday => 'Ieri';
+
+  @override
+  String get earlierThisWeek => 'Questa settimana';
+
+  @override
+  String get filterMeetings => 'Filtra le riunioni';
+
+  @override
+  String searchTranscriptsFor(String query) {
+    return 'Cerca “$query” nelle trascrizioni';
+  }
+
+  @override
+  String get noMeetingMatches =>
+      'Nessun titolo corrisponde. Premi Invio per cercare nelle trascrizioni.';
+
+  @override
+  String get clearFilter => 'Cancella';
+
+  @override
+  String get findInTranscript => 'Trova nella trascrizione';
+
+  @override
+  String matchOf(int current, int total) {
+    return '$current di $total';
+  }
+
+  @override
+  String get previousMatch => 'Risultato precedente';
+
+  @override
+  String get nextMatch => 'Risultato successivo';
 }

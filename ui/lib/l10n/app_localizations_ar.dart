@@ -3708,4 +3708,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appMenuHelp => 'مساعدة';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get earlierThisWeek => 'في وقت سابق هذا الأسبوع';
+
+  @override
+  String get filterMeetings => 'تصفية الاجتماعات';
+
+  @override
+  String searchTranscriptsFor(String query) {
+    return 'البحث عن \"$query\" في النصوص';
+  }
+
+  @override
+  String get noMeetingMatches =>
+      'لا يطابق أي عنوان. اضغط Enter للبحث في النصوص.';
+
+  @override
+  String get clearFilter => 'مسح';
+
+  @override
+  String get findInTranscript => 'البحث في النص';
+
+  @override
+  String matchOf(int current, int total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get previousMatch => 'التطابق السابق';
+
+  @override
+  String get nextMatch => 'التطابق التالي';
 }

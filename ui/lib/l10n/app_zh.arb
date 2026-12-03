@@ -967,5 +967,16 @@
   "paletteCommands": "命令",
   "appMenuView": "显示",
   "appMenuWindow": "窗口",
-  "appMenuHelp": "帮助"
+  "appMenuHelp": "帮助",
+  "today": "今天",
+  "yesterday": "昨天",
+  "earlierThisWeek": "本周早些时候",
+  "filterMeetings": "筛选会议",
+  "searchTranscriptsFor": "在转录中搜索“{query}”",
+  "noMeetingMatches": "没有匹配的会议标题。按 Enter 在转录中搜索。",
+  "clearFilter": "清除",
+  "findInTranscript": "在转录中查找",
+  "matchOf": "第 {current} 个，共 {total} 个",
+  "previousMatch": "上一个匹配",
+  "nextMatch": "下一个匹配"
 }

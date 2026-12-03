@@ -967,5 +967,16 @@
   "paletteCommands": "コマンド",
   "appMenuView": "表示",
   "appMenuWindow": "ウインドウ",
-  "appMenuHelp": "ヘルプ"
+  "appMenuHelp": "ヘルプ",
+  "today": "今日",
+  "yesterday": "昨日",
+  "earlierThisWeek": "今週",
+  "filterMeetings": "会議を絞り込む",
+  "searchTranscriptsFor": "文字起こしで「{query}」を検索",
+  "noMeetingMatches": "一致するタイトルはありません。Enter で文字起こしを検索します。",
+  "clearFilter": "クリア",
+  "findInTranscript": "文字起こし内を検索",
+  "matchOf": "{total} 件中 {current} 件目",
+  "previousMatch": "前の一致",
+  "nextMatch": "次の一致"
 }

@@ -5859,6 +5859,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help'**
   String get appMenuHelp;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @earlierThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier this week'**
+  String get earlierThisWeek;
+
+  /// No description provided for @filterMeetings.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter meetings'**
+  String get filterMeetings;
+
+  /// No description provided for @searchTranscriptsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transcripts for “{query}”'**
+  String searchTranscriptsFor(String query);
+
+  /// No description provided for @noMeetingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No meeting title matches. Press Enter to search the transcripts.'**
+  String get noMeetingMatches;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearFilter;
+
+  /// No description provided for @findInTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in transcript'**
+  String get findInTranscript;
+
+  /// No description provided for @matchOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String matchOf(int current, int total);
+
+  /// No description provided for @previousMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get previousMatch;
+
+  /// No description provided for @nextMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get nextMatch;
 }
 
 class _AppLocalizationsDelegate

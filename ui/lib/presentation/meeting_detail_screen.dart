@@ -1,5 +1,10 @@
 // Renders one meeting with its title as the header, followed by metadata and transcript, with
 // its photos and documents placed where they were taken (Issue #54).
+//
+// On computers (#225) the header is compact, with the title renamed in place; the tabs line up
+// on the left; a wide window shows Summary, Notes and Files in a side panel beside the
+// transcript; a passage's play and correct buttons show under the pointer; and Ctrl/⌘+F finds
+// text in the transcript.
 
 import 'dart:async';
 import 'dart:io';
@@ -38,6 +43,9 @@ import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/infrastructure/speaker_rename_bridge.dart';
 import 'package:note_taker_ui/presentation/speaker_label.dart';
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
+import 'package:note_taker_ui/presentation/resizable_pane.dart';
+import 'package:note_taker_ui/presentation/transcript_find.dart';
+import 'package:note_taker_ui/presentation/hover_reveal.dart';
 
 /// Builds a screen about one meeting, such as the voice gallery for its unknown speakers.
 typedef MeetingScreenBuilder = Widget Function(
@@ -45,6 +53,10 @@ typedef MeetingScreenBuilder = Widget Function(
 
 /// Widest the detail content grows, in logical pixels, so transcript lines stay readable.
 const double _maxReadableWidth = 840;
+
+/// Width of the meeting pane from which computers show Summary, Notes and Files beside the
+/// transcript (#225).
+const double sidePanelBreakpoint = 1100;
 
 /// Shows one meeting as a full screen; used on phones, where the list pushes it as a route.
 final class MeetingDetailScreen extends StatefulWidget {
@@ -730,6 +742,10 @@ final class _MeetingContent extends StatelessWidget {
     final bool opensOnSummary = summaries != null &&
         focusStartMs == null &&
         summaries.stateFor(summary.meetingId)?.summary != null;
+    if (isDesktopPlatform) {
+      return _desktopLayout(context, theme, tabs,
+          initialIndex: opensOnSummary || summaries == null ? 0 : 1);
+    }
     return DefaultTabController(
       length: tabs.length,
       initialIndex: opensOnSummary || summaries == null ? 0 : 1,
@@ -750,6 +766,191 @@ final class _MeetingContent extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// The meeting on a computer (#225): a compact header, then the tabs lined up on the left, or,
+  /// in a wide pane, the transcript with Summary, Notes and Files in a side panel.
+  Widget _desktopLayout(
+      BuildContext context, ThemeData theme, List<(Tab, Widget)> tabs,
+      {required int initialIndex}) {
+    TabBar tabBar(List<(Tab, Widget)> shown) => TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          dividerHeight: 0,
+          tabs: <Widget>[for (final (Tab tab, _) in shown) tab],
+        );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Widget header = Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 16, 4),
+          child: _desktopHeader(context, theme),
+        );
+        if (constraints.maxWidth < sidePanelBreakpoint) {
+          return DefaultTabController(
+            length: tabs.length,
+            initialIndex: initialIndex,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                header,
+                tabBar(tabs),
+                const Divider(height: 1),
+                Expanded(
+                  child: TabBarView(children: <Widget>[
+                    for (final (_, Widget page) in tabs) page
+                  ]),
+                ),
+              ],
+            ),
+          );
+        }
+        final List<(Tab, Widget)> side = <(Tab, Widget)>[
+          for (final (Tab tab, Widget page) in tabs)
+            if (tab.key != meetingTranscriptTabKey) (tab, page),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            header,
+            const Divider(height: 1),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: _transcriptTab(context, theme)),
+                  ResizablePane(
+                    key: meetingSidePanelKey,
+                    id: 'meeting-side',
+                    defaultWidth: 380,
+                    minWidth: 300,
+                    maxWidth: constraints.maxWidth - 560,
+                    handleAtStart: true,
+                    child: DefaultTabController(
+                      length: side.length,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          tabBar(side),
+                          const Divider(height: 1),
+                          Expanded(
+                            child: TabBarView(children: <Widget>[
+                              for (final (_, Widget page) in side) page
+                            ]),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The compact header on a computer (#225): the title, renamed in place, over one line of
+  /// details, with the actions on the right (below, in a narrow pane).
+  Widget _desktopHeader(BuildContext context, ThemeData theme) {
+    final MeetingSummary summary = meeting.summary;
+    final TextStyle? quiet = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    Widget detail(IconData icon, String text, {String? tooltip, Key? key}) {
+      final Widget item = Row(
+        key: key,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 4),
+          Flexible(child: Text(text, style: quiet)),
+        ],
+      );
+      return tooltip == null ? item : Tooltip(message: tooltip, child: item);
+    }
+
+    final Widget details = Wrap(
+      spacing: 16,
+      runSpacing: 4,
+      children: <Widget>[
+        detail(Icons.schedule,
+            '${formatMeetingWhen(summary.createdAt)} · ${formatMeetingDuration(summary.durationMs)}'),
+        if (describeTranscriptionLanguages(summary.transcriptionLanguages)
+            case final String languages)
+          detail(Icons.translate, languages),
+        if (summary.recordedOnLabel case final String devices)
+          detail(Icons.devices_outlined, devices,
+              tooltip: l10n.recordedOn(devices)),
+        if (summary.combining case final MeetingCombining combining)
+          detail(combiningIcon(combining.state), combining.description,
+              key: const ValueKey<String>('meeting-combining')),
+      ],
+    );
+    final Widget actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (chatBridge case final ChatBridge bridge)
+          FilledButton.tonalIcon(
+            key: meetingAskAiKey,
+            icon: const Icon(Icons.auto_awesome_outlined),
+            label: Text(l10n.askAi),
+            onPressed: () => openChat(context,
+                bridge: bridge,
+                topic: ChatTopic.meeting(summary.meetingId),
+                title: l10n.chat(summary.title),
+                openMeeting: openCitedMeeting,
+                projectsController: projectsController,
+                handoff: summariesController?.handoff),
+          ),
+        if (exportController case final MeetingExportController exports)
+          ExportMeetingButton(
+            meetingController: controller,
+            exportController: exports,
+            meetingId: summary.meetingId,
+          ),
+        _MoreMenu(
+          controller: controller,
+          meeting: summary,
+          speakersScreenBuilder: speakersScreenBuilder,
+          projectsController: projectsController,
+        ),
+      ],
+    );
+    final Widget title = EditableMeetingTitle(
+      controller: controller,
+      meeting: summary,
+      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxWidth >= 640) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[title, const SizedBox(height: 4), details],
+                ),
+              ),
+              const SizedBox(width: 16),
+              actions,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            title,
+            const SizedBox(height: 4),
+            details,
+            const SizedBox(height: 8),
+            actions,
+          ],
+        );
+      },
     );
   }
 
@@ -845,24 +1046,39 @@ final class _MeetingContent extends StatelessWidget {
     );
   }
 
-  /// The transcript, with photos and documents where they were taken.
+  /// The transcript, with photos and documents where they were taken; on computers with
+  /// Ctrl/⌘+F to find text in it (#225).
   Widget _transcriptTab(BuildContext context, ThemeData theme) {
+    if (!isDesktopPlatform) {
+      return _transcriptList(context, theme, null);
+    }
+    return TranscriptFindScope(
+      segments: meeting.segments,
+      builder: (BuildContext context, TranscriptFind? find) =>
+          _transcriptList(context, theme, find),
+    );
+  }
+
+  /// The transcript list, marking `find`'s matches while the find bar is open.
+  Widget _transcriptList(
+      BuildContext context, ThemeData theme, TranscriptFind? find) {
     // The list fills the pane so the wheel scrolls anywhere across it (#142).
     final Widget list = ReadableWidth(
       maxWidth: _maxReadableWidth,
       builder: (BuildContext context, EdgeInsets padding) => ListView(
         padding: padding,
         // A passage to scroll to must be built, so build the whole transcript then; the player
-        // can move to any passage.
-        scrollCacheExtent: focusStartMs == null && player == null
-            ? null
-            : const ScrollCacheExtent.pixels(double.maxFinite),
+        // and the find bar can move to any passage.
+        scrollCacheExtent:
+            focusStartMs == null && player == null && find == null
+                ? null
+                : const ScrollCacheExtent.pixels(double.maxFinite),
         children: <Widget>[
           // Once, until dismissed: what grey italics mean, and how to correct (#213).
           if (editController case final MeetingEditController edits
               when meeting.segments.isNotEmpty)
             TranscriptTip(store: edits.tipsStore),
-          ..._transcriptChildren(theme),
+          ..._transcriptChildren(theme, find),
         ],
       ),
     );
@@ -966,7 +1182,7 @@ final class _MeetingContent extends StatelessWidget {
 
   /// Builds one block per segment and attachment in timeline order, or the flat transcript or
   /// an empty-transcript message followed by the attachments.
-  List<Widget> _transcriptChildren(ThemeData theme) {
+  List<Widget> _transcriptChildren(ThemeData theme, [TranscriptFind? find]) {
     final int? focusedStart = _focusedStart;
     final List<MeetingTimelineEntry> timeline = buildMeetingTimeline(
         segments: meeting.segments, attachments: meeting.attachments);
@@ -979,18 +1195,28 @@ final class _MeetingContent extends StatelessWidget {
     ];
     final List<Widget> entries = timeline
         .map((MeetingTimelineEntry entry) => Padding(
+              key: switch (entry) {
+                SegmentEntry(:final MeetingTranscriptSegment segment)
+                    when find != null =>
+                  find.keyFor(segment.startTimeMs),
+                _ => null,
+              },
               padding: const EdgeInsets.only(bottom: 16),
               child: switch (entry) {
                 SegmentEntry(:final MeetingTranscriptSegment segment)
                     when segment.startTimeMs == focusedStart =>
                   _FocusedSegment(
                     key: focusedSegmentKey,
-                    child: _heard(segment, _editable(theme, segment)),
+                    child: _heard(segment, _editable(theme, segment, find)),
                   ),
                 SegmentEntry(:final MeetingTranscriptSegment segment) =>
-                  _heard(segment, _editable(theme, segment)),
+                  _heard(segment, _editable(theme, segment, find)),
+                // Computers show photos as thumbnails in the transcript (#225).
                 AttachmentEntry(:final MeetingAttachment attachment) =>
-                  MeetingAttachmentView(attachment: attachment, photos: photos),
+                  MeetingAttachmentView(
+                      attachment: attachment,
+                      photos: photos,
+                      compact: isDesktopPlatform),
               },
             ))
         .toList(growable: false);
@@ -1024,24 +1250,32 @@ final class _MeetingContent extends StatelessWidget {
         null => child,
       };
 
-  /// Builds a segment, correctable when there is an edit controller.
-  Widget _editable(ThemeData theme, MeetingTranscriptSegment segment) =>
-      switch (editController) {
-        final MeetingEditController edits => EditableSegment(
-            controller: edits,
-            meetings: controller,
-            meetingId: meeting.summary.meetingId,
-            segment: segment,
-            child: _segmentBlock(theme, segment),
-          ),
-        null => _segmentBlock(theme, segment),
-      };
+  /// Builds a segment, correctable when there is an edit controller. On computers its play
+  /// and correct buttons show under the pointer or the keyboard focus (#225).
+  Widget _editable(ThemeData theme, MeetingTranscriptSegment segment,
+      [TranscriptFind? find]) {
+    Widget block = _segmentBlock(theme, segment, find);
+    if (isDesktopPlatform) {
+      block = HoverReveal(child: block);
+    }
+    return switch (editController) {
+      final MeetingEditController edits => EditableSegment(
+          controller: edits,
+          meetings: controller,
+          meetingId: meeting.summary.meetingId,
+          segment: segment,
+          child: block,
+        ),
+      null => block,
+    };
+  }
 
   /// Builds one segment: speaker and start time above its text.
   ///
   /// A guessed speaker reads `Name (?)`, overlapping speech gets a small label, and unclear
   /// words are shown in italics in the outline colour (#90, #91).
-  Widget _segmentBlock(ThemeData theme, MeetingTranscriptSegment segment) {
+  Widget _segmentBlock(ThemeData theme, MeetingTranscriptSegment segment,
+      [TranscriptFind? find]) {
     final String speaker =
         segment.uncertainSpeaker ? '${segment.speaker} (?)' : segment.speaker;
     return Column(
@@ -1060,18 +1294,20 @@ final class _MeetingContent extends StatelessWidget {
               ),
             ),
             if (player case final RecordingPlayerController player)
-              IconButton(
+              RevealedAction(
+                  child: IconButton(
                 key: ValueKey<String>('play-from-${segment.startTimeMs}'),
                 tooltip: l10n.playFromHere,
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
                 icon: const Icon(Icons.play_circle_outline),
                 onPressed: () => player.playFrom(segment.startTimeMs),
-              ),
+              )),
             // A visible way to correct, besides long-press and right-click (#213).
             if (editController case final MeetingEditController edits)
               Builder(
-                builder: (BuildContext context) => IconButton(
+                builder: (BuildContext context) => RevealedAction(
+                    child: IconButton(
                   key: ValueKey<String>('correct-${segment.startTimeMs}'),
                   tooltip: l10n.correct,
                   visualDensity: VisualDensity.compact,
@@ -1082,7 +1318,7 @@ final class _MeetingContent extends StatelessWidget {
                       meetings: controller,
                       meetingId: meeting.summary.meetingId,
                       segment: segment),
-                ),
+                )),
               ),
             if (segment.overlappingSpeech)
               Tooltip(
@@ -1096,7 +1332,7 @@ final class _MeetingContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        _segmentText(theme, segment),
+        _segmentText(theme, segment, find),
       ],
     );
   }
@@ -1127,7 +1363,30 @@ final class _MeetingContent extends StatelessWidget {
       message == null ? child : Tooltip(message: message, child: child);
 
   /// Shows a segment's text, with unclear words in italics in the outline colour.
-  Widget _segmentText(ThemeData theme, MeetingTranscriptSegment segment) {
+  Widget _segmentText(ThemeData theme, MeetingTranscriptSegment segment,
+      [TranscriptFind? find]) {
+    // Text being found is marked; the current match more strongly (#225). The marks replace
+    // the unclear-word italics in that passage while the find bar is open.
+    if (find != null &&
+        find.query.isNotEmpty &&
+        segment.text.toLowerCase().contains(find.query)) {
+      final bool current = find.currentStartMs == segment.startTimeMs;
+      return Text.rich(
+        TextSpan(
+          children: markMatches(
+            segment.text,
+            find.query,
+            TextStyle(
+              backgroundColor: current
+                  ? theme.colorScheme.primaryContainer
+                  : theme.colorScheme.tertiaryContainer,
+              fontWeight: current ? FontWeight.w600 : null,
+            ),
+          ),
+        ),
+        style: theme.textTheme.bodyLarge,
+      );
+    }
     if (segment.uncertainWords.isEmpty) {
       return Text(segment.text, style: theme.textTheme.bodyLarge);
     }
@@ -1360,9 +1619,13 @@ final class MeetingAttachmentView extends StatelessWidget {
   /// Inputs: The attachment, and the meeting's photos in order (the full-screen viewer moves
   /// between them; just this one when absent). Outputs: A widget. Side effects: None.
   const MeetingAttachmentView(
-      {required this.attachment, this.photos, super.key});
+      {required this.attachment, this.photos, this.compact = false, super.key});
 
   final MeetingAttachment attachment;
+
+  /// Shows a photo as a small thumbnail with its name in a tooltip, for the transcript on
+  /// computers (#225).
+  final bool compact;
 
   /// The meeting's photos, in the order the viewer shows them.
   final List<MeetingAttachment>? photos;
@@ -1420,8 +1683,8 @@ final class MeetingAttachmentView extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(maxHeight: _maxInlinePhotoHeight),
+                  constraints: BoxConstraints(
+                      maxHeight: compact ? 120 : _maxInlinePhotoHeight),
                   // The file is sealed; the picture comes from a clear copy (#99).
                   child: ClearFile(
                     attachmentId: attachment.attachmentId,
@@ -1429,6 +1692,8 @@ final class MeetingAttachmentView extends StatelessWidget {
                         _DocumentTile(attachment: attachment),
                     builder: (BuildContext context, String path) => Image.file(
                       File(path),
+                      // A thumbnail in the transcript on computers (#225).
+                      width: compact ? 200 : null,
                       fit: BoxFit.contain,
                       cacheHeight: 720,
                       errorBuilder: (BuildContext context, Object error,
@@ -1477,3 +1742,6 @@ IconData combiningIcon(CombiningState state) => switch (state) {
       CombiningState.combined => Icons.check_circle_outline,
       CombiningState.notCombined => Icons.sync_problem_outlined,
     };
+
+/// The side panel beside a wide meeting's transcript on computers (#225), for tests.
+const Key meetingSidePanelKey = ValueKey<String>('meeting-side-panel');

@@ -1,4 +1,6 @@
-// Renders the meeting list title-first, as a phone list or a desktop list-detail layout.
+// Renders the meeting list title-first, as a phone list or a desktop list-detail layout. On
+// computers the list pane is `DesktopMeetingPane` (#225): a filter, date groups, compact rows and
+// the keys of a desktop list; the row menus and batch actions below serve both.
 
 // ignore: deprecated_member_use
 import 'package:note_taker_ui/presentation/meeting_time.dart';
@@ -26,6 +28,9 @@ import 'package:note_taker_ui/presentation/delete_meeting_action.dart';
 import 'package:note_taker_ui/presentation/confirm_delete_dialog.dart';
 import 'package:note_taker_ui/infrastructure/export_bridge.dart';
 import 'package:note_taker_ui/presentation/home_shell.dart';
+import 'package:note_taker_ui/presentation/app_commands.dart';
+import 'package:note_taker_ui/presentation/desktop_meeting_list.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 import 'package:note_taker_ui/presentation/new_meeting_dialog.dart';
 import 'package:note_taker_ui/presentation/rename_meeting_dialog.dart';
 import 'package:note_taker_ui/presentation/resizable_pane.dart';
@@ -101,10 +106,19 @@ final class _MeetingListScreenState extends State<MeetingListScreen> {
   /// The meetings chosen for a batch action (#216); empty outside selection mode.
   final Set<String> _selection = <String>{};
 
+  /// The desktop filter field's focus, for Ctrl/⌘+F and `/` (#225).
+  final FocusNode _filterFocus = FocusNode(debugLabel: 'meeting filter');
+
   @override
   void initState() {
     super.initState();
     widget.controller.loadMeetings();
+  }
+
+  @override
+  void dispose() {
+    _filterFocus.dispose();
+    super.dispose();
   }
 
   /// Adds `meeting` to the selection, or removes it.
@@ -272,12 +286,14 @@ final class _MeetingListScreenState extends State<MeetingListScreen> {
   }
 
   /// Opens the search page over every meeting; a result opens its meeting at the passage.
-  void _search(SearchBridge bridge) {
+  /// `query`, from the desktop filter (#225), is searched at once.
+  void _search(SearchBridge bridge, {String? query}) {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (BuildContext context) => SearchScreen(
         bridge: bridge,
         scope: SearchScope.meetings,
         title: l10n.searchMeetings,
+        initialQuery: query,
         onOpen: (BuildContext context, SearchHit hit) {
           if (hit.meetingId case final String meetingId) {
             widget.controller.selectMeeting(meetingId);
@@ -328,7 +344,10 @@ final class _MeetingListScreenState extends State<MeetingListScreen> {
       },
       child: AppShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
-          if (widget.searchBridge case final SearchBridge bridge)
+          // Computers filter in the list instead (#225); Enter there searches the transcripts.
+          if (isDesktopPlatform)
+            const CharacterActivator('/'): _filterFocus.requestFocus
+          else if (widget.searchBridge case final SearchBridge bridge)
             const CharacterActivator('/'): () => _search(bridge),
           if (_selection.isNotEmpty)
             const SingleActivator(LogicalKeyboardKey.escape): _clearSelection,
@@ -338,61 +357,148 @@ final class _MeetingListScreenState extends State<MeetingListScreen> {
     );
   }
 
+  /// The desktop list pane (#225).
+  Widget _desktopList(BuildContext context, {required bool isTwoPane}) {
+    final MeetingEditController? edits = widget.editController;
+    final SearchBridge? searchBridge = widget.searchBridge;
+    final ChatBridge? chatBridge = widget.chatBridge;
+    // Ctrl/⌘+F filters while the focus is in the list; in the meeting beside it, it finds in the
+    // transcript instead.
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        mod(LogicalKeyboardKey.keyF): _filterFocus.requestFocus,
+      },
+      child: DesktopMeetingPane(
+        controller: widget.controller,
+        selection: _selection,
+        filterFocus: _filterFocus,
+        twoPane: isTwoPane,
+        onToggleSelected: _toggleSelected,
+        onSelectAll: (List<String> ids) =>
+            setState(() => _selection.addAll(ids)),
+        onSelectRange: (List<String> ids) => setState(() => _selection
+          ..clear()
+          ..addAll(ids)),
+        onOpen: (MeetingSummary meeting) =>
+            _openMeeting(meeting, isTwoPane: isTwoPane),
+        onDelete: (MeetingSummary meeting) async {
+          if (_selection.isNotEmpty) {
+            await _deleteSelected();
+          } else {
+            await deleteMeetingAfterAsking(context,
+                controller: widget.controller, meeting: meeting);
+          }
+        },
+        onRename: (MeetingSummary meeting) => showRenameMeetingDialog(context,
+            controller: widget.controller, meeting: meeting),
+        onNewMeeting: edits == null
+            ? null
+            : () => _newMeeting(edits, isTwoPane: isTwoPane),
+        onSearchTranscripts: searchBridge == null
+            ? null
+            : (String query) => _search(searchBridge, query: query),
+        rowWrapper:
+            (BuildContext context, MeetingSummary meeting, Widget row) =>
+                _MeetingRow(
+          controller: widget.controller,
+          projectsController: widget.projectsController,
+          summariesController: widget.summariesController,
+          meeting: meeting,
+          onSelect: () => _toggleSelected(meeting),
+          selecting: _selection.isNotEmpty,
+          desktop: true,
+          child: row,
+        ),
+        menuItems: <Widget>[
+          if (searchBridge != null)
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.search),
+              onPressed: () => _search(searchBridge),
+              child: Text(l10n.searchMeetings),
+            ),
+          if (chatBridge != null)
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.forum_outlined),
+              onPressed: () => openChat(context,
+                  bridge: chatBridge,
+                  topic: const ChatTopic.everything(),
+                  title: l10n.chatWithAllNotes,
+                  openMeeting: _openCitedMeeting,
+                  projectsController: widget.projectsController,
+                  handoff: widget.summariesController?.handoff),
+              child: Text(l10n.chatWithAllYourNotes),
+            ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.refresh),
+            shortcut: const SingleActivator(LogicalKeyboardKey.f5),
+            onPressed: widget.controller.loadMeetings,
+            child: Text(l10n.refresh),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// The list, and the shown meeting beside it on wide screens.
   Widget _layout(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool isTwoPane = constraints.maxWidth >= twoPaneBreakpoint;
-        final Widget meetingList = _MeetingList(
-          controller: widget.controller,
-          projectsController: widget.projectsController,
-          summariesController: widget.summariesController,
-          highlightSelection: isTwoPane,
-          selection: _selection,
-          onToggleSelected: _toggleSelected,
-          onOpenMeeting: (MeetingSummary meeting) =>
-              _openMeeting(meeting, isTwoPane: isTwoPane),
-        );
+        final Widget meetingList = isDesktopPlatform
+            ? _desktopList(context, isTwoPane: isTwoPane)
+            : _MeetingList(
+                controller: widget.controller,
+                projectsController: widget.projectsController,
+                summariesController: widget.summariesController,
+                highlightSelection: isTwoPane,
+                selection: _selection,
+                onToggleSelected: _toggleSelected,
+                onOpenMeeting: (MeetingSummary meeting) =>
+                    _openMeeting(meeting, isTwoPane: isTwoPane),
+              );
         return Scaffold(
+          // On computers the list pane has its own header (#225).
           appBar: _selection.isNotEmpty
               ? _selectionBar()
-              : AppBar(
-                  title: Text(l10n.meetings),
-                  actions: <Widget>[
-                    if (widget.editController
-                        case final MeetingEditController edits)
-                      IconButton(
-                        key: const ValueKey<String>('new-meeting'),
-                        tooltip: l10n.newMeeting,
-                        icon: const Icon(Icons.note_add_outlined),
-                        onPressed: () =>
-                            _newMeeting(edits, isTwoPane: isTwoPane),
-                      ),
-                    if (widget.searchBridge case final SearchBridge bridge)
-                      IconButton(
-                        tooltip: l10n.searchMeetings,
-                        icon: const Icon(Icons.search),
-                        onPressed: () => _search(bridge),
-                      ),
-                    if (widget.chatBridge case final ChatBridge bridge)
-                      IconButton(
-                        tooltip: l10n.chatWithAllYourNotes,
-                        icon: const Icon(Icons.forum_outlined),
-                        onPressed: () => openChat(context,
-                            bridge: bridge,
-                            topic: const ChatTopic.everything(),
-                            title: l10n.chatWithAllNotes,
-                            openMeeting: _openCitedMeeting,
-                            projectsController: widget.projectsController,
-                            handoff: widget.summariesController?.handoff),
-                      ),
-                    IconButton(
-                      tooltip: l10n.refresh,
-                      icon: const Icon(Icons.refresh),
-                      onPressed: widget.controller.loadMeetings,
+              : isDesktopPlatform
+                  ? null
+                  : AppBar(
+                      title: Text(l10n.meetings),
+                      actions: <Widget>[
+                        if (widget.editController
+                            case final MeetingEditController edits)
+                          IconButton(
+                            key: const ValueKey<String>('new-meeting'),
+                            tooltip: l10n.newMeeting,
+                            icon: const Icon(Icons.note_add_outlined),
+                            onPressed: () =>
+                                _newMeeting(edits, isTwoPane: isTwoPane),
+                          ),
+                        if (widget.searchBridge case final SearchBridge bridge)
+                          IconButton(
+                            tooltip: l10n.searchMeetings,
+                            icon: const Icon(Icons.search),
+                            onPressed: () => _search(bridge),
+                          ),
+                        if (widget.chatBridge case final ChatBridge bridge)
+                          IconButton(
+                            tooltip: l10n.chatWithAllYourNotes,
+                            icon: const Icon(Icons.forum_outlined),
+                            onPressed: () => openChat(context,
+                                bridge: bridge,
+                                topic: const ChatTopic.everything(),
+                                title: l10n.chatWithAllNotes,
+                                openMeeting: _openCitedMeeting,
+                                projectsController: widget.projectsController,
+                                handoff: widget.summariesController?.handoff),
+                          ),
+                        IconButton(
+                          tooltip: l10n.refresh,
+                          icon: const Icon(Icons.refresh),
+                          onPressed: widget.controller.loadMeetings,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
           body: isTwoPane
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -597,7 +703,12 @@ final class _MeetingRow extends StatelessWidget {
     required this.selecting,
     this.projectsController,
     this.summariesController,
+    this.desktop = false,
   });
+
+  /// Whether the row is a desktop list's (#225): its ⋯ button opens this menu, and it has no
+  /// swipe.
+  final bool desktop;
 
   final MeetingListController controller;
   final MeetingSummary meeting;
@@ -732,13 +843,13 @@ final class _MeetingRow extends StatelessWidget {
     }
   }
 
-  /// The row's quick delete (#216): a swipe to the start on phones and tablets, a button that
-  /// appears on hover (or keyboard focus) on desktops, instead of a delete icon in every row.
+  /// The row's quick delete (#216): a swipe to the start on phones and tablets. Desktops have
+  /// the row's ⋯ menu and the Delete key instead (#225).
   Widget _withRowActions(BuildContext context) {
     final TargetPlatform platform = Theme.of(context).platform;
     final bool touch =
         platform == TargetPlatform.android || platform == TargetPlatform.iOS;
-    if (touch) {
+    if (touch && !desktop) {
       final ColorScheme colors = Theme.of(context).colorScheme;
       return Dismissible(
         key: ValueKey<String>('swipe-${meeting.meetingId}'),
@@ -762,12 +873,7 @@ final class _MeetingRow extends StatelessWidget {
         child: child,
       );
     }
-    return _HoverDelete(
-      onDelete: () => deleteMeetingAfterAsking(context,
-          controller: controller, meeting: meeting),
-      deleteKey: ValueKey<String>('delete-${meeting.meetingId}'),
-      child: child,
-    );
+    return child;
   }
 
   @override
@@ -800,7 +906,17 @@ final class _MeetingRow extends StatelessWidget {
               _showContextMenu(context, details.globalPosition),
           onSecondaryTapUp: (TapUpDetails details) =>
               _showContextMenu(context, details.globalPosition),
-          child: selecting ? child : _withRowActions(context),
+          child: DesktopRowMenu(
+            // The ⋯ button is only the anchor: the actions run in the row's context, which
+            // stays when the pointer leaves the row for the menu.
+            open: (BuildContext anchor) {
+              if (anchor.findRenderObject() case final RenderBox box) {
+                _showContextMenu(
+                    context, box.localToGlobal(box.size.center(Offset.zero)));
+              }
+            },
+            child: selecting ? child : _withRowActions(context),
+          ),
         ),
       ),
     );
@@ -809,52 +925,3 @@ final class _MeetingRow extends StatelessWidget {
 
 /// The meeting list's app bar while selecting (#216), for tests.
 const Key meetingSelectionBarKey = ValueKey<String>('meeting-selection-bar');
-
-/// Shows a delete button over the end of a row while the pointer is over it or the keyboard focus
-/// is inside it (#216), so rows stay uncluttered on desktops.
-final class _HoverDelete extends StatefulWidget {
-  const _HoverDelete(
-      {required this.onDelete, required this.deleteKey, required this.child});
-
-  final VoidCallback onDelete;
-  final Key deleteKey;
-  final Widget child;
-
-  @override
-  State<_HoverDelete> createState() => _HoverDeleteState();
-}
-
-final class _HoverDeleteState extends State<_HoverDelete> {
-  bool _hovered = false;
-  bool _focused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool shown = _hovered || _focused;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onFocusChange: (bool focused) => setState(() => _focused = focused),
-        child: Stack(
-          alignment: AlignmentDirectional.centerEnd,
-          children: <Widget>[
-            widget.child,
-            if (shown)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: IconButton.filledTonal(
-                  key: widget.deleteKey,
-                  tooltip: l10n.deleteMeeting,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: widget.onDelete,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}

@@ -3519,4 +3519,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appMenuHelp => 'ヘルプ';
+
+  @override
+  String get today => '今日';
+
+  @override
+  String get yesterday => '昨日';
+
+  @override
+  String get earlierThisWeek => '今週';
+
+  @override
+  String get filterMeetings => '会議を絞り込む';
+
+  @override
+  String searchTranscriptsFor(String query) {
+    return '文字起こしで「$query」を検索';
+  }
+
+  @override
+  String get noMeetingMatches => '一致するタイトルはありません。Enter で文字起こしを検索します。';
+
+  @override
+  String get clearFilter => 'クリア';
+
+  @override
+  String get findInTranscript => '文字起こし内を検索';
+
+  @override
+  String matchOf(int current, int total) {
+    return '$total 件中 $current 件目';
+  }
+
+  @override
+  String get previousMatch => '前の一致';
+
+  @override
+  String get nextMatch => '次の一致';
 }

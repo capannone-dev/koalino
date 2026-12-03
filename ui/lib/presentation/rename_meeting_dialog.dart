@@ -1,9 +1,12 @@
-// Renders the Material 3 dialog that renames a meeting, shared by the list and the detail.
+// Renders the Material 3 dialog that renames a meeting, shared by the list and the detail, and
+// the title computers rename in place (#225).
 
 import 'dart:math' as math;
 
 // ignore: deprecated_member_use
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:note_taker_ui/controllers/meeting_list_controller.dart';
 import 'package:note_taker_ui/controllers/meeting_title_validation.dart';
 import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
@@ -194,3 +197,172 @@ String _renameFailureMessage(MeetingRenameFailure failure) => switch (failure) {
       MeetingRenameFailure.meetingNotFound => l10n.thisMeetingNoLongerExists2,
       MeetingRenameFailure.unknown => l10n.couldnTRenameTheMeeting,
     };
+
+/// A meeting's title that is renamed where it stands on computers (#225): a double-click or F2
+/// (macOS: Enter) turns it into a field; Enter saves through the same checks as the dialog,
+/// Escape or leaving the field cancels. Phones keep the rename dialog.
+final class EditableMeetingTitle extends StatefulWidget {
+  /// Creates the title.
+  ///
+  /// Inputs: the shared controller, the meeting and the text style.
+  /// Outputs: The title. Side effects: Renames through `controller` when saved.
+  const EditableMeetingTitle({
+    required this.controller,
+    required this.meeting,
+    this.style,
+    super.key,
+  });
+
+  final MeetingListController controller;
+  final MeetingSummary meeting;
+  final TextStyle? style;
+
+  @override
+  State<EditableMeetingTitle> createState() => _EditableMeetingTitleState();
+}
+
+final class _EditableMeetingTitleState extends State<EditableMeetingTitle> {
+  final TextEditingController _field = TextEditingController();
+  final FocusNode _fieldFocus = FocusNode(debugLabel: 'meeting title field');
+  final FocusNode _titleFocus = FocusNode(debugLabel: 'meeting title');
+  bool _editing = false;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fieldFocus.addListener(() {
+      // Leaving the field cancels, as in a file manager.
+      if (!_fieldFocus.hasFocus && _editing && !_saving) {
+        setState(() {
+          _editing = false;
+          _error = null;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _fieldFocus.dispose();
+    _titleFocus.dispose();
+    super.dispose();
+  }
+
+  void _startEditing() {
+    _field.value = TextEditingValue(
+      text: widget.meeting.title,
+      selection: TextSelection(
+          baseOffset: 0, extentOffset: widget.meeting.title.length),
+    );
+    setState(() {
+      _editing = true;
+      _error = null;
+    });
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _fieldFocus.requestFocus());
+  }
+
+  void _cancel() {
+    setState(() {
+      _editing = false;
+      _error = null;
+    });
+    _titleFocus.requestFocus();
+  }
+
+  /// Checks and saves the typed title. Side effects: Renames through the controller.
+  Future<void> _save() async {
+    final MeetingTitleValidation validation = validateMeetingTitle(_field.text);
+    if (!validation.isValid) {
+      setState(() => _error = validation.errorMessage);
+      return;
+    }
+    if (validation.trimmedTitle == widget.meeting.title) {
+      _cancel();
+      return;
+    }
+    setState(() => _saving = true);
+    String? error;
+    try {
+      await widget.controller
+          .renameMeeting(widget.meeting.meetingId, validation.trimmedTitle);
+    } on MeetingRenameException catch (failure) {
+      error = _renameFailureMessage(failure.failure);
+    } on Object {
+      error = _renameFailureMessage(MeetingRenameFailure.unknown);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _saving = false;
+      _error = error;
+      _editing = error != null;
+    });
+    if (error == null) {
+      _titleFocus.requestFocus();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_editing) {
+      return CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.escape): _cancel,
+        },
+        child: TextField(
+          key: editableMeetingTitleFieldKey,
+          controller: _field,
+          focusNode: _fieldFocus,
+          enabled: !_saving,
+          style: widget.style,
+          decoration: InputDecoration(
+            isDense: true,
+            errorText: _error,
+            border: const OutlineInputBorder(),
+          ),
+          // Enter keeps the focus here, so a refused title stays open with its reason.
+          onEditingComplete: () {},
+          onSubmitted: (_) => _save(),
+        ),
+      );
+    }
+    final bool macOS = defaultTargetPlatform == TargetPlatform.macOS;
+    return Focus(
+      focusNode: _titleFocus,
+      onKeyEvent: (FocusNode node, KeyEvent event) {
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.f2 ||
+                (macOS && event.logicalKey == LogicalKeyboardKey.enter))) {
+          _startEditing();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Tooltip(
+        message: l10n.doubleClickToRename,
+        waitDuration: const Duration(milliseconds: 800),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.text,
+          child: GestureDetector(
+            onDoubleTap: _startEditing,
+            child: Semantics(
+              header: true,
+              child: Text(widget.meeting.title,
+                  key: editableMeetingTitleKey, style: widget.style),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The in-place title and its field, for tests.
+const Key editableMeetingTitleKey = ValueKey<String>('editable-meeting-title');
+const Key editableMeetingTitleFieldKey =
+    ValueKey<String>('editable-meeting-title-field');

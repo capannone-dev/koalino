@@ -4485,3 +4485,19 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   `:focus-visible`. Restyling every widget's focus state was rejected as too wide a change.
 - **Transitions:** pages fade (`FadeUpwardsPageTransitionsBuilder`) on computers; phones keep
   their default.
+
+## 2026-12-03 — Desktop meeting list and meeting page (#225)
+
+- **The list is one keyboard stop**, like a desktop list box: the arrows move the meeting shown
+  (the detail follows at once; stale loads are already discarded by the controller), rather
+  than every row being a Tab stop. The list takes the focus when the screen opens.
+- **Filter, then search:** typing filters titles instantly in the pane; Enter opens the existing
+  full-text search with the text, instead of a second search UI in the pane.
+- **Ctrl/⌘+F depends on the focus:** the filter in the list, the find bar in the meeting. Both
+  are focus-based `Shortcuts`, not the global key handler, so the closer one wins.
+- **No per-row Summary button or trash can on computers:** a ⋯ button under the pointer opens
+  the row's menu; Delete still asks first (owner decision: no undo).
+- **Side panel from 1100 px** of meeting pane: the transcript always stays in the main column.
+- **Find marks replace the unclear-word italics** in a passage while the find bar is open:
+  combining both styles per character was not worth the complexity.
+- The focus ring skips anything taller than 200 px (lists, panes), which show their own state.

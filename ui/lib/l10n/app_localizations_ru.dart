@@ -3721,4 +3721,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appMenuHelp => 'Справка';
+
+  @override
+  String get today => 'Сегодня';
+
+  @override
+  String get yesterday => 'Вчера';
+
+  @override
+  String get earlierThisWeek => 'На этой неделе';
+
+  @override
+  String get filterMeetings => 'Фильтр встреч';
+
+  @override
+  String searchTranscriptsFor(String query) {
+    return 'Искать «$query» в расшифровках';
+  }
+
+  @override
+  String get noMeetingMatches =>
+      'Нет совпадений в названиях. Нажмите Enter, чтобы искать в расшифровках.';
+
+  @override
+  String get clearFilter => 'Очистить';
+
+  @override
+  String get findInTranscript => 'Найти в расшифровке';
+
+  @override
+  String matchOf(int current, int total) {
+    return '$current из $total';
+  }
+
+  @override
+  String get previousMatch => 'Предыдущее совпадение';
+
+  @override
+  String get nextMatch => 'Следующее совпадение';
 }

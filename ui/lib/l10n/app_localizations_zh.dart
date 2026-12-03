@@ -3442,4 +3442,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appMenuHelp => '帮助';
+
+  @override
+  String get today => '今天';
+
+  @override
+  String get yesterday => '昨天';
+
+  @override
+  String get earlierThisWeek => '本周早些时候';
+
+  @override
+  String get filterMeetings => '筛选会议';
+
+  @override
+  String searchTranscriptsFor(String query) {
+    return '在转录中搜索“$query”';
+  }
+
+  @override
+  String get noMeetingMatches => '没有匹配的会议标题。按 Enter 在转录中搜索。';
+
+  @override
+  String get clearFilter => '清除';
+
+  @override
+  String get findInTranscript => '在转录中查找';
+
+  @override
+  String matchOf(int current, int total) {
+    return '第 $current 个，共 $total 个';
+  }
+
+  @override
+  String get previousMatch => '上一个匹配';
+
+  @override
+  String get nextMatch => '下一个匹配';
 }

@@ -3698,4 +3698,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appMenuHelp => 'Ajuda';
+
+  @override
+  String get today => 'Hoje';
+
+  @override
+  String get yesterday => 'Ontem';
+
+  @override
+  String get earlierThisWeek => 'Esta semana';
+
+  @override
+  String get filterMeetings => 'Filtrar reuniões';
+
+  @override
+  String searchTranscriptsFor(String query) {
+    return 'Pesquisar “$query” nas transcrições';
+  }
+
+  @override
+  String get noMeetingMatches =>
+      'Nenhum título corresponde. Pressione Enter para pesquisar nas transcrições.';
+
+  @override
+  String get clearFilter => 'Limpar';
+
+  @override
+  String get findInTranscript => 'Localizar na transcrição';
+
+  @override
+  String matchOf(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get previousMatch => 'Ocorrência anterior';
+
+  @override
+  String get nextMatch => 'Próxima ocorrência';
 }

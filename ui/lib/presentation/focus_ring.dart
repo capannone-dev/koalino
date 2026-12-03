@@ -88,8 +88,10 @@ final class _FocusRingOverlayState extends State<FocusRingOverlay> {
     final Rect rect = MatrixUtils.transformRect(
         target.getTransformTo(overlay), Offset.zero & target.size);
     final Size area = overlay.size;
-    // A focused page or pane (most of the window) needs no ring.
+    // A focused page, pane or list (a container, taller than any control) needs no ring; a
+    // list shows its own selection.
     if (rect.width * rect.height > area.width * area.height * 0.6 ||
+        rect.height > 200 ||
         rect.isEmpty) {
       return null;
     }

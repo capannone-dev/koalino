@@ -325,3 +325,15 @@ labels in a narrow window) and each destination has its own `Navigator`, so page
 `HomeShell.openPage` opens one there, `HomeShell.goTo` switches destination, and `contentNavigatorKey` lets Back
 close them wherever the focus is. Choosing the destination on screen again closes its pages. The palette also finds
 meetings and projects (`paletteSearch`). `focus_ring.dart` outlines the focused control while the keyboard is in use.
+
+**Desktop meetings (#225).** On computers the list pane is `desktop_meeting_list.dart`: a header with an instant
+title filter (Ctrl/⌘+F or `/`; Enter searches the transcripts through `SearchScreen.initialQuery`), New meeting and
+a ⋯ menu (search, chat, reload / F5); date groups from `meeting_groups.dart`; compact rows whose ⋯ button (under the
+pointer) opens the row menu of `meeting_list_screen.dart`. The list has the keyboard: ↑ ↓ Home End PgUp PgDn move the
+meeting shown, Enter opens it (or moves into it beside the list), Delete asks then deletes, F2 renames, Ctrl/⌘+A,
+Ctrl/⌘-click and Shift-click choose several. The newest meeting is shown at once beside the list. The meeting page
+(`meeting_detail_screen.dart`) has a compact header whose title is renamed in place (`EditableMeetingTitle` in
+`rename_meeting_dialog.dart`: double-click or F2), tabs lined up on the left, and from `sidePanelBreakpoint` (1100)
+Summary, Notes and Files in a resizable side panel (`ResizablePane.handleAtStart`). `transcript_find.dart` is the
+Ctrl/⌘+F find bar (F3 / ⌘G next, Shift for previous); `hover_reveal.dart` shows a passage's play and correct buttons
+under the pointer or the focus; photos in the transcript are thumbnails.

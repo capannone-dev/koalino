@@ -46,7 +46,9 @@ Meeting-title tests (Issue #36):
 - `home_shell_test.dart` checks the adaptive navigation.
 - `desktop_app_frame_test.dart` checks the desktop back keys, quitting while recording and the
   `koalino/desktop` bridge (#223); `desktop_navigation_test.dart` checks pages beside the rail, the
-  command table's keys, menus and tooltips, palette results and the focus ring (#224).
+  command table's keys, menus and tooltips, palette results and the focus ring (#224). `desktop_meeting_list_test.dart`,
+  `desktop_meeting_detail_test.dart` and `meeting_groups_test.dart` check the desktop meeting list, the meeting
+  page (rename in place, side panel, find, hover buttons) and the date groups (#225).
 
 Meeting rename tests (Issue #41):
 

@@ -967,5 +967,16 @@
   "paletteCommands": "Comandos",
   "appMenuView": "Visualizar",
   "appMenuWindow": "Janela",
-  "appMenuHelp": "Ajuda"
+  "appMenuHelp": "Ajuda",
+  "today": "Hoje",
+  "yesterday": "Ontem",
+  "earlierThisWeek": "Esta semana",
+  "filterMeetings": "Filtrar reuniões",
+  "searchTranscriptsFor": "Pesquisar “{query}” nas transcrições",
+  "noMeetingMatches": "Nenhum título corresponde. Pressione Enter para pesquisar nas transcrições.",
+  "clearFilter": "Limpar",
+  "findInTranscript": "Localizar na transcrição",
+  "matchOf": "{current} de {total}",
+  "previousMatch": "Ocorrência anterior",
+  "nextMatch": "Próxima ocorrência"
 }

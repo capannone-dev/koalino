@@ -110,6 +110,7 @@ final class ResizablePane extends StatefulWidget {
     required this.child,
     this.minWidth = 220,
     this.maxWidth = 720,
+    this.handleAtStart = false,
     super.key,
   });
 
@@ -118,6 +119,10 @@ final class ResizablePane extends StatefulWidget {
   final double minWidth;
   final double maxWidth;
   final Widget child;
+
+  /// Puts the handle before the child, for a pane on the right of the window (the meeting's
+  /// side panel, #225): dragging left then widens it.
+  final bool handleAtStart;
 
   @override
   State<ResizablePane> createState() => _ResizablePaneState();
@@ -155,67 +160,69 @@ final class _ResizablePaneState extends State<ResizablePane> {
   Widget build(BuildContext context) {
     final double width = _shownWidth;
     final ColorScheme colors = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        SizedBox(
-          key: ValueKey<String>('pane-${widget.id}'),
-          width: width,
-          child: widget.child,
-        ),
-        Semantics(
-          label: l10n.columnWidth,
-          value: '${width.round()}',
-          increasedValue: '${(width + _keyboardStep).round()}',
-          decreasedValue: '${(width - _keyboardStep).round()}',
-          onIncrease: () => _resize(width + _keyboardStep),
-          onDecrease: () => _resize(width - _keyboardStep),
-          child: Focus(
-            onKeyEvent: (FocusNode node, KeyEvent event) {
-              if (event is KeyUpEvent) {
-                return KeyEventResult.ignored;
-              }
-              if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-                _resize(width - _keyboardStep);
-                return KeyEventResult.handled;
-              }
-              if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-                _resize(width + _keyboardStep);
-                return KeyEventResult.handled;
-              }
-              return KeyEventResult.ignored;
-            },
-            child: Builder(
-              builder: (BuildContext context) => MouseRegion(
-                cursor: SystemMouseCursors.resizeColumn,
-                child: GestureDetector(
-                  key: ValueKey<String>('resize-${widget.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  // Count the movement from the press, so the start threshold is not lost.
-                  dragStartBehavior: DragStartBehavior.down,
-                  onHorizontalDragStart: (_) =>
-                      Focus.of(context).requestFocus(),
-                  onHorizontalDragUpdate: (DragUpdateDetails details) =>
-                      _resize(_shownWidth + details.delta.dx, save: false),
-                  onHorizontalDragEnd: (_) => _resize(_shownWidth),
-                  onDoubleTap: () => _resize(widget.defaultWidth),
-                  child: SizedBox(
-                    width: _handleWidth,
-                    child: Center(
-                      child: Container(
-                        width: Focus.of(context).hasFocus ? 3 : 1,
-                        color: Focus.of(context).hasFocus
-                            ? colors.primary
-                            : colors.outlineVariant,
-                      ),
-                    ),
+    // Which way the pointer and the arrow keys widen the pane.
+    final double grow = widget.handleAtStart ? -1 : 1;
+    final Widget pane = SizedBox(
+      key: ValueKey<String>('pane-${widget.id}'),
+      width: width,
+      child: widget.child,
+    );
+    final Widget handle = Semantics(
+      label: l10n.columnWidth,
+      value: '${width.round()}',
+      increasedValue: '${(width + _keyboardStep).round()}',
+      decreasedValue: '${(width - _keyboardStep).round()}',
+      onIncrease: () => _resize(width + _keyboardStep),
+      onDecrease: () => _resize(width - _keyboardStep),
+      child: Focus(
+        onKeyEvent: (FocusNode node, KeyEvent event) {
+          if (event is KeyUpEvent) {
+            return KeyEventResult.ignored;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+            _resize(width - grow * _keyboardStep);
+            return KeyEventResult.handled;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+            _resize(width + grow * _keyboardStep);
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: Builder(
+          builder: (BuildContext context) => MouseRegion(
+            cursor: SystemMouseCursors.resizeColumn,
+            child: GestureDetector(
+              key: ValueKey<String>('resize-${widget.id}'),
+              behavior: HitTestBehavior.opaque,
+              // Count the movement from the press, so the start threshold is not lost.
+              dragStartBehavior: DragStartBehavior.down,
+              onHorizontalDragStart: (_) => Focus.of(context).requestFocus(),
+              onHorizontalDragUpdate: (DragUpdateDetails details) =>
+                  _resize(_shownWidth + grow * details.delta.dx, save: false),
+              onHorizontalDragEnd: (_) => _resize(_shownWidth),
+              onDoubleTap: () => _resize(widget.defaultWidth),
+              child: SizedBox(
+                width: _handleWidth,
+                child: Center(
+                  child: Container(
+                    width: Focus.of(context).hasFocus ? 3 : 1,
+                    color: Focus.of(context).hasFocus
+                        ? colors.primary
+                        : colors.outlineVariant,
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ],
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: widget.handleAtStart
+          ? <Widget>[handle, pane]
+          : <Widget>[pane, handle],
     );
   }
 }

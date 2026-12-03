@@ -967,5 +967,16 @@
   "paletteCommands": "الأوامر",
   "appMenuView": "عرض",
   "appMenuWindow": "نافذة",
-  "appMenuHelp": "مساعدة"
+  "appMenuHelp": "مساعدة",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "earlierThisWeek": "في وقت سابق هذا الأسبوع",
+  "filterMeetings": "تصفية الاجتماعات",
+  "searchTranscriptsFor": "البحث عن \"{query}\" في النصوص",
+  "noMeetingMatches": "لا يطابق أي عنوان. اضغط Enter للبحث في النصوص.",
+  "clearFilter": "مسح",
+  "findInTranscript": "البحث في النص",
+  "matchOf": "{current} من {total}",
+  "previousMatch": "التطابق السابق",
+  "nextMatch": "التطابق التالي"
 }

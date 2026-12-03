@@ -3,6 +3,8 @@
 // and where the match is, marks the matched words, and opens the meeting at that passage or the
 // file through the caller's `onOpen`.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:note_taker_ui/controllers/projects_controller.dart';
 import 'package:note_taker_ui/infrastructure/project_bridge.dart';
@@ -26,8 +28,13 @@ final class SearchScreen extends StatefulWidget {
     required this.title,
     required this.onOpen,
     this.projectId,
+    this.initialQuery,
     super.key,
   });
+
+  /// Text to search for at once, such as what the meeting list's filter held when the owner
+  /// pressed Enter (#225).
+  final String? initialQuery;
 
   final SearchBridge bridge;
   final SearchScope scope;
@@ -49,6 +56,16 @@ final class _SearchScreenState extends State<SearchScreen> {
   SearchResults? _results;
   String? _status;
   bool _searching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialQuery case final String query
+        when query.trim().isNotEmpty) {
+      _query.text = query;
+      unawaited(_search());
+    }
+  }
 
   @override
   void dispose() {

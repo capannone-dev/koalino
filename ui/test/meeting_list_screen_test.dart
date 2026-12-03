@@ -823,13 +823,13 @@ void main() {
       expect(find.text('Meetings'), findsOneWidget);
     });
 
-    testWidgets('a desktop row shows Delete only under the pointer',
+    testWidgets('a desktop row shows ⋯ under the pointer, with Delete in it',
         (WidgetTester tester) async {
       final FakeMeetingBridge bridge =
           FakeMeetingBridge(meetings: <MeetingSummary>[titledMeeting]);
       await pumpMeetingList(tester, bridge, size: const Size(1280, 800));
-      const Key delete = ValueKey<String>('delete-meeting-titled');
-      expect(find.byKey(delete), findsNothing);
+      const Key more = ValueKey<String>('more-meeting-titled');
+      expect(find.byKey(more), findsNothing);
 
       final TestGesture mouse =
           await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -837,8 +837,10 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(find.text('Project Sync')));
       await tester.pumpAndSettle();
-      expect(find.byKey(delete), findsOneWidget);
-      await tester.tap(find.byKey(delete));
+      expect(find.byKey(more), findsOneWidget);
+      await tester.tap(find.byKey(more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('row-delete')));
       await tester.pumpAndSettle();
       expect(find.text('Delete Project Sync?'), findsOneWidget);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
