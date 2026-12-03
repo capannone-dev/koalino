@@ -991,5 +991,10 @@
   "momentMarked": "Moment marqué à {time}",
   "microphoneLevel": "Niveau du micro",
   "startRecordingButton": "Démarrer l'enregistrement",
-  "newRecording": "Nouvel enregistrement"
+  "newRecording": "Nouvel enregistrement",
+  "openKoalino": "Ouvrir Koalino",
+  "trayRecording": "Enregistrement {time} — {title}",
+  "trayPaused": "En pause {time} — {title}",
+  "gnomeTrayHint": "Pour voir Koalino dans la barre du haut pendant l'enregistrement, installez l'extension « AppIndicator and KStatusNotifierItem Support » (paquet gnome-shell-extension-appindicator), puis déconnectez-vous et reconnectez-vous.",
+  "learnHow": "En savoir plus"
 }

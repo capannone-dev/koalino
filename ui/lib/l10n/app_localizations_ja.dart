@@ -3597,4 +3597,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get newRecording => '新しい録音';
+
+  @override
+  String get openKoalino => 'Koalino を開く';
+
+  @override
+  String trayRecording(String time, String title) {
+    return '録音中 $time — $title';
+  }
+
+  @override
+  String trayPaused(String time, String title) {
+    return '一時停止中 $time — $title';
+  }
+
+  @override
+  String get gnomeTrayHint =>
+      '録音中に上部バーに Koalino を表示するには、拡張機能「AppIndicator and KStatusNotifierItem Support」（パッケージ gnome-shell-extension-appindicator）をインストールし、ログインし直してください。';
+
+  @override
+  String get learnHow => '方法を見る';
 }

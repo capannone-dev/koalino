@@ -7,8 +7,14 @@
 #include "desktop_integration.h"
 
 #include <flutter/standard_method_codec.h>
+#include <shellapi.h>
+
+#include "resource.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cwchar>
+#include <vector>
 #include <sstream>
 
 namespace desktop_integration {
@@ -30,6 +36,95 @@ constexpr int kMinimumWidth = 720;
 constexpr int kMinimumHeight = 520;
 constexpr int kDefaultWidth = 1280;
 constexpr int kDefaultHeight = 820;
+
+// The tray icon's callback message and id (#226).
+constexpr UINT kTrayMessage = WM_APP + 0x4B;
+constexpr UINT kTrayId = 1;
+// The tray menu's items, and the commands they send.
+constexpr UINT kMenuShow = 0x4B01;
+constexpr UINT kMenuRecord = 0x4B02;
+constexpr UINT kMenuPauseOrResume = 0x4B03;
+constexpr UINT kMenuStop = 0x4B04;
+constexpr UINT kMenuMark = 0x4B05;
+constexpr UINT kMenuQuit = 0x4B06;
+
+// UTF-8 to UTF-16.
+std::wstring Widen(const std::string& text) {
+  if (text.empty()) {
+    return std::wstring();
+  }
+  const int length = ::MultiByteToWideChar(CP_UTF8, 0, text.data(),
+                                           static_cast<int>(text.size()), nullptr, 0);
+  std::wstring wide(length, L'\0');
+  ::MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()),
+                        wide.data(), length);
+  return wide;
+}
+
+// The app's icon at the notification area's size, with a dot of `color` at its lower right
+// (or none when `dot` is false). Outputs: A new icon (destroy it), or null.
+HICON TrayIcon(bool dot, COLORREF color) {
+  const int size = ::GetSystemMetrics(SM_CXSMICON);
+  HICON app = static_cast<HICON>(::LoadImageW(::GetModuleHandleW(nullptr),
+                                              MAKEINTRESOURCEW(IDI_APP_ICON),
+                                              IMAGE_ICON, size, size, 0));
+  if (app == nullptr || !dot) {
+    return app;
+  }
+  ICONINFO info{};
+  if (!::GetIconInfo(app, &info) || info.hbmColor == nullptr) {
+    return app;
+  }
+  BITMAPINFO format{};
+  format.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+  format.bmiHeader.biWidth = size;
+  format.bmiHeader.biHeight = -size;  // Top-down rows.
+  format.bmiHeader.biPlanes = 1;
+  format.bmiHeader.biBitCount = 32;
+  format.bmiHeader.biCompression = BI_RGB;
+  std::vector<UINT32> pixels(static_cast<size_t>(size) * size);
+  HDC screen = ::GetDC(nullptr);
+  const bool read = ::GetDIBits(screen, info.hbmColor, 0, size, pixels.data(),
+                                &format, DIB_RGB_COLORS) != 0;
+  HICON dotted = nullptr;
+  if (read) {
+    // A white ring and a coloured dot, drawn into the pixels with full alpha.
+    const double centre = size * 0.72;
+    const double outer = size * 0.27;
+    const double inner = size * 0.21;
+    const UINT32 dot_pixel = 0xFF000000 | (GetRValue(color) << 16) |
+                             (GetGValue(color) << 8) | GetBValue(color);
+    for (int y = 0; y < size; y++) {
+      for (int x = 0; x < size; x++) {
+        const double dx = x + 0.5 - centre;
+        const double dy = y + 0.5 - centre;
+        const double distance = std::sqrt(dx * dx + dy * dy);
+        if (distance <= inner) {
+          pixels[static_cast<size_t>(y) * size + x] = dot_pixel;
+        } else if (distance <= outer) {
+          pixels[static_cast<size_t>(y) * size + x] = 0xFFFFFFFF;
+        }
+      }
+    }
+    HBITMAP color_bitmap = ::CreateDIBitmap(screen, &format.bmiHeader, CBM_INIT,
+                                            pixels.data(), &format, DIB_RGB_COLORS);
+    // An all-opaque mask: the colour bitmap's alpha decides.
+    std::vector<BYTE> mask_bits(static_cast<size_t>((size + 15) / 16 * 2) * size, 0);
+    HBITMAP mask = ::CreateBitmap(size, size, 1, 1, mask_bits.data());
+    ICONINFO dotted_info{TRUE, 0, 0, mask, color_bitmap};
+    dotted = ::CreateIconIndirect(&dotted_info);
+    ::DeleteObject(color_bitmap);
+    ::DeleteObject(mask);
+  }
+  ::ReleaseDC(nullptr, screen);
+  ::DeleteObject(info.hbmColor);
+  ::DeleteObject(info.hbmMask);
+  if (dotted == nullptr) {
+    return app;
+  }
+  ::DestroyIcon(app);
+  return dotted;
+}
 
 // The command an argument stands for, or an empty string.
 std::string CommandForArgument(const std::string& argument) {
@@ -164,6 +259,20 @@ DesktopChannel::DesktopChannel(flutter::BinaryMessenger* messenger, HWND window,
         } else if (method == "show") {
           Raise();
           result->Success();
+        } else if (method == "setTray") {
+          if (const auto* arguments =
+                  std::get_if<flutter::EncodableMap>(call.arguments())) {
+            UpdateTray(*arguments);
+          }
+          result->Success();
+        } else if (method == "trayHost") {
+          // Windows always has a notification area.
+          result->Success(flutter::EncodableValue(true));
+        } else if (method == "inhibitSleep") {
+          if (const auto* inhibit = std::get_if<bool>(call.arguments())) {
+            InhibitSleep(*inhibit);
+          }
+          result->Success();
         } else if (method == "setBackgroundColor") {
           // The Flutter view covers the whole client area on Windows: nothing to paint.
           result->Success();
@@ -171,6 +280,164 @@ DesktopChannel::DesktopChannel(flutter::BinaryMessenger* messenger, HWND window,
           result->NotImplemented();
         }
       });
+}
+
+DesktopChannel::~DesktopChannel() {
+  if (tray_added_) {
+    ::Shell_NotifyIconW(NIM_DELETE, &tray_);
+  }
+  InhibitSleep(false);
+  for (HICON icon : {idle_icon_, recording_icon_, paused_icon_}) {
+    if (icon != nullptr) {
+      ::DestroyIcon(icon);
+    }
+  }
+}
+
+void DesktopChannel::UpdateTray(const flutter::EncodableMap& arguments) {
+  const auto text = [&arguments](const char* key) -> std::string {
+    const auto found = arguments.find(flutter::EncodableValue(key));
+    if (found == arguments.end()) {
+      return std::string();
+    }
+    const auto* value = std::get_if<std::string>(&found->second);
+    return value == nullptr ? std::string() : *value;
+  };
+  tray_state_ = text("state");
+  tray_tooltip_ = Widen(text("tooltip"));
+  const auto labels = arguments.find(flutter::EncodableValue("labels"));
+  if (labels != arguments.end()) {
+    if (const auto* map = std::get_if<flutter::EncodableMap>(&labels->second)) {
+      labels_.clear();
+      for (const auto& [key, value] : *map) {
+        const auto* name = std::get_if<std::string>(&key);
+        const auto* label = std::get_if<std::string>(&value);
+        if (name != nullptr && label != nullptr) {
+          labels_[*name] = Widen(*label);
+        }
+      }
+    }
+  }
+  if (idle_icon_ == nullptr) {
+    idle_icon_ = TrayIcon(false, 0);
+    recording_icon_ = TrayIcon(true, RGB(220, 38, 38));
+    paused_icon_ = TrayIcon(true, RGB(140, 140, 140));
+    taskbar_created_ = ::RegisterWindowMessageW(L"TaskbarCreated");
+  }
+  tray_.cbSize = sizeof(tray_);
+  tray_.hWnd = window_;
+  tray_.uID = kTrayId;
+  tray_.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE;
+  tray_.uCallbackMessage = kTrayMessage;
+  tray_.hIcon = tray_state_ == "recording" ? recording_icon_
+                : tray_state_ == "paused"  ? paused_icon_
+                                           : idle_icon_;
+  wcsncpy_s(tray_.szTip, tray_tooltip_.c_str(), _TRUNCATE);
+  if (!tray_added_) {
+    tray_added_ = AddTrayIcon();
+  } else {
+    ::Shell_NotifyIconW(NIM_MODIFY, &tray_);
+  }
+}
+
+bool DesktopChannel::AddTrayIcon() {
+  return ::Shell_NotifyIconW(NIM_ADD, &tray_) != FALSE;
+}
+
+std::wstring DesktopChannel::Label(const std::string& key) const {
+  const auto found = labels_.find(key);
+  return found == labels_.end() ? Widen(key) : found->second;
+}
+
+void DesktopChannel::ShowTrayMenu() {
+  HMENU menu = ::CreatePopupMenu();
+  if (menu == nullptr) {
+    return;
+  }
+  ::AppendMenuW(menu, MF_STRING, kMenuShow, Label("open").c_str());
+  ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  if (tray_state_ == "recording") {
+    ::AppendMenuW(menu, MF_STRING, kMenuPauseOrResume, Label("pause").c_str());
+    ::AppendMenuW(menu, MF_STRING, kMenuStop, Label("stop").c_str());
+    ::AppendMenuW(menu, MF_STRING, kMenuMark, Label("mark").c_str());
+    ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  } else if (tray_state_ == "paused") {
+    ::AppendMenuW(menu, MF_STRING, kMenuPauseOrResume, Label("resume").c_str());
+    ::AppendMenuW(menu, MF_STRING, kMenuStop, Label("stop").c_str());
+    ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  } else if (tray_state_ == "idle") {
+    ::AppendMenuW(menu, MF_STRING, kMenuRecord, Label("record").c_str());
+    ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  }
+  ::AppendMenuW(menu, MF_STRING, kMenuQuit, Label("quit").c_str());
+  ::SetMenuDefaultItem(menu, kMenuShow, FALSE);
+  POINT pointer{};
+  ::GetCursorPos(&pointer);
+  // Without this the menu does not close when the owner clicks elsewhere.
+  ::SetForegroundWindow(window_);
+  const UINT chosen = ::TrackPopupMenu(
+      menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY, pointer.x,
+      pointer.y, 0, window_, nullptr);
+  ::PostMessageW(window_, WM_NULL, 0, 0);
+  ::DestroyMenu(menu);
+  switch (chosen) {
+    case kMenuShow:
+      Raise();
+      SendCommand("show");
+      break;
+    case kMenuRecord:
+      Raise();
+      SendCommand("record");
+      break;
+    case kMenuPauseOrResume:
+      SendCommand("pauseOrResume");
+      break;
+    case kMenuStop:
+      SendCommand("stop");
+      break;
+    case kMenuMark:
+      SendCommand("mark");
+      break;
+    case kMenuQuit:
+      Raise();
+      SendCommand("quit");
+      break;
+    default:
+      break;
+  }
+}
+
+bool DesktopChannel::HandleTrayMessage(UINT message, WPARAM wparam,
+                                       LPARAM lparam) {
+  if (taskbar_created_ != 0 && message == taskbar_created_) {
+    // Explorer restarted and forgot the icon.
+    if (tray_added_) {
+      tray_added_ = AddTrayIcon();
+    }
+    return true;
+  }
+  if (message != kTrayMessage || wparam != kTrayId) {
+    return false;
+  }
+  switch (LOWORD(lparam)) {
+    case WM_LBUTTONUP:
+      Raise();
+      SendCommand("show");
+      break;
+    case WM_RBUTTONUP:
+    case WM_CONTEXTMENU:
+      ShowTrayMenu();
+      break;
+    default:
+      break;
+  }
+  return true;
+}
+
+void DesktopChannel::InhibitSleep(bool inhibit) {
+  // The setting belongs to this (the platform) thread and lasts until changed.
+  ::SetThreadExecutionState(inhibit ? (ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+                                    : ES_CONTINUOUS);
 }
 
 bool DesktopChannel::HandleCopyData(const COPYDATASTRUCT* data) {

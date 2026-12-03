@@ -4514,3 +4514,14 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
 - **Notes typed while recording go into the meeting's notes** through the existing
   `MeetingEditController` (read, append, write), one at a time so quick lines never overwrite each
   other; a mark is `★ **12:41**`.
+- **Tray without new libraries:** the Linux runner `dlopen`s libayatana-appindicator3 (so the app
+  starts where it is missing) and falls back to GTK's XEmbed status icon; Windows uses
+  `Shell_NotifyIconW`, macOS an `NSStatusItem`. No Flutter tray plugin, which would make the
+  appindicator library a hard build and run dependency on Linux.
+- **The tray menu is rebuilt only when the state or labels change**, not with the tooltip's
+  time every second, or an open menu would vanish.
+- **Sleep inhibit on Linux uses logind as well as GTK:** GTK3 only reaches GNOME's session
+  manager; logind's `block` inhibitor works on every systemd desktop (it needs the app to run in
+  the active session, as a normal launch does).
+- **GNOME without a tray:** a one-time hint in the Record popover suggests the AppIndicator
+  extension (owner decision); no notification fallback.

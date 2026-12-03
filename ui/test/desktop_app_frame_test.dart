@@ -38,6 +38,24 @@ final class FakeDesktopWindow implements DesktopWindow {
 
   @override
   Future<void> setBackgroundColor(Color color) async => backgrounds.add(color);
+
+  /// What the tray was asked to show, in order (#226).
+  final List<DesktopTray> trays = <DesktopTray>[];
+
+  /// The sleep inhibitions asked, in order (#226).
+  final List<bool> inhibitions = <bool>[];
+
+  /// What `trayShown` answers.
+  bool trayIsShown = true;
+
+  @override
+  Future<void> setTray(DesktopTray tray) async => trays.add(tray);
+
+  @override
+  Future<bool> trayShown() async => trayIsShown;
+
+  @override
+  Future<void> inhibitSleep(bool inhibit) async => inhibitions.add(inhibit);
 }
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();

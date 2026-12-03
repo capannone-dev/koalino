@@ -34,3 +34,10 @@ desktop portal, sets `gtk-application-prefer-dark-theme`, and follows the portal
   `setBackgroundColor` (an ARGB integer, the theme's surface, so a resize never flashes another
   colour). The runner sends `command` with a command name. Unknown methods answer
   "not implemented", which Dart ignores.
+
+`runner/tray_icon.{h,cc}` (#226) is Koalino's tray icon: idle it offers Open Koalino, New recording and Quit; while
+recording it shows a red dot with Pause/Resume, Stop recording and Mark this moment. It loads
+libayatana-appindicator3 (or libappindicator3) at run time when a StatusNotifierWatcher is on the session bus, and
+otherwise uses GTK's XEmbed status icon (XFCE, MATE). `desktop_integration.cc` answers `setTray`, `trayHost` (whether
+a tray is shown, for GNOME's extension hint) and `inhibitSleep`, which asks GTK (GNOME's session) and logind
+(`Inhibit("sleep", …, "block")`, as `systemd-inhibit`) to keep the computer awake while recording.

@@ -10,6 +10,12 @@
 // The channel's state, owned by the application for the window's lifetime.
 typedef struct _DesktopIntegration DesktopIntegration;
 
+// The bundle's icon, `data/koalino.png` next to the executable (#165, #226).
+//
+// Outputs: The path (free it with g_free), or null when the executable's link cannot be read.
+// Side effects: Reads the executable's link.
+gchar* desktop_bundle_icon_path();
+
 // Gives `window` its minimum size and the size, position and maximised state saved by the last
 // run, or a default sized to the screen and centred.
 //

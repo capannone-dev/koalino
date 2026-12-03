@@ -41,6 +41,29 @@ enum DesktopCommand {
   }
 }
 
+/// What the tray icon shows (#226).
+enum DesktopTrayState {
+  /// No recording: Open Koalino, New recording, Quit.
+  idle,
+
+  /// Recording: a red dot; Pause, Stop recording, Mark this moment.
+  recording,
+
+  /// Paused: a grey dot; Resume, Stop recording.
+  paused,
+
+  /// Being saved: Open Koalino and Quit only.
+  stopping,
+}
+
+/// The tray icon's state, tooltip and translated menu labels (`open`, `record`, `pause`,
+/// `resume`, `stop`, `mark`, `quit`).
+typedef DesktopTray = ({
+  DesktopTrayState state,
+  String tooltip,
+  Map<String, String> labels,
+});
+
 /// The desktop window, as the presentation layer sees it.
 abstract interface class DesktopWindow {
   /// Commands from the runner, from [start] on; those sent before anyone listened arrive when
@@ -61,6 +84,20 @@ abstract interface class DesktopWindow {
   /// Paints the window behind the Flutter content in `color` (the theme's surface), so a resize
   /// does not flash another colour. Side effects: Changes the native view's background.
   Future<void> setBackgroundColor(Color color);
+
+  /// Shows Koalino's tray icon as `tray` says (#226).
+  ///
+  /// Side effects: Creates or updates the icon and its menu; its items arrive as `commands`.
+  Future<void> setTray(DesktopTray tray);
+
+  /// Whether the desktop shows the tray icon (#226): `false` on a desktop without a tray, such
+  /// as GNOME without the AppIndicator extension; `true` when unknown.
+  Future<bool> trayShown();
+
+  /// Keeps the computer from sleeping or idling while `inhibit` (a recording) (#226).
+  ///
+  /// Side effects: Asks the system; released when called with `false` or when the app quits.
+  Future<void> inhibitSleep(bool inhibit);
 }
 
 /// No window to manage: phones and tests.
@@ -82,6 +119,15 @@ final class NoDesktopWindow implements DesktopWindow {
 
   @override
   Future<void> setBackgroundColor(Color color) async {}
+
+  @override
+  Future<void> setTray(DesktopTray tray) async {}
+
+  @override
+  Future<bool> trayShown() async => true;
+
+  @override
+  Future<void> inhibitSleep(bool inhibit) async {}
 }
 
 /// The runner's window over the `koalino/desktop` method channel.
@@ -145,6 +191,22 @@ final class ChannelDesktopWindow implements DesktopWindow {
   @override
   Future<void> setBackgroundColor(Color color) =>
       _invoke<void>('setBackgroundColor', color.toARGB32());
+
+  @override
+  Future<void> setTray(DesktopTray tray) =>
+      _invoke<void>('setTray', <String, Object?>{
+        'state': tray.state.name,
+        'tooltip': tray.tooltip,
+        'labels': tray.labels,
+      });
+
+  @override
+  Future<bool> trayShown() async =>
+      await _invoke<bool>('trayHost', null) ?? true;
+
+  @override
+  Future<void> inhibitSleep(bool inhibit) =>
+      _invoke<void>('inhibitSleep', inhibit);
 
   /// Calls `method`; a runner without it (an older build, or none) answers nothing.
   Future<T?> _invoke<T>(String method, Object? arguments) async {

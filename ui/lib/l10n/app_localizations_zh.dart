@@ -3520,4 +3520,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get newRecording => '新录音';
+
+  @override
+  String get openKoalino => '打开 Koalino';
+
+  @override
+  String trayRecording(String time, String title) {
+    return '正在录音 $time — $title';
+  }
+
+  @override
+  String trayPaused(String time, String title) {
+    return '已暂停 $time — $title';
+  }
+
+  @override
+  String get gnomeTrayHint =>
+      '要在录音时在顶栏看到 Koalino，请安装“AppIndicator and KStatusNotifierItem Support”扩展（软件包 gnome-shell-extension-appindicator），然后注销并重新登录。';
+
+  @override
+  String get learnHow => '了解方法';
 }

@@ -11,7 +11,9 @@
 // Phones keep the recorder page (`recording_screen.dart`).
 
 import 'dart:async';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:note_taker_ui/controllers/live_transcript_controller.dart';
@@ -20,7 +22,10 @@ import 'package:note_taker_ui/controllers/meeting_edit_controller.dart';
 import 'package:note_taker_ui/controllers/recording_controller.dart';
 import 'package:note_taker_ui/controllers/transcription_language_controller.dart';
 import 'package:note_taker_ui/controllers/automatic_model_fetcher.dart';
+import 'package:note_taker_ui/infrastructure/desktop_handoff.dart'
+    show openWithSystem;
 import 'package:note_taker_ui/infrastructure/input_level.dart';
+import 'package:note_taker_ui/infrastructure/seen_tips_store.dart';
 import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/presentation/app_commands.dart';
@@ -41,6 +46,8 @@ final class DesktopRecorderParts {
     this.activeMeetingId,
     this.attachmentsController,
     this.readLevel = readInputLevel,
+    this.trayMissing,
+    this.tipsStore = const FileSeenTipsStore(),
   });
 
   final TranscriptionLanguageController? languageController;
@@ -54,6 +61,85 @@ final class DesktopRecorderParts {
   final Future<String?> Function()? activeMeetingId;
   final MeetingAttachmentsController? attachmentsController;
   final InputLevelReader readLevel;
+
+  /// `true` once the desktop is known to show no tray icon: Linux then suggests GNOME's
+  /// AppIndicator extension once (#226).
+  final ValueListenable<bool>? trayMissing;
+
+  /// Remembers that the tray hint was dismissed.
+  final SeenTipsStore tipsStore;
+}
+
+/// The tray hint's name in the tips store.
+const String gnomeTrayTip = 'gnome-tray-extension';
+
+/// The extension's page.
+const String _appIndicatorExtensionUrl =
+    'https://extensions.gnome.org/extension/615/appindicator-support/';
+
+/// Suggests GNOME's AppIndicator extension once, on Linux without a tray (#226).
+final class TrayHint extends StatefulWidget {
+  /// Creates the hint. Inputs: `missing` and the tips `store`. Outputs: The hint, or nothing.
+  /// Side effects: Dismissing it records that in the store; Learn how opens the browser.
+  const TrayHint({required this.missing, required this.store, super.key});
+
+  final ValueListenable<bool> missing;
+  final SeenTipsStore store;
+
+  @override
+  State<TrayHint> createState() => _TrayHintState();
+}
+
+final class _TrayHintState extends State<TrayHint> {
+  late final Future<bool> _seen = widget.store.seen(gnomeTrayTip);
+  bool _dismissed = false;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: widget.missing,
+        builder: (BuildContext context, bool missing, Widget? child) =>
+            FutureBuilder<bool>(
+          future: _seen,
+          builder: (BuildContext context, AsyncSnapshot<bool> seen) {
+            if (!missing || _dismissed || seen.data != false) {
+              return const SizedBox.shrink();
+            }
+            final ThemeData theme = Theme.of(context);
+            return Card(
+              key: const ValueKey<String>('tray-hint'),
+              margin: const EdgeInsets.only(bottom: 12),
+              color: theme.colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 8, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(l10n.gnomeTrayHint, style: theme.textTheme.bodySmall),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        TextButton(
+                          onPressed: () => unawaited(
+                              openWithSystem(_appIndicatorExtensionUrl)
+                                  .catchError((Object _) {})),
+                          child: Text(l10n.learnHow),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() => _dismissed = true);
+                            unawaited(widget.store.markSeen(gnomeTrayTip));
+                          },
+                          child: Text(l10n.gotIt),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
 }
 
 /// The popover's title field, for tests.
@@ -205,6 +291,10 @@ final class _RecordStartPopoverState extends State<RecordStartPopover> {
               children: <Widget>[
                 Text(l10n.newRecording, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
+                if (widget.parts.trayMissing
+                    case final ValueListenable<bool> missing
+                    when Platform.isLinux)
+                  TrayHint(missing: missing, store: widget.parts.tipsStore),
                 if (widget.parts.modelFetcher
                     case final AutomaticModelFetcher fetcher)
                   ModelDownloadBanner(fetcher: fetcher),
@@ -658,6 +748,8 @@ final class _RecordingSidePanelState extends State<RecordingSidePanel> {
                   key: quickNoteFieldKey,
                   controller: _note,
                   focusNode: _noteFocus,
+                  // Opening the panel is for writing: the field has the keyboard at once.
+                  autofocus: true,
                   minLines: 1,
                   maxLines: 4,
                   textInputAction: TextInputAction.done,

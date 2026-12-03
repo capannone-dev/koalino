@@ -991,5 +991,10 @@
   "momentMarked": "عُلّمت اللحظة عند {time}",
   "microphoneLevel": "مستوى الميكروفون",
   "startRecordingButton": "بدء التسجيل",
-  "newRecording": "تسجيل جديد"
+  "newRecording": "تسجيل جديد",
+  "openKoalino": "فتح Koalino",
+  "trayRecording": "جارٍ التسجيل {time} — {title}",
+  "trayPaused": "متوقف مؤقتًا {time} — {title}",
+  "gnomeTrayHint": "لرؤية Koalino في الشريط العلوي أثناء التسجيل، ثبّت الامتداد “AppIndicator and KStatusNotifierItem Support” (الحزمة gnome-shell-extension-appindicator) ثم سجّل الخروج وادخل من جديد.",
+  "learnHow": "تعرّف على الطريقة"
 }

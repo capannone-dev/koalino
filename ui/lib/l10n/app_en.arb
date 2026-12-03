@@ -2747,5 +2747,15 @@
   "startRecordingButton": "Start recording",
   "@startRecordingButton": {},
   "newRecording": "New recording",
-  "@newRecording": {}
+  "@newRecording": {},
+  "openKoalino": "Open Koalino",
+  "@openKoalino": {},
+  "trayRecording": "Recording {time} — {title}",
+  "@trayRecording": {"placeholders": {"time": {"type": "String"}, "title": {"type": "String"}}},
+  "trayPaused": "Paused {time} — {title}",
+  "@trayPaused": {"placeholders": {"time": {"type": "String"}, "title": {"type": "String"}}},
+  "gnomeTrayHint": "To see Koalino in the top bar while recording, install the “AppIndicator and KStatusNotifierItem Support” extension (package gnome-shell-extension-appindicator), then log out and back in.",
+  "@gnomeTrayHint": {},
+  "learnHow": "Learn how",
+  "@learnHow": {}
 }

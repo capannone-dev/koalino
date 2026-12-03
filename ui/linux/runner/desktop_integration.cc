@@ -2,7 +2,11 @@
 // ui/linux/README.md for how it fits the runner.
 #include "desktop_integration.h"
 
+#include "tray_icon.h"
+
 #include <cstring>
+#include <gio/gunixfdlist.h>
+#include <unistd.h>
 
 // The smallest window the desktop layout fits (a compact rail, the meeting list and a detail).
 static constexpr gint kMinimumWidth = 720;
@@ -208,8 +212,26 @@ void desktop_window_state_attach(GtkWindow* window) {
 // The koalino/desktop channel
 // ----------------------------------------------------------------------------------------------
 
+
+// The bundle's icon, `data/koalino.png` next to the executable (#165, #226).
+//
+// Outputs: The path (free it), or null when the executable's link cannot be read.
+// Side effects: Reads the executable's link.
+gchar* desktop_bundle_icon_path() {
+  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  if (executable == nullptr) return nullptr;
+  g_autofree gchar* bundle = g_path_get_dirname(executable);
+  return g_build_filename(bundle, "data", "koalino.png", nullptr);
+}
+
 struct _DesktopIntegration {
   GtkWindow* window;
+  // The tray icon (#226), created on Dart's first `setTray`.
+  TrayIcon* tray;
+  // The cookie of the desktop's sleep and idle inhibition while recording (#226), or 0.
+  guint inhibit_cookie;
+  // The file descriptor holding logind's sleep inhibition while recording (#226), or -1.
+  gint logind_inhibit_fd;
   FlView* view;
   FlMethodChannel* channel;
   // Commands that came before Dart was listening; sent as the answer to `ready`.
@@ -246,6 +268,42 @@ static void take_arguments(DesktopIntegration* self, gchar** arguments) {
 
 // Answers Dart's calls. Unknown methods answer "not implemented", so a newer Dart side can
 // check for features an older runner lacks.
+// Asks logind to block sleep while recording (#226), as `systemd-inhibit` does: it works on any
+// desktop with systemd, where GTK's inhibition only reaches GNOME's session manager.
+//
+// Outputs: The file descriptor holding the inhibition (close it to release), or -1.
+// Side effects: Calls logind on the system bus.
+static gint logind_inhibit_sleep() {
+  g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, nullptr);
+  if (bus == nullptr) return -1;
+  GUnixFDList* fds = nullptr;
+  g_autoptr(GVariant) reply = g_dbus_connection_call_with_unix_fd_list_sync(
+      bus, "org.freedesktop.login1", "/org/freedesktop/login1",
+      "org.freedesktop.login1.Manager", "Inhibit",
+      g_variant_new("(ssss)", "sleep", "Koalino", "Recording a meeting", "block"),
+      G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NONE, 2000, nullptr, &fds, nullptr,
+      nullptr);
+  gint fd = -1;
+  if (reply != nullptr && fds != nullptr) {
+    gint32 index = 0;
+    g_variant_get(reply, "(h)", &index);
+    fd = g_unix_fd_list_get(fds, index, nullptr);
+  }
+  g_clear_object(&fds);
+  return fd;
+}
+
+// Carries out a tray menu item (#226): Open and New recording show the window first.
+static void tray_command_cb(const gchar* command, gpointer user_data) {
+  DesktopIntegration* self = static_cast<DesktopIntegration*>(user_data);
+  if (g_strcmp0(command, "show") == 0 || g_strcmp0(command, "record") == 0) {
+    gtk_widget_show(GTK_WIDGET(self->window));
+    gtk_window_deiconify(self->window);
+    gtk_window_present(self->window);
+  }
+  send_command(self, command);
+}
+
 static void method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
                            gpointer user_data) {
   DesktopIntegration* self = static_cast<DesktopIntegration*>(user_data);
@@ -263,6 +321,51 @@ static void method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
     g_ptr_array_set_size(self->pending_commands, 0);
     self->dart_ready = TRUE;
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(commands));
+  } else if (strcmp(method, "setTray") == 0 && args != nullptr &&
+             fl_value_get_type(args) == FL_VALUE_TYPE_MAP) {
+    FlValue* state = fl_value_lookup_string(args, "state");
+    FlValue* tooltip = fl_value_lookup_string(args, "tooltip");
+    if (self->tray == nullptr) {
+      g_autofree gchar* icon = desktop_bundle_icon_path();
+      self->tray = tray_icon_new(icon, tray_command_cb, self);
+    }
+    tray_icon_update(
+        self->tray,
+        state != nullptr && fl_value_get_type(state) == FL_VALUE_TYPE_STRING
+            ? fl_value_get_string(state)
+            : "idle",
+        tooltip != nullptr && fl_value_get_type(tooltip) == FL_VALUE_TYPE_STRING
+            ? fl_value_get_string(tooltip)
+            : "Koalino",
+        fl_value_lookup_string(args, "labels"));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (strcmp(method, "trayHost") == 0) {
+    g_autoptr(FlValue) shown = fl_value_new_bool(
+        self->tray != nullptr && tray_icon_has_host(self->tray));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(shown));
+  } else if (strcmp(method, "inhibitSleep") == 0 && args != nullptr &&
+             fl_value_get_type(args) == FL_VALUE_TYPE_BOOL) {
+    GtkApplication* application = gtk_window_get_application(self->window);
+    if (fl_value_get_bool(args) && self->inhibit_cookie == 0 &&
+        application != nullptr) {
+      // GTK asks the session (the portal, GNOME's or the freedesktop manager) to keep the
+      // computer from sleeping or idling while a meeting is recorded.
+      self->inhibit_cookie = gtk_application_inhibit(
+          application, self->window,
+          static_cast<GtkApplicationInhibitFlags>(GTK_APPLICATION_INHIBIT_SUSPEND |
+                                                  GTK_APPLICATION_INHIBIT_IDLE),
+          "Recording a meeting");
+      if (self->logind_inhibit_fd < 0) self->logind_inhibit_fd = logind_inhibit_sleep();
+    } else if (!fl_value_get_bool(args) && self->inhibit_cookie != 0 &&
+               application != nullptr) {
+      gtk_application_uninhibit(application, self->inhibit_cookie);
+      self->inhibit_cookie = 0;
+    }
+    if (!fl_value_get_bool(args) && self->logind_inhibit_fd >= 0) {
+      close(self->logind_inhibit_fd);
+      self->logind_inhibit_fd = -1;
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "minimize") == 0) {
     gtk_window_iconify(self->window);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
@@ -294,6 +397,7 @@ DesktopIntegration* desktop_integration_new(GtkWindow* window, FlView* view,
   self->window = window;
   self->view = view;
   self->pending_commands = g_ptr_array_new_with_free_func(g_free);
+  self->logind_inhibit_fd = -1;
   FlEngine* engine = fl_view_get_engine(view);
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->channel = fl_method_channel_new(fl_engine_get_binary_messenger(engine),
@@ -314,6 +418,8 @@ void desktop_integration_free(DesktopIntegration* self) {
   if (self == nullptr) return;
   fl_method_channel_set_method_call_handler(self->channel, nullptr, nullptr,
                                             nullptr);
+  tray_icon_free(self->tray);
+  if (self->logind_inhibit_fd >= 0) close(self->logind_inhibit_fd);
   g_clear_object(&self->channel);
   g_ptr_array_unref(self->pending_commands);
   g_free(self);

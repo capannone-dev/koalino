@@ -6003,6 +6003,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New recording'**
   String get newRecording;
+
+  /// No description provided for @openKoalino.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Koalino'**
+  String get openKoalino;
+
+  /// No description provided for @trayRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording {time} — {title}'**
+  String trayRecording(String time, String title);
+
+  /// No description provided for @trayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused {time} — {title}'**
+  String trayPaused(String time, String title);
+
+  /// No description provided for @gnomeTrayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To see Koalino in the top bar while recording, install the “AppIndicator and KStatusNotifierItem Support” extension (package gnome-shell-extension-appindicator), then log out and back in.'**
+  String get gnomeTrayHint;
+
+  /// No description provided for @learnHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn how'**
+  String get learnHow;
 }
 
 class _AppLocalizationsDelegate

@@ -74,6 +74,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     }
   }
 
+  // The tray icon's clicks (#226).
+  if (desktop_channel_ &&
+      desktop_channel_->HandleTrayMessage(message, wparam, lparam)) {
+    return 0;
+  }
+
   switch (message) {
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();

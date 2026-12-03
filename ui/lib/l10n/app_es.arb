@@ -991,5 +991,10 @@
   "momentMarked": "Momento marcado en {time}",
   "microphoneLevel": "Nivel del micrófono",
   "startRecordingButton": "Empezar a grabar",
-  "newRecording": "Nueva grabación"
+  "newRecording": "Nueva grabación",
+  "openKoalino": "Abrir Koalino",
+  "trayRecording": "Grabando {time} — {title}",
+  "trayPaused": "En pausa {time} — {title}",
+  "gnomeTrayHint": "Para ver Koalino en la barra superior mientras grabas, instala la extensión “AppIndicator and KStatusNotifierItem Support” (paquete gnome-shell-extension-appindicator) y vuelve a iniciar sesión.",
+  "learnHow": "Cómo hacerlo"
 }

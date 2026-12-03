@@ -1,13 +1,21 @@
 // Koalino's macOS main window (#223): remembers its frame between runs, keeps a minimum size,
-// and answers the `koalino/desktop` channel (minimise, show, background colour). The red close
+// and answers the `koalino/desktop` channel (minimise, show, background colour, and since #226
+// the menu bar item and keeping the Mac awake while recording). The red close
 // button hides the window instead of quitting, as macOS apps do; the Dock icon brings it back
 // (AppDelegate.swift), and ⌘Q quits after Dart's quit-while-recording check.
 import Cocoa
 import FlutterMacOS
+import IOKit.pwr_mgt
 
 class MainFlutterWindow: NSWindow, NSWindowDelegate {
   /// The `koalino/desktop` channel, for the window's lifetime.
   private var desktopChannel: FlutterMethodChannel?
+
+  /// Koalino's item in the menu bar (#226), created on Dart's first `setTray`.
+  private var statusItem: NSStatusItem?
+
+  /// The power assertion keeping the Mac awake while recording (#226), or 0.
+  private var sleepAssertion: IOPMAssertionID = 0
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -58,6 +66,17 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
       case "show":
         self.showAndActivate()
         result(nil)
+      case "setTray":
+        if let arguments = call.arguments as? [String: Any] {
+          self.updateStatusItem(arguments)
+        }
+        result(nil)
+      case "trayHost":
+        // The menu bar is always there.
+        result(true)
+      case "inhibitSleep":
+        self.inhibitSleep(call.arguments as? Bool ?? false)
+        result(nil)
       case "setBackgroundColor":
         if let argb = call.arguments as? Int {
           self.backgroundColor = NSColor(
@@ -72,6 +91,92 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
       }
     }
     desktopChannel = channel
+  }
+
+  /// Shows or updates the menu bar item from Dart's `setTray` arguments (#226): the state
+  /// ("idle", "recording", "paused" or "stopping"), the tooltip and the menu's labels.
+  ///
+  /// Side effects: Creates the item on first use and rebuilds its menu.
+  private func updateStatusItem(_ arguments: [String: Any]) {
+    let state = arguments["state"] as? String ?? "idle"
+    let tooltip = arguments["tooltip"] as? String ?? "Koalino"
+    let labels = arguments["labels"] as? [String: String] ?? [:]
+    let item = statusItem ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    statusItem = item
+    if let button = item.button {
+      let symbol: String
+      switch state {
+      case "recording": symbol = "record.circle.fill"
+      case "paused": symbol = "pause.circle"
+      default: symbol = "waveform"
+      }
+      if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: tooltip) {
+        // A template image follows the menu bar's colours; the recording dot stays red.
+        image.isTemplate = state != "recording"
+        button.image = image
+        button.contentTintColor = state == "recording" ? .systemRed : nil
+        button.title = ""
+      } else {
+        button.title = state == "recording" ? "●" : "K"
+      }
+      button.toolTip = tooltip
+    }
+    let menu = NSMenu()
+    func add(_ key: String, _ command: String) {
+      let entry = NSMenuItem(
+        title: labels[key] ?? key, action: #selector(statusMenuChosen(_:)), keyEquivalent: "")
+      entry.target = self
+      entry.representedObject = command
+      menu.addItem(entry)
+    }
+    add("open", "show")
+    menu.addItem(.separator())
+    switch state {
+    case "recording":
+      add("pause", "pauseOrResume")
+      add("stop", "stop")
+      add("mark", "mark")
+      menu.addItem(.separator())
+    case "paused":
+      add("resume", "pauseOrResume")
+      add("stop", "stop")
+      menu.addItem(.separator())
+    case "idle":
+      add("record", "record")
+      menu.addItem(.separator())
+    default:
+      break
+    }
+    add("quit", "quit")
+    item.menu = menu
+  }
+
+  /// Carries out a menu bar item: Open and New recording show the window first.
+  @objc private func statusMenuChosen(_ sender: NSMenuItem) {
+    guard let command = sender.representedObject as? String else { return }
+    if command == "show" || command == "record" || command == "quit" {
+      showAndActivate()
+    }
+    desktopChannel?.invokeMethod("command", arguments: command)
+  }
+
+  /// Keeps the Mac from sleeping while `inhibit` (a recording) (#226).
+  ///
+  /// Side effects: Creates or releases an IOKit power assertion.
+  private func inhibitSleep(_ inhibit: Bool) {
+    if inhibit && sleepAssertion == 0 {
+      var assertion: IOPMAssertionID = 0
+      if IOPMAssertionCreateWithName(
+        kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
+        IOPMAssertionLevel(kIOPMAssertionLevelOn), "Recording a meeting" as CFString,
+        &assertion) == kIOReturnSuccess
+      {
+        sleepAssertion = assertion
+      }
+    } else if !inhibit && sleepAssertion != 0 {
+      IOPMAssertionRelease(sleepAssertion)
+      sleepAssertion = 0
+    }
   }
 
   /// Brings the window back and makes Koalino the active app.

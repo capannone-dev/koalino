@@ -143,11 +143,8 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // Inputs: The application window. Outputs: None; a missing or unreadable icon leaves GTK's default.
 // Side effects: Reads the executable's link and the icon file.
 static void set_window_icon(GtkWindow* window) {
-  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
-  if (executable == nullptr) return;
-  g_autofree gchar* bundle = g_path_get_dirname(executable);
-  g_autofree gchar* icon = g_build_filename(bundle, "data", "koalino.png", nullptr);
-  gtk_window_set_icon_from_file(window, icon, nullptr);
+  g_autofree gchar* icon = desktop_bundle_icon_path();
+  if (icon != nullptr) gtk_window_set_icon_from_file(window, icon, nullptr);
 }
 
 // Implements GApplication::activate.

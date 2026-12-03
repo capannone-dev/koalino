@@ -3796,4 +3796,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newRecording => 'Nouvel enregistrement';
+
+  @override
+  String get openKoalino => 'Ouvrir Koalino';
+
+  @override
+  String trayRecording(String time, String title) {
+    return 'Enregistrement $time — $title';
+  }
+
+  @override
+  String trayPaused(String time, String title) {
+    return 'En pause $time — $title';
+  }
+
+  @override
+  String get gnomeTrayHint =>
+      'Pour voir Koalino dans la barre du haut pendant l\'enregistrement, installez l\'extension « AppIndicator and KStatusNotifierItem Support » (paquet gnome-shell-extension-appindicator), puis déconnectez-vous et reconnectez-vous.';
+
+  @override
+  String get learnHow => 'En savoir plus';
 }

@@ -26,3 +26,7 @@ The Rust core is not built here: `tools/macos/build-macos.sh` builds it, adds it
 `Koalino.app` with the models, signs the bundle ad hoc, and zips it. The Dart side opens the core
 from `Contents/Frameworks` (`lib/infrastructure/core_library.dart`) and the models from
 `Contents/Resources/models` (`lib/infrastructure/whisper_model.dart`).
+
+`MainFlutterWindow.swift` (#226) also shows Koalino's menu bar item (SF Symbols: a waveform, a red record dot while
+recording) with the same menu as the other systems' tray, and holds an IOKit
+`PreventUserIdleSystemSleep` assertion while recording.

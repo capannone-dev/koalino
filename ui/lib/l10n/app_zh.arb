@@ -991,5 +991,10 @@
   "momentMarked": "已在 {time} 标记",
   "microphoneLevel": "麦克风音量",
   "startRecordingButton": "开始录音",
-  "newRecording": "新录音"
+  "newRecording": "新录音",
+  "openKoalino": "打开 Koalino",
+  "trayRecording": "正在录音 {time} — {title}",
+  "trayPaused": "已暂停 {time} — {title}",
+  "gnomeTrayHint": "要在录音时在顶栏看到 Koalino，请安装“AppIndicator and KStatusNotifierItem Support”扩展（软件包 gnome-shell-extension-appindicator），然后注销并重新登录。",
+  "learnHow": "了解方法"
 }

@@ -12,6 +12,7 @@
 #include <flutter/method_channel.h>
 #include <windows.h>
 
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -58,9 +59,27 @@ class DesktopChannel {
   //
   // Inputs: The message's data. Outputs: true when it was Koalino's.
   // Side effects: Shows the window; sends `command` calls to Dart.
+  ~DesktopChannel();
+
   bool HandleCopyData(const COPYDATASTRUCT* data);
 
+  // Handles the tray icon's messages (#226): clicks on it, and Explorer restarting.
+  //
+  // Inputs: A message the window received. Outputs: Whether it was the tray's.
+  // Side effects: Shows the window or the tray menu, and sends the chosen command to Dart.
+  bool HandleTrayMessage(UINT message, WPARAM wparam, LPARAM lparam);
+
  private:
+  // Shows or updates the tray icon from Dart's `setTray` arguments.
+  void UpdateTray(const flutter::EncodableMap& arguments);
+  // Adds the icon to the notification area. Outputs: Whether Explorer took it.
+  bool AddTrayIcon();
+  // Shows the tray menu at the pointer and carries out the chosen item.
+  void ShowTrayMenu();
+  // The menu label Dart sent for `key`, or `key`.
+  std::wstring Label(const std::string& key) const;
+  // Keeps the computer awake while `inhibit` (a recording).
+  void InhibitSleep(bool inhibit);
   void AddArguments(const std::vector<std::string>& arguments);
   void SendCommand(const std::string& command);
   void Raise();
@@ -70,6 +89,19 @@ class DesktopChannel {
   // Commands that came before Dart called `ready`.
   std::vector<std::string> pending_;
   bool dart_ready_ = false;
+
+  // The tray icon (#226).
+  NOTIFYICONDATAW tray_{};
+  bool tray_added_ = false;
+  std::string tray_state_ = "idle";
+  std::wstring tray_tooltip_ = L"Koalino";
+  std::map<std::string, std::wstring> labels_;
+  // The app icon, and with a red (recording) or grey (paused) dot; owned.
+  HICON idle_icon_ = nullptr;
+  HICON recording_icon_ = nullptr;
+  HICON paused_icon_ = nullptr;
+  // Explorer's broadcast after it restarts, when the icon must be added again.
+  UINT taskbar_created_ = 0;
 };
 
 }  // namespace desktop_integration

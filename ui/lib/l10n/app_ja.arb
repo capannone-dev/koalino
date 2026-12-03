@@ -991,5 +991,10 @@
   "momentMarked": "{time} にマークしました",
   "microphoneLevel": "マイクのレベル",
   "startRecordingButton": "録音を開始",
-  "newRecording": "新しい録音"
+  "newRecording": "新しい録音",
+  "openKoalino": "Koalino を開く",
+  "trayRecording": "録音中 {time} — {title}",
+  "trayPaused": "一時停止中 {time} — {title}",
+  "gnomeTrayHint": "録音中に上部バーに Koalino を表示するには、拡張機能「AppIndicator and KStatusNotifierItem Support」（パッケージ gnome-shell-extension-appindicator）をインストールし、ログインし直してください。",
+  "learnHow": "方法を見る"
 }

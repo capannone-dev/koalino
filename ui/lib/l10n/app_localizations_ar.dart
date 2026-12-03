@@ -3787,4 +3787,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newRecording => 'تسجيل جديد';
+
+  @override
+  String get openKoalino => 'فتح Koalino';
+
+  @override
+  String trayRecording(String time, String title) {
+    return 'جارٍ التسجيل $time — $title';
+  }
+
+  @override
+  String trayPaused(String time, String title) {
+    return 'متوقف مؤقتًا $time — $title';
+  }
+
+  @override
+  String get gnomeTrayHint =>
+      'لرؤية Koalino في الشريط العلوي أثناء التسجيل، ثبّت الامتداد “AppIndicator and KStatusNotifierItem Support” (الحزمة gnome-shell-extension-appindicator) ثم سجّل الخروج وادخل من جديد.';
+
+  @override
+  String get learnHow => 'تعرّف على الطريقة';
 }

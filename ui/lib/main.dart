@@ -6,6 +6,7 @@ import 'dart:ui' show AppExitType;
 
 import 'package:audioplayers/audioplayers.dart';
 // ignore: deprecated_member_use
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -84,6 +85,7 @@ import 'package:note_taker_ui/presentation/pairing_link_listener.dart';
 import 'package:note_taker_ui/presentation/call_offer_banner.dart';
 import 'package:note_taker_ui/presentation/home_shell.dart';
 import 'package:note_taker_ui/presentation/desktop_recorder.dart';
+import 'package:note_taker_ui/controllers/desktop_presence_controller.dart';
 import 'package:note_taker_ui/infrastructure/input_level.dart';
 import 'package:note_taker_ui/presentation/meeting_detail_screen.dart';
 import 'package:note_taker_ui/presentation/meeting_list_screen.dart';
@@ -180,9 +182,17 @@ Future<void> main() async {
           ? ChannelDesktopWindow()
           : const NoDesktopWindow();
   unawaited(desktopWindow.start());
+  // The tray icon and keeping the computer awake while recording (#226).
+  final DesktopPresenceController? desktopPresence =
+      desktopWindow is ChannelDesktopWindow
+          ? (DesktopPresenceController(
+              window: desktopWindow, recording: recordingController)
+            ..start())
+          : null;
   runApp(NoteTakerApp(
     recordingController: recordingController,
     desktopWindow: desktopWindow,
+    trayMissing: desktopPresence?.trayMissing,
     appLanguageController: appLanguageController,
     liveTranscriptController: liveTranscriptController,
     activeMeetingId: recordingBridge.activeMeetingId,
@@ -253,6 +263,7 @@ final class NoteTakerApp extends StatelessWidget {
     this.firstRunStore,
     this.firstRunMicrophonePermission,
     this.desktopWindow = const NoDesktopWindow(),
+    this.trayMissing,
     super.key,
   });
 
@@ -261,6 +272,9 @@ final class NoteTakerApp extends StatelessWidget {
   /// The desktop window (#223): Back and Quit keys, the quit-while-recording question, and
   /// commands such as a second launch's `--record`. Phones and tests use `NoDesktopWindow`.
   final DesktopWindow desktopWindow;
+
+  /// `true` once the desktop is known to show no tray icon (#226), for GNOME's hint.
+  final ValueListenable<bool>? trayMissing;
 
   /// Remembers the first-run flow (#202); without it (tests) the flow is not shown.
   final SeenTipsStore? firstRunStore;
@@ -323,6 +337,7 @@ final class NoteTakerApp extends StatelessWidget {
             coreStartupController == null ? null : _meetingEditController,
         activeMeetingId: activeMeetingId,
         attachmentsController: _recordingAttachmentsController,
+        trayMissing: trayMissing,
         // Tests that build the app without the core read no level.
         readLevel: coreStartupController == null ? () => -1 : readInputLevel,
       ),

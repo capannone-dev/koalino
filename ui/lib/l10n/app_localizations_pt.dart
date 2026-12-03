@@ -3781,4 +3781,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get newRecording => 'Nova gravação';
+
+  @override
+  String get openKoalino => 'Abrir o Koalino';
+
+  @override
+  String trayRecording(String time, String title) {
+    return 'A gravar $time — $title';
+  }
+
+  @override
+  String trayPaused(String time, String title) {
+    return 'Em pausa $time — $title';
+  }
+
+  @override
+  String get gnomeTrayHint =>
+      'Para ver o Koalino na barra superior durante a gravação, instale a extensão “AppIndicator and KStatusNotifierItem Support” (pacote gnome-shell-extension-appindicator) e volte a iniciar sessão.';
+
+  @override
+  String get learnHow => 'Saber como';
 }

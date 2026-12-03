@@ -991,5 +991,10 @@
   "momentMarked": "Момент отмечен в {time}",
   "microphoneLevel": "Уровень микрофона",
   "startRecordingButton": "Начать запись",
-  "newRecording": "Новая запись"
+  "newRecording": "Новая запись",
+  "openKoalino": "Открыть Koalino",
+  "trayRecording": "Запись {time} — {title}",
+  "trayPaused": "Пауза {time} — {title}",
+  "gnomeTrayHint": "Чтобы видеть Koalino на верхней панели во время записи, установите расширение «AppIndicator and KStatusNotifierItem Support» (пакет gnome-shell-extension-appindicator), затем выйдите и войдите снова.",
+  "learnHow": "Как это сделать"
 }

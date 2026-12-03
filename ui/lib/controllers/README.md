@@ -155,3 +155,8 @@ overridable app variables. Saving, resetting and turning off go to the core, whi
 files or shared paths, write a note, delete a resource, move a meeting). `projectNameError`
 checks names with the rules of meeting titles. One controller lives as long as the app, so the
 tab, meeting pages and files shared from other apps see the same state.
+
+`desktop_presence_controller.dart` (#226) follows the recording into the desktop runner: the tray icon's state,
+tooltip ("Recording 0:12:41 — Weekly sync", updated every second) and translated menu, keeping the computer awake
+while a recording runs, and `trayMissing` once the desktop shows no tray (GNOME without the AppIndicator extension),
+for the one-time hint in the Record popover.
