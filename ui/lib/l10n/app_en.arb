@@ -2783,5 +2783,21 @@
   "discard": "Discard",
   "@discard": {},
   "keepEditing": "Keep editing",
-  "@keepEditing": {}
+  "@keepEditing": {},
+  "paletteKoalino": "Koalino purple",
+  "@paletteKoalino": {},
+  "paletteSystem": "My system's accent colour",
+  "@paletteSystem": {},
+  "noSystemAccent": "Your desktop does not share an accent colour.",
+  "@noSystemAccent": {},
+  "colours": "Colours",
+  "@colours": {},
+  "chooseColoursTitle": "Choose Koalino's colours",
+  "@chooseColoursTitle": {},
+  "changeLaterInSettings": "You can change this later in Settings.",
+  "@changeLaterInSettings": {},
+  "dropToAttachTo": "Drop to attach to “{title}”",
+  "@dropToAttachTo": {"placeholders": {"title": {"type": "String"}}},
+  "dropToAddTo": "Drop to add to “{name}”",
+  "@dropToAddTo": {"placeholders": {"name": {"type": "String"}}}
 }

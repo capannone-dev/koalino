@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "¿Descartar los cambios?",
   "discardChangesBody": "Lo que cambiaste no se ha guardado.",
   "discard": "Descartar",
-  "keepEditing": "Seguir editando"
+  "keepEditing": "Seguir editando",
+  "paletteKoalino": "Morado Koalino",
+  "paletteSystem": "El color de énfasis del sistema",
+  "noSystemAccent": "Tu escritorio no comparte un color de énfasis.",
+  "colours": "Colores",
+  "chooseColoursTitle": "Elige los colores de Koalino",
+  "changeLaterInSettings": "Puedes cambiarlo más tarde en Ajustes.",
+  "dropToAttachTo": "Suelta para adjuntar a «{title}»",
+  "dropToAddTo": "Suelta para añadir a «{name}»"
 }

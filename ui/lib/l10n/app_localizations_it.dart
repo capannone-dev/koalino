@@ -3849,4 +3849,34 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get keepEditing => 'Continua a modificare';
+
+  @override
+  String get paletteKoalino => 'Viola Koalino';
+
+  @override
+  String get paletteSystem => 'Il colore principale del sistema';
+
+  @override
+  String get noSystemAccent =>
+      'Il tuo desktop non indica un colore principale.';
+
+  @override
+  String get colours => 'Colori';
+
+  @override
+  String get chooseColoursTitle => 'Scegli i colori di Koalino';
+
+  @override
+  String get changeLaterInSettings =>
+      'Puoi cambiarlo più tardi nelle Impostazioni.';
+
+  @override
+  String dropToAttachTo(String title) {
+    return 'Rilascia per allegare a “$title”';
+  }
+
+  @override
+  String dropToAddTo(String name) {
+    return 'Rilascia per aggiungere a “$name”';
+  }
 }

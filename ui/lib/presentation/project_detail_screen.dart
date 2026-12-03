@@ -13,6 +13,7 @@ import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/infrastructure/project_bridge.dart';
 import 'package:note_taker_ui/infrastructure/chat_bridge.dart';
 import 'package:note_taker_ui/infrastructure/search_bridge.dart';
+import 'package:note_taker_ui/presentation/file_drop_zone.dart';
 import 'package:note_taker_ui/presentation/confirm_delete_dialog.dart';
 import 'package:note_taker_ui/presentation/meeting_detail_screen.dart';
 import 'package:note_taker_ui/presentation/meeting_summary_screen.dart';
@@ -331,8 +332,18 @@ final class ProjectDetailScreen extends StatelessWidget {
             null when controller.detailErrorMessage != null =>
               Center(child: Text(controller.detailErrorMessage!)),
             null => const Center(child: CircularProgressIndicator()),
-            final ProjectDetail detail =>
-              _ProjectBody(screen: this, detail: detail),
+            // Files dropped on a project are added to it (#228, computers).
+            final ProjectDetail detail => FileDropZone(
+                label: l10n.dropToAddTo(detail.project.name),
+                onDrop: (List<String> paths) async {
+                  final String message =
+                      await controller.addPaths(projectId, paths);
+                  if (context.mounted) {
+                    _tell(context, message);
+                  }
+                },
+                child: _ProjectBody(screen: this, detail: detail),
+              ),
           },
         );
       },

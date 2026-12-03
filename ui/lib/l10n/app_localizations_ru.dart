@@ -3863,4 +3863,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get keepEditing => 'Продолжить';
+
+  @override
+  String get paletteKoalino => 'Фиолетовый Koalino';
+
+  @override
+  String get paletteSystem => 'Цвет акцента системы';
+
+  @override
+  String get noSystemAccent => 'Рабочий стол не сообщает цвет акцента.';
+
+  @override
+  String get colours => 'Цвета';
+
+  @override
+  String get chooseColoursTitle => 'Выберите цвета Koalino';
+
+  @override
+  String get changeLaterInSettings => 'Это можно изменить позже в настройках.';
+
+  @override
+  String dropToAttachTo(String title) {
+    return 'Отпустите, чтобы прикрепить к «$title»';
+  }
+
+  @override
+  String dropToAddTo(String name) {
+    return 'Отпустите, чтобы добавить в «$name»';
+  }
 }

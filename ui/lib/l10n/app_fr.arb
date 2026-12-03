@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "Abandonner vos modifications ?",
   "discardChangesBody": "Vos modifications n'ont pas été enregistrées.",
   "discard": "Abandonner",
-  "keepEditing": "Continuer"
+  "keepEditing": "Continuer",
+  "paletteKoalino": "Violet Koalino",
+  "paletteSystem": "La couleur d'accentuation du système",
+  "noSystemAccent": "Votre bureau ne communique pas de couleur d'accentuation.",
+  "colours": "Couleurs",
+  "chooseColoursTitle": "Choisissez les couleurs de Koalino",
+  "changeLaterInSettings": "Vous pourrez le modifier plus tard dans les Réglages.",
+  "dropToAttachTo": "Déposez pour joindre à « {title} »",
+  "dropToAddTo": "Déposez pour ajouter à « {name} »"
 }

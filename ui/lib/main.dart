@@ -98,6 +98,8 @@ import 'package:note_taker_ui/presentation/telemetry_dashboard_screen.dart';
 import 'package:note_taker_ui/presentation/voice_gallery_screen.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/controllers/app_language_controller.dart';
+import 'package:note_taker_ui/controllers/app_palette_controller.dart';
+import 'package:note_taker_ui/infrastructure/app_palette_store.dart';
 import 'package:note_taker_ui/infrastructure/app_language_store.dart';
 import 'package:note_taker_ui/presentation/app_localization_scope.dart';
 
@@ -182,6 +184,11 @@ Future<void> main() async {
           ? ChannelDesktopWindow()
           : const NoDesktopWindow();
   unawaited(desktopWindow.start());
+  // Koalino purple or the system's accent colour (#228), read before the first frame.
+  final AppPaletteController appPaletteController = AppPaletteController(
+      store: const FileAppPaletteStore(),
+      readAccent: desktopWindow.systemAccent);
+  await appPaletteController.load();
   // The tray icon and keeping the computer awake while recording (#226).
   final DesktopPresenceController? desktopPresence =
       desktopWindow is ChannelDesktopWindow
@@ -194,6 +201,7 @@ Future<void> main() async {
     desktopWindow: desktopWindow,
     trayMissing: desktopPresence?.trayMissing,
     appLanguageController: appLanguageController,
+    appPaletteController: appPaletteController,
     liveTranscriptController: liveTranscriptController,
     activeMeetingId: recordingBridge.activeMeetingId,
     coreStartupController: coreStartupController,
@@ -260,6 +268,7 @@ final class NoteTakerApp extends StatelessWidget {
     this.pairingLinkBridge,
     this.callWatchController,
     this.appLanguageController,
+    this.appPaletteController,
     this.firstRunStore,
     this.firstRunMicrophonePermission,
     this.desktopWindow = const NoDesktopWindow(),
@@ -284,6 +293,9 @@ final class NoteTakerApp extends StatelessWidget {
 
   /// The app's language (#124), when given.
   final AppLanguageController? appLanguageController;
+
+  /// Koalino purple or the system's accent colour (#228), when given.
+  final AppPaletteController? appPaletteController;
   final TranscriptionLanguageController? languageController;
   final LiveTranscriptController? liveTranscriptController;
 
@@ -360,6 +372,7 @@ final class NoteTakerApp extends StatelessWidget {
       ),
       settingsScreenBuilder: (BuildContext context) => _SettingsDestination(
         appLanguageController: appLanguageController,
+        paletteController: appPaletteController,
         appLockController: appLockController,
         languageController: languageController,
         callWatchController: callWatchController,
@@ -404,6 +417,7 @@ final class NoteTakerApp extends StatelessWidget {
             store: firstRun,
             microphonePermission: firstRunMicrophonePermission,
             languageController: languageController,
+            paletteController: appPaletteController,
             modelSettingsBuilder: (BuildContext context) =>
                 TranscriptionSettingsPage(
               bridge: const RustTranscriptionSettingsBridge(),
@@ -416,11 +430,12 @@ final class NoteTakerApp extends StatelessWidget {
         : CoreStartupGate(
             controller: startup, onQuit: _quit, child: introduced);
     final AppLanguageController? language = appLanguageController;
-    Widget app(Locale? locale) => MaterialApp(
+    final AppPaletteController? palette = appPaletteController;
+    Widget app(Locale? locale, Color seed) => MaterialApp(
           title: 'Koalino',
           navigatorKey: _rootNavigatorKey,
-          theme: noteTakerTheme(Brightness.light),
-          darkTheme: noteTakerTheme(Brightness.dark),
+          theme: noteTakerTheme(Brightness.light, seed: seed),
+          darkTheme: noteTakerTheme(Brightness.dark, seed: seed),
           // Follows the system's light or dark setting, including changes while the app runs.
           themeMode: ThemeMode.system,
           // The app's text and the Material widgets' own, in the owner's or the system's
@@ -442,13 +457,12 @@ final class NoteTakerApp extends StatelessWidget {
           ),
           home: home,
         );
-    return language == null
-        ? app(null)
-        : ListenableBuilder(
-            listenable: language,
-            builder: (BuildContext context, Widget? child) =>
-                app(language.locale),
-          );
+    // The language or the palette changing rebuilds the app in place.
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable?>[language, palette]),
+      builder: (BuildContext context, Widget? child) =>
+          app(language?.locale, palette?.seed ?? noteTakerSeedColor),
+    );
   }
 }
 
@@ -754,9 +768,13 @@ final class _SettingsDestination extends StatefulWidget {
   const _SettingsDestination({
     required this.appLockController,
     this.appLanguageController,
+    this.paletteController,
     required this.languageController,
     this.callWatchController,
   });
+
+  /// Koalino purple or the system's accent (#228), owned by the app.
+  final AppPaletteController? paletteController;
 
   /// Android's app lock, or `null` on platforms without it.
   final AppLockController? appLockController;
@@ -818,6 +836,7 @@ final class _SettingsDestinationState extends State<_SettingsDestination> {
         logSettingsController: _logSettingsController,
         developerSettingsController: _developerSettingsController,
         appLanguageController: widget.appLanguageController,
+        paletteController: widget.paletteController,
         appLockController: widget.appLockController,
         telemetryScreenBuilder: (BuildContext context) =>
             const _TelemetryDestination(),

@@ -354,3 +354,9 @@ one-page category shows its page in place; the search matches category labels an
 Enter assigns and the next row's name takes the keyboard. `inline_notes_editor.dart` edits a meeting's notes in the
 Notes panel (autosave after 800 ms, on blur and Ctrl/⌘+S; Escape leaves; Enter continues lists through
 `continueMarkdownList`); the Markdown editor page asks before discarding changes and saves with Ctrl/⌘+S.
+
+**Desktop look, colours and drops (#228).** `app_theme.dart` gives computers neutral surfaces with the seed colour
+for accents, 6 px corners, compact density and fading pages; the seed is Koalino purple or the system's accent
+(`AppPaletteController`), chosen with `palette_choice.dart` on the first-run Colours page and in Settings → General.
+`file_drop_zone.dart` (`desktop_drop`) attaches files dropped on a meeting and adds files dropped on a project, with a
+dashed highlight saying what dropping does.

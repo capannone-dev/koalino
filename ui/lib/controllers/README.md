@@ -160,3 +160,6 @@ tab, meeting pages and files shared from other apps see the same state.
 tooltip ("Recording 0:12:41 — Weekly sync", updated every second) and translated menu, keeping the computer awake
 while a recording runs, and `trayMissing` once the desktop shows no tray (GNOME without the AppIndicator extension),
 for the one-time hint in the Record popover.
+
+- `app_palette_controller.dart` (#228): Koalino purple or the system's accent colour, read before the first
+  frame from `FileAppPaletteStore`; the accent is read again whenever the app comes back to the front.

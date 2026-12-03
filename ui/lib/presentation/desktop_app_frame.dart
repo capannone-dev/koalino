@@ -127,7 +127,17 @@ final class _DesktopAppFrameState extends State<DesktopAppFrame> {
       _sentBackground = surface;
       unawaited(widget.desktopWindow.setBackgroundColor(surface));
     }
+    // New recording in the Jump List and the Dock menu, in the app's language (#228).
+    final Locale? locale = Localizations.maybeLocaleOf(context);
+    if (isDesktopPlatform && locale != _sentLauncherLocale) {
+      _sentLauncherLocale = locale;
+      unawaited(widget.desktopWindow
+          .setLauncherActions(<String, String>{'record': l10n.newRecording}));
+    }
   }
+
+  /// The language the launcher actions were last sent in.
+  Locale? _sentLauncherLocale;
 
   bool get _recording => switch (widget.recordingController?.state) {
         RecordingUiState.recording ||

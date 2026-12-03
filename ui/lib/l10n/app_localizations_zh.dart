@@ -3579,4 +3579,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get keepEditing => '继续编辑';
+
+  @override
+  String get paletteKoalino => 'Koalino 紫';
+
+  @override
+  String get paletteSystem => '系统的强调色';
+
+  @override
+  String get noSystemAccent => '你的桌面未提供强调色。';
+
+  @override
+  String get colours => '颜色';
+
+  @override
+  String get chooseColoursTitle => '选择 Koalino 的颜色';
+
+  @override
+  String get changeLaterInSettings => '以后可以在设置中更改。';
+
+  @override
+  String dropToAttachTo(String title) {
+    return '拖放以附加到“$title”';
+  }
+
+  @override
+  String dropToAddTo(String name) {
+    return '拖放以添加到“$name”';
+  }
 }

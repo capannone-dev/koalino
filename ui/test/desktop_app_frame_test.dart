@@ -56,6 +56,19 @@ final class FakeDesktopWindow implements DesktopWindow {
 
   @override
   Future<void> inhibitSleep(bool inhibit) async => inhibitions.add(inhibit);
+
+  /// The accent `systemAccent` answers with.
+  Color? accent;
+
+  @override
+  Future<Color?> systemAccent() async => accent;
+
+  /// Labels sent with `setLauncherActions`.
+  final List<Map<String, String>> launcherActions = <Map<String, String>>[];
+
+  @override
+  Future<void> setLauncherActions(Map<String, String> labels) async =>
+      launcherActions.add(labels);
 }
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();

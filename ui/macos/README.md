@@ -30,3 +30,7 @@ from `Contents/Frameworks` (`lib/infrastructure/core_library.dart`) and the mode
 `MainFlutterWindow.swift` (#226) also shows Koalino's menu bar item (SF Symbols: a waveform, a red record dot while
 recording) with the same menu as the other systems' tray, and holds an IOKit
 `PreventUserIdleSystemSleep` assertion while recording.
+
+Since #228 the window answers `systemAccent` with `NSColor.controlAccentColor`, draws its title bar in the window's
+background colour (`titlebarAppearsTransparent`, the background being the app's surface), and the Dock icon's menu
+offers New recording (`AppDelegate.applicationDockMenu`), labelled through `setLauncherActions`.

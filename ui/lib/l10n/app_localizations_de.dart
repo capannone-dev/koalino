@@ -3881,4 +3881,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keepEditing => 'Weiter bearbeiten';
+
+  @override
+  String get paletteKoalino => 'Koalino-Lila';
+
+  @override
+  String get paletteSystem => 'Die Akzentfarbe des Systems';
+
+  @override
+  String get noSystemAccent => 'Ihr Desktop teilt keine Akzentfarbe mit.';
+
+  @override
+  String get colours => 'Farben';
+
+  @override
+  String get chooseColoursTitle => 'Wählen Sie die Farben von Koalino';
+
+  @override
+  String get changeLaterInSettings =>
+      'Sie können das später in den Einstellungen ändern.';
+
+  @override
+  String dropToAttachTo(String title) {
+    return 'Ablegen, um an „$title“ anzuhängen';
+  }
+
+  @override
+  String dropToAddTo(String name) {
+    return 'Ablegen, um zu „$name“ hinzuzufügen';
+  }
 }

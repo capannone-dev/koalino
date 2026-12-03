@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "Scartare le modifiche?",
   "discardChangesBody": "Le modifiche non sono state salvate.",
   "discard": "Scarta",
-  "keepEditing": "Continua a modificare"
+  "keepEditing": "Continua a modificare",
+  "paletteKoalino": "Viola Koalino",
+  "paletteSystem": "Il colore principale del sistema",
+  "noSystemAccent": "Il tuo desktop non indica un colore principale.",
+  "colours": "Colori",
+  "chooseColoursTitle": "Scegli i colori di Koalino",
+  "changeLaterInSettings": "Puoi cambiarlo più tardi nelle Impostazioni.",
+  "dropToAttachTo": "Rilascia per allegare a “{title}”",
+  "dropToAddTo": "Rilascia per aggiungere a “{name}”"
 }

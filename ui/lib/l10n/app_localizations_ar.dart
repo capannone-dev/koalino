@@ -3847,4 +3847,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keepEditing => 'متابعة التحرير';
+
+  @override
+  String get paletteKoalino => 'بنفسجي Koalino';
+
+  @override
+  String get paletteSystem => 'لون التمييز في نظامي';
+
+  @override
+  String get noSystemAccent => 'لا يشارك سطح المكتب لون تمييز.';
+
+  @override
+  String get colours => 'الألوان';
+
+  @override
+  String get chooseColoursTitle => 'اختر ألوان Koalino';
+
+  @override
+  String get changeLaterInSettings => 'يمكنك تغيير ذلك لاحقًا في الإعدادات.';
+
+  @override
+  String dropToAttachTo(String title) {
+    return 'أفلت للإرفاق بـ ”$title“';
+  }
+
+  @override
+  String dropToAddTo(String name) {
+    return 'أفلت للإضافة إلى ”$name“';
+  }
 }

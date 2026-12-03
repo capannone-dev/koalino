@@ -41,3 +41,8 @@ libayatana-appindicator3 (or libappindicator3) at run time when a StatusNotifier
 otherwise uses GTK's XEmbed status icon (XFCE, MATE). `desktop_integration.cc` answers `setTray`, `trayHost` (whether
 a tray is shown, for GNOME's extension hint) and `inhibitSleep`, which asks GTK (GNOME's session) and logind
 (`Inhibit("sleep", …, "block")`, as `systemd-inhibit`) to keep the computer awake while recording.
+
+The `koalino/desktop` channel also answers `systemAccent` (#228): the XDG portal's `org.freedesktop.appearance
+accent-color` (GNOME 47+, KDE), or nothing on desktops without it such as XFCE, where Settings then offers only
+Koalino purple. New recording in the launcher is the desktop entry's `new-recording` action
+(`tools/packaging/linux/io.github.capannone_dev.koalino.desktop`), which runs `koalino --record`.

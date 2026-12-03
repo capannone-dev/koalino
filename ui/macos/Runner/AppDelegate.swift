@@ -1,5 +1,6 @@
 // Koalino's macOS application delegate: the app stays running when its window is hidden, and
-// clicking the Dock icon brings the window back (#223).
+// clicking the Dock icon brings the window back (#223), and the Dock icon's menu offers
+// New recording (#228).
 import Cocoa
 import FlutterMacOS
 
@@ -22,6 +23,16 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
     return true
+  }
+
+  /// The Dock icon's menu: New recording (#228).
+  override func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+    for window in sender.windows {
+      if let main = window as? MainFlutterWindow {
+        return main.dockMenu()
+      }
+    }
+    return nil
   }
 
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

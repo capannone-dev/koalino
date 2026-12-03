@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "تجاهل التغييرات؟",
   "discardChangesBody": "لم تُحفظ تغييراتك.",
   "discard": "تجاهل",
-  "keepEditing": "متابعة التحرير"
+  "keepEditing": "متابعة التحرير",
+  "paletteKoalino": "بنفسجي Koalino",
+  "paletteSystem": "لون التمييز في نظامي",
+  "noSystemAccent": "لا يشارك سطح المكتب لون تمييز.",
+  "colours": "الألوان",
+  "chooseColoursTitle": "اختر ألوان Koalino",
+  "changeLaterInSettings": "يمكنك تغيير ذلك لاحقًا في الإعدادات.",
+  "dropToAttachTo": "أفلت للإرفاق بـ ”{title}“",
+  "dropToAddTo": "أفلت للإضافة إلى ”{name}“"
 }

@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "Änderungen verwerfen?",
   "discardChangesBody": "Ihre Änderungen wurden nicht gespeichert.",
   "discard": "Verwerfen",
-  "keepEditing": "Weiter bearbeiten"
+  "keepEditing": "Weiter bearbeiten",
+  "paletteKoalino": "Koalino-Lila",
+  "paletteSystem": "Die Akzentfarbe des Systems",
+  "noSystemAccent": "Ihr Desktop teilt keine Akzentfarbe mit.",
+  "colours": "Farben",
+  "chooseColoursTitle": "Wählen Sie die Farben von Koalino",
+  "changeLaterInSettings": "Sie können das später in den Einstellungen ändern.",
+  "dropToAttachTo": "Ablegen, um an „{title}“ anzuhängen",
+  "dropToAddTo": "Ablegen, um zu „{name}“ hinzuzufügen"
 }

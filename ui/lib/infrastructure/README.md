@@ -258,3 +258,6 @@ from another device's QR code: `PairingLinkBridge` (`arrivals`, `takePending`, w
 
 `seen_tips_store.dart` (#213) remembers which one-time tips were dismissed, one name per line in the `ui-seen-tips`
 file of the data directory; `MemorySeenTipsStore` serves tests.
+
+- `app_palette_store.dart` (#228): the palette choice in `<data directory>/ui-palette`. `DesktopWindow` also gained
+  `systemAccent` and `setLauncherActions` (the Jump List and Dock menu's New recording).

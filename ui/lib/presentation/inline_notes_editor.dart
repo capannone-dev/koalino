@@ -158,8 +158,10 @@ final class _InlineNotesEditorState extends State<InlineNotesEditor> {
             key: inlineNotesViewKey,
             behavior: HitTestBehavior.opaque,
             onTap: _startEditing,
+            // The whole width of the panel takes the click, not only the text.
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 120),
+              constraints: const BoxConstraints(
+                  minHeight: 120, minWidth: double.infinity),
               child: empty
                   ? Text(l10n.clickToWriteNotes, style: quiet)
                   : MarkdownView(markdownText: widget.notes, embedded: true),

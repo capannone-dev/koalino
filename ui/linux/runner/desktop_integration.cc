@@ -304,6 +304,41 @@ static void tray_command_cb(const gchar* command, gpointer user_data) {
   send_command(self, command);
 }
 
+// Reads the desktop's accent colour from the XDG portal (#228): `org.freedesktop.appearance
+// accent-color`, an (ddd) sRGB triple in 0..1 that GNOME 47+ and KDE publish. A value out of
+// range means the desktop has none.
+//
+// Outputs: The colour as 0xAARRGGBB, or a negative number when there is none (no portal, an
+// older portal, XFCE). Side effects: One D-Bus call on the session bus, waiting at most 500 ms.
+static gint64 portal_accent_color() {
+  g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+  if (bus == nullptr) return -1;
+  g_autoptr(GVariant) reply = g_dbus_connection_call_sync(
+      bus, "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
+      "org.freedesktop.portal.Settings", "ReadOne",
+      g_variant_new("(ss)", "org.freedesktop.appearance", "accent-color"),
+      G_VARIANT_TYPE("(v)"), G_DBUS_CALL_FLAGS_NONE, 500, nullptr, nullptr);
+  if (reply == nullptr) return -1;
+  g_autoptr(GVariant) value = nullptr;
+  g_variant_get(reply, "(v)", &value);
+  while (value != nullptr && g_variant_is_of_type(value, G_VARIANT_TYPE_VARIANT)) {
+    GVariant* inner = g_variant_get_variant(value);
+    g_variant_unref(value);
+    value = inner;
+  }
+  if (value == nullptr || !g_variant_is_of_type(value, G_VARIANT_TYPE("(ddd)"))) return -1;
+  gdouble red = 0, green = 0, blue = 0;
+  g_variant_get(value, "(ddd)", &red, &green, &blue);
+  const gdouble channels[] = {red, green, blue};
+  for (gdouble channel_value : channels) {
+    if (channel_value < 0 || channel_value > 1) return -1;
+  }
+  const auto byte = [](gdouble channel_value) {
+    return static_cast<gint64>(channel_value * 255 + 0.5);
+  };
+  return (static_cast<gint64>(0xff) << 24) | (byte(red) << 16) | (byte(green) << 8) | byte(blue);
+}
+
 static void method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
                            gpointer user_data) {
   DesktopIntegration* self = static_cast<DesktopIntegration*>(user_data);
@@ -365,6 +400,13 @@ static void method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
       close(self->logind_inhibit_fd);
       self->logind_inhibit_fd = -1;
     }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (strcmp(method, "systemAccent") == 0) {
+    const gint64 accent = portal_accent_color();
+    g_autoptr(FlValue) value = accent < 0 ? fl_value_new_null() : fl_value_new_int(accent);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(value));
+  } else if (strcmp(method, "setLauncherActions") == 0) {
+    // Linux lists New recording in the installed desktop entry, translated there.
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (strcmp(method, "minimize") == 0) {
     gtk_window_iconify(self->window);

@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "Descartar as alterações?",
   "discardChangesBody": "O que alterou não foi guardado.",
   "discard": "Descartar",
-  "keepEditing": "Continuar a editar"
+  "keepEditing": "Continuar a editar",
+  "paletteKoalino": "Roxo Koalino",
+  "paletteSystem": "A cor de destaque do sistema",
+  "noSystemAccent": "O seu ambiente de trabalho não partilha uma cor de destaque.",
+  "colours": "Cores",
+  "chooseColoursTitle": "Escolha as cores do Koalino",
+  "changeLaterInSettings": "Pode alterar isto mais tarde nas Definições.",
+  "dropToAttachTo": "Largue para anexar a “{title}”",
+  "dropToAddTo": "Largue para adicionar a “{name}”"
 }

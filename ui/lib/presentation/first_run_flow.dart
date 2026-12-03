@@ -1,5 +1,6 @@
-// The first-run flow (#202): at most three short screens before the app, on first launch only.
-// What Koalino does and its privacy promise; the microphone (and, on Android, notifications)
+// The first-run flow (#202): a few short screens before the app, on first launch only.
+// What Koalino does and its privacy promise; on computers, the app's colours (#228): Koalino
+// purple or the system's accent colour; the microphone (and, on Android, notifications)
 // asked with a reason, on systems that ask; and the transcription language with the recommended
 // model. Every screen can be skipped, and the flow is never shown again once skipped or finished.
 
@@ -7,12 +8,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:note_taker_ui/controllers/app_palette_controller.dart';
 import 'package:note_taker_ui/controllers/transcription_language_controller.dart';
 import 'package:note_taker_ui/infrastructure/microphone_permission.dart';
 import 'package:note_taker_ui/infrastructure/seen_tips_store.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
 import 'package:note_taker_ui/presentation/koalino_logo.dart';
+import 'package:note_taker_ui/presentation/palette_choice.dart';
 
 /// The name the flow is remembered under in the seen-tips store.
 const String firstRunTipName = 'first-run';
@@ -27,7 +30,8 @@ const Key firstRunNextKey = ValueKey<String>('first-run-next');
 ///
 /// Inputs: `store` remembers that the flow was seen; `microphonePermission`, when given, adds the
 /// microphone screen (only Android asks at run time); `languageController`, when given, adds the
-/// transcription screen; `modelSettingsBuilder`, when given, offers to choose another model.
+/// transcription screen; `modelSettingsBuilder`, when given, offers to choose another model;
+/// `paletteController`, when given on a computer, adds the Colours screen.
 /// Side effects: Reads the store at start; marks the flow seen when it ends; may show the system
 /// permission dialog and store the default transcription language.
 final class FirstRunFlow extends StatefulWidget {
@@ -38,6 +42,7 @@ final class FirstRunFlow extends StatefulWidget {
     this.microphonePermission,
     this.languageController,
     this.modelSettingsBuilder,
+    this.paletteController,
     super.key,
   });
 
@@ -45,6 +50,9 @@ final class FirstRunFlow extends StatefulWidget {
   final MicrophonePermission? microphonePermission;
   final TranscriptionLanguageController? languageController;
   final WidgetBuilder? modelSettingsBuilder;
+
+  /// Adds the Colours screen on computers (#228).
+  final AppPaletteController? paletteController;
 
   /// The app, shown once the flow is done.
   final Widget child;
@@ -121,6 +129,9 @@ final class _FirstRunFlowState extends State<FirstRunFlow> {
 
   List<Widget> _screens(BuildContext context) => <Widget>[
         _welcome(context),
+        if (widget.paletteController case final AppPaletteController palette
+            when isDesktopPlatform)
+          _colours(context, palette),
         if (widget.microphonePermission
             case final MicrophonePermission permission)
           _microphone(context, permission),
@@ -330,6 +341,29 @@ final class _FirstRunFlowState extends State<FirstRunFlow> {
             textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
         const SizedBox(height: 24),
         _Promise(icon: Icons.lock_outline, text: l10n.privacyPromise),
+      ],
+    );
+  }
+
+  /// Koalino purple or the system's accent colour, applied as it is chosen (#228).
+  Widget _colours(BuildContext context, AppPaletteController palette) {
+    final ThemeData theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(l10n.chooseColoursTitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall),
+        ),
+        const SizedBox(height: 24),
+        PaletteChoice(controller: palette),
+        const SizedBox(height: 16),
+        Text(l10n.changeLaterInSettings,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ],
     );
   }

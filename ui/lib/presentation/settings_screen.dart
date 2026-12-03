@@ -9,6 +9,8 @@ import 'dart:io' show Platform;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:note_taker_ui/controllers/app_language_controller.dart';
+import 'package:note_taker_ui/controllers/app_palette_controller.dart';
+import 'package:note_taker_ui/presentation/palette_choice.dart';
 import 'package:note_taker_ui/controllers/app_lock_controller.dart';
 import 'package:note_taker_ui/controllers/network_settings_controller.dart';
 import 'package:note_taker_ui/controllers/summaries_controller.dart';
@@ -68,6 +70,7 @@ final class SettingsScreen extends StatelessWidget {
     required this.logSettingsController,
     this.developerSettingsController,
     this.appLanguageController,
+    this.paletteController,
     this.appLockController,
     this.telemetryScreenBuilder,
     this.devicesScreenBuilder,
@@ -91,6 +94,9 @@ final class SettingsScreen extends StatelessWidget {
 
   /// Adds the app language selector (#124) when given.
   final AppLanguageController? appLanguageController;
+
+  /// Adds the Colours choice (#228, computers) when given.
+  final AppPaletteController? paletteController;
   final AppLockController? appLockController;
   final WidgetBuilder? telemetryScreenBuilder;
 
@@ -216,6 +222,9 @@ final class SettingsScreen extends StatelessWidget {
           <String>[
             l10n.appLanguage,
             l10n.appLanguageDescription,
+            l10n.colours,
+            l10n.paletteKoalino,
+            l10n.paletteSystem,
             l10n.defaultLanguage,
             l10n.usedForNewRecordingsAutoDetects,
           ],
@@ -223,6 +232,15 @@ final class SettingsScreen extends StatelessWidget {
                 if (appLanguageController
                     case final AppLanguageController appLanguage)
                   _appLanguageTile(appLanguage),
+                if (paletteController case final AppPaletteController palette)
+                  ListTile(
+                    leading: const Icon(Icons.palette_outlined),
+                    title: Text(l10n.colours),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 8),
+                      child: PaletteChoice(controller: palette),
+                    ),
+                  ),
                 if (language != null) ..._languageTiles(language),
               ]),
       if (recording.isNotEmpty)

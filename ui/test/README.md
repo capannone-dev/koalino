@@ -158,3 +158,6 @@ and Settings with Advanced in the dark theme, and checks every text against Flut
 - `desktop_settings_people_test.dart` and `inline_notes_test.dart` check the two-pane settings and their search,
   the People table (Enter assigns, then the next voice), notes edited in place, list continuation and the editor
   page's unsaved-changes guard (#227). `desktop_presence_test.dart` checks the tray and sleep inhibit (#226).
+- `app_palette_test.dart` and `desktop_drop_launcher_test.dart` check the palette (stored, first-run page on
+  computers only, purple without an accent, readable buttons for any accent), the desktop theme, the drop highlight,
+  attaching dropped files and the launcher's translated New recording (#228).

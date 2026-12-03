@@ -9,3 +9,17 @@ Terminal=false
 Categories=Office;
 Keywords=meeting;notes;transcription;recording;minutes;
 StartupWMClass=io.github.capannone_dev.koalino
+Actions=new-recording;
+
+[Desktop Action new-recording]
+Name=New recording
+Name[it]=Nuova registrazione
+Name[es]=Nueva grabación
+Name[fr]=Nouvel enregistrement
+Name[de]=Neue Aufnahme
+Name[pt]=Nova gravação
+Name[zh]=新录音
+Name[ja]=新しい録音
+Name[ru]=Новая запись
+Name[ar]=تسجيل جديد
+Exec=koalino --record

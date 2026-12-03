@@ -3796,4 +3796,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepEditing => 'Keep editing';
+
+  @override
+  String get paletteKoalino => 'Koalino purple';
+
+  @override
+  String get paletteSystem => 'My system\'s accent colour';
+
+  @override
+  String get noSystemAccent => 'Your desktop does not share an accent colour.';
+
+  @override
+  String get colours => 'Colours';
+
+  @override
+  String get chooseColoursTitle => 'Choose Koalino\'s colours';
+
+  @override
+  String get changeLaterInSettings => 'You can change this later in Settings.';
+
+  @override
+  String dropToAttachTo(String title) {
+    return 'Drop to attach to “$title”';
+  }
+
+  @override
+  String dropToAddTo(String name) {
+    return 'Drop to add to “$name”';
+  }
 }

@@ -45,6 +45,7 @@ import 'package:note_taker_ui/presentation/speaker_label.dart';
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
 import 'package:note_taker_ui/presentation/resizable_pane.dart';
 import 'package:note_taker_ui/presentation/transcript_find.dart';
+import 'package:note_taker_ui/presentation/file_drop_zone.dart';
 import 'package:note_taker_ui/presentation/hover_reveal.dart';
 
 /// Builds a screen about one meeting, such as the voice gallery for its unknown speakers.
@@ -251,7 +252,7 @@ final class AttachFilesButton extends StatelessWidget {
         return;
       }
       messenger.showSnackBar(SnackBar(content: Text(message)));
-      await controller.selectMeeting(meetingId);
+      await controller.refreshSelectedMeeting();
     }
 
     return ListenableBuilder(
@@ -469,21 +470,47 @@ final class MeetingDetailView extends StatelessWidget {
           return Center(child: Text(errorMessage));
         }
         return switch (controller.selectedMeeting) {
-          final MeetingDetail meeting => switch (recordingsBridge) {
-              final RecordingsBridge bridge => _MeetingWithPlayer(
-                  // A new meeting gets a new player; the old one releases its file.
-                  key: ValueKey<String>(meeting.summary.meetingId),
-                  bridge: bridge,
-                  meeting: meeting,
-                  exportController: exportController,
-                  contentBuilder: (RecordingPlayerController? player) =>
-                      _content(meeting, player),
-                ),
-              null => _content(meeting, null),
-            },
+          final MeetingDetail meeting => _droppable(
+              context,
+              meeting,
+              switch (recordingsBridge) {
+                final RecordingsBridge bridge => _MeetingWithPlayer(
+                    // A new meeting gets a new player; the old one releases its file.
+                    key: ValueKey<String>(meeting.summary.meetingId),
+                    bridge: bridge,
+                    meeting: meeting,
+                    exportController: exportController,
+                    contentBuilder: (RecordingPlayerController? player) =>
+                        _content(meeting, player),
+                  ),
+                null => _content(meeting, null),
+              }),
           null => Center(child: Text(l10n.selectAMeetingToSeeIts)),
         };
       },
+    );
+  }
+
+  /// Files dropped on the meeting are attached to it (#228, computers), when it can take files.
+  Widget _droppable(BuildContext context, MeetingDetail meeting, Widget page) {
+    final MeetingAttachmentsController? attachments = attachmentsController;
+    if (attachments == null) {
+      return page;
+    }
+    final String meetingId = meeting.summary.meetingId;
+    return FileDropZone(
+      label: l10n.dropToAttachTo(meeting.summary.title),
+      onDrop: (List<String> paths) async {
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        final String? message = await attachments.attachPaths(meetingId, paths);
+        if (message == null) {
+          return;
+        }
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+        // Reloaded in place, so the page stays on the tab it was on.
+        await controller.refreshSelectedMeeting();
+      },
+      child: page,
     );
   }
 

@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "変更を破棄しますか？",
   "discardChangesBody": "変更は保存されていません。",
   "discard": "破棄",
-  "keepEditing": "編集を続ける"
+  "keepEditing": "編集を続ける",
+  "paletteKoalino": "Koalino パープル",
+  "paletteSystem": "システムのアクセントカラー",
+  "noSystemAccent": "デスクトップがアクセントカラーを提供していません。",
+  "colours": "色",
+  "chooseColoursTitle": "Koalino の色を選ぶ",
+  "changeLaterInSettings": "あとで設定から変更できます。",
+  "dropToAttachTo": "ドロップして「{title}」に添付",
+  "dropToAddTo": "ドロップして「{name}」に追加"
 }

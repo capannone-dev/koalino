@@ -98,6 +98,14 @@ abstract interface class DesktopWindow {
   ///
   /// Side effects: Asks the system; released when called with `false` or when the app quits.
   Future<void> inhibitSleep(bool inhibit);
+
+  /// The desktop's accent colour (#228): Windows' and macOS' accent, or the XDG portal's
+  /// `accent-color`. Outputs: `null` when the desktop shares none. Side effects: Asks the runner.
+  Future<Color?> systemAccent();
+
+  /// Labels the launcher's actions (#228): `record` is "New recording" in the Windows Jump List
+  /// and the macOS Dock menu (Linux lists it in the desktop entry). Side effects: Asks the runner.
+  Future<void> setLauncherActions(Map<String, String> labels);
 }
 
 /// No window to manage: phones and tests.
@@ -128,6 +136,12 @@ final class NoDesktopWindow implements DesktopWindow {
 
   @override
   Future<void> inhibitSleep(bool inhibit) async {}
+
+  @override
+  Future<Color?> systemAccent() async => null;
+
+  @override
+  Future<void> setLauncherActions(Map<String, String> labels) async {}
 }
 
 /// The runner's window over the `koalino/desktop` method channel.
@@ -207,6 +221,16 @@ final class ChannelDesktopWindow implements DesktopWindow {
   @override
   Future<void> inhibitSleep(bool inhibit) =>
       _invoke<void>('inhibitSleep', inhibit);
+
+  @override
+  Future<void> setLauncherActions(Map<String, String> labels) =>
+      _invoke<void>('setLauncherActions', labels);
+
+  @override
+  Future<Color?> systemAccent() async {
+    final int? argb = await _invoke<int>('systemAccent', null);
+    return argb == null ? null : Color(argb);
+  }
 
   /// Calls `method`; a runner without it (an older build, or none) answers nothing.
   Future<T?> _invoke<T>(String method, Object? arguments) async {

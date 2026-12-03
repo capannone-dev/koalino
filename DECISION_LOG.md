@@ -4540,3 +4540,23 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
 - **Notes save themselves** (800 ms after typing, on blur, Ctrl/⌘+S) through the existing
   `MeetingEditController.saveNotes`; leaving with unsaved text saves it. Phones keep the editor
   page, which now asks before discarding changes.
+
+## 2026-12-03 — Desktop look, colours, launcher actions and drops (#228)
+
+- **Palette:** Koalino purple or the system's accent, as the owner decided. The accent is read
+  on start and whenever the window returns to the front (Linux portal `accent-color`, Windows'
+  DWM `AccentColor`, macOS `controlAccentColor`) rather than through change signals on three
+  platforms; a change made in the system settings shows on return. Without an accent (XFCE)
+  the choice is disabled with its reason. `ColorScheme.fromSeed` keeps ≥ 4.5:1 on buttons for
+  any accent (tested with pale yellow and light grey).
+- **Desktop theme:** neutral surfaces from the seed's neutral variant, accent colour kept for
+  meaning; 6 px corners; compact density. Phones keep Material's defaults.
+- **Title bars:** Windows 11 gets the app's surface colour (`DWMWA_CAPTION_COLOR`); macOS a
+  title bar in the window background. Mica was not done: the Windows embedder's Flutter view
+  is opaque. Linux keeps server-side decorations (owner's "safe choice").
+- **New recording in the launcher:** a desktop-entry action on Linux, a Jump List task on
+  Windows, a Dock menu on macOS; all run or send `--record`.
+- **Drag and drop:** `desktop_drop` (Apache-2.0) onto a meeting (attach) or a project (add).
+  Dropping audio to create a meeting waits for a core import.
+- **Golden tests** from the plan were not added: the test font draws boxes, so they would
+  catch little that the widget tests do not, and they break with every Flutter update.

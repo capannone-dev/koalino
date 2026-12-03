@@ -6,8 +6,13 @@
 // only when its rectangle still touches a monitor.
 #include "desktop_integration.h"
 
+#include <dwmapi.h>
 #include <flutter/standard_method_codec.h>
+#include <propkey.h>
+#include <propvarutil.h>
 #include <shellapi.h>
+#include <shobjidl.h>
+#include <wrl/client.h>
 
 #include "resource.h"
 
@@ -36,6 +41,75 @@ constexpr int kMinimumWidth = 720;
 constexpr int kMinimumHeight = 520;
 constexpr int kDefaultWidth = 1280;
 constexpr int kDefaultHeight = 820;
+
+// Windows 11's title bar colour attribute (#228); older systems ignore it.
+constexpr DWORD kCaptionColorAttribute = 35;
+
+// Reads Windows' accent colour (#228) from the value the Settings app keeps for the window
+// manager: a DWORD in 0xAABBGGRR order.
+//
+// Outputs: The colour as 0xFFRRGGBB, or -1 when there is none. Side effects: Reads the registry.
+int64_t ReadAccentColor() {
+  DWORD abgr = 0;
+  DWORD size = sizeof(abgr);
+  if (::RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\DWM",
+                     L"AccentColor", RRF_RT_REG_DWORD, nullptr, &abgr,
+                     &size) != ERROR_SUCCESS) {
+    return -1;
+  }
+  const int64_t red = abgr & 0xFF;
+  const int64_t green = (abgr >> 8) & 0xFF;
+  const int64_t blue = (abgr >> 16) & 0xFF;
+  return (int64_t{0xFF} << 24) | (red << 16) | (green << 8) | blue;
+}
+
+// Puts "New recording" in the taskbar icon's Jump List (#228): a task that starts Koalino with
+// `--record`, which a running copy receives as a command (#223).
+//
+// Inputs: The task's label, in the app's language. Side effects: Replaces the app's Jump List
+// tasks; a failure leaves the list as it was.
+void SetJumpListTasks(const std::wstring& label) {
+  using Microsoft::WRL::ComPtr;
+  ComPtr<ICustomDestinationList> list;
+  if (FAILED(::CoCreateInstance(CLSID_DestinationList, nullptr, CLSCTX_INPROC_SERVER,
+                                IID_PPV_ARGS(&list)))) {
+    return;
+  }
+  UINT slots = 0;
+  ComPtr<IObjectArray> removed;
+  if (FAILED(list->BeginList(&slots, IID_PPV_ARGS(&removed)))) return;
+  ComPtr<IObjectCollection> tasks;
+  ComPtr<IShellLinkW> link;
+  if (FAILED(::CoCreateInstance(CLSID_EnumerableObjectCollection, nullptr,
+                                CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&tasks))) ||
+      FAILED(::CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER,
+                                IID_PPV_ARGS(&link)))) {
+    list->AbortList();
+    return;
+  }
+  wchar_t executable[MAX_PATH] = {};
+  ::GetModuleFileNameW(nullptr, executable, MAX_PATH);
+  link->SetPath(executable);
+  link->SetArguments(L"--record");
+  link->SetIconLocation(executable, 0);
+  ComPtr<IPropertyStore> properties;
+  PROPVARIANT title;
+  if (FAILED(link.As(&properties)) ||
+      FAILED(::InitPropVariantFromString(label.c_str(), &title))) {
+    list->AbortList();
+    return;
+  }
+  properties->SetValue(PKEY_Title, title);
+  properties->Commit();
+  ::PropVariantClear(&title);
+  tasks->AddObject(link.Get());
+  ComPtr<IObjectArray> array;
+  if (FAILED(tasks.As(&array)) || FAILED(list->AddUserTasks(array.Get()))) {
+    list->AbortList();
+    return;
+  }
+  list->CommitList();
+}
 
 // The tray icon's callback message and id (#226).
 constexpr UINT kTrayMessage = WM_APP + 0x4B;
@@ -274,7 +348,33 @@ DesktopChannel::DesktopChannel(flutter::BinaryMessenger* messenger, HWND window,
           }
           result->Success();
         } else if (method == "setBackgroundColor") {
-          // The Flutter view covers the whole client area on Windows: nothing to paint.
+          // The Flutter view covers the whole client area; on Windows 11 the title bar takes the
+          // app's surface colour, so bar and app read as one piece (#228).
+          if (const auto* argb = std::get_if<int32_t>(call.arguments())) {
+            const DWORD value = static_cast<DWORD>(*argb);
+            COLORREF caption = RGB((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
+            ::DwmSetWindowAttribute(window_, kCaptionColorAttribute, &caption,
+                                    sizeof(caption));
+          } else if (const auto* wide = std::get_if<int64_t>(call.arguments())) {
+            const DWORD value = static_cast<DWORD>(*wide);
+            COLORREF caption = RGB((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
+            ::DwmSetWindowAttribute(window_, kCaptionColorAttribute, &caption,
+                                    sizeof(caption));
+          }
+          result->Success();
+        } else if (method == "systemAccent") {
+          const int64_t accent = ReadAccentColor();
+          result->Success(accent < 0 ? flutter::EncodableValue()
+                                     : flutter::EncodableValue(accent));
+        } else if (method == "setLauncherActions") {
+          if (const auto* labels = std::get_if<flutter::EncodableMap>(call.arguments())) {
+            const auto found = labels->find(flutter::EncodableValue("record"));
+            if (found != labels->end()) {
+              if (const auto* label = std::get_if<std::string>(&found->second)) {
+                SetJumpListTasks(Widen(*label));
+              }
+            }
+          }
           result->Success();
         } else {
           result->NotImplemented();

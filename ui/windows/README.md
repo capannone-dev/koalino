@@ -46,3 +46,8 @@ no-argument FFI lifecycle commands (`start`, `pause`, `stop`, interruption notif
 query). Query `note_taker_get_current_state()` after every command, serialize visual updates on the
 runner’s UI dispatcher, and never retain native pointers across callbacks. The Rust runtime mutex
 serializes concurrent runner and UI calls; an Interrupted state is recoverable only through Start.
+
+Since #228 the channel answers `systemAccent` from `HKCU\Software\Microsoft\Windows\DWM\AccentColor`, colours the
+Windows 11 title bar with the app's surface (`DWMWA_CAPTION_COLOR` on `setBackgroundColor`), and puts New recording
+(`--record`) in the taskbar icon's Jump List on `setLauncherActions`, labelled in the app's language. Mica was left
+out: it needs a transparent Flutter view, which the Windows embedder does not offer.

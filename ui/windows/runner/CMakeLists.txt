@@ -37,6 +37,8 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 # The tray icon (#226).
 target_link_libraries(${BINARY_NAME} PRIVATE "shell32.lib")
+# The Jump List (#228): property values for its task.
+target_link_libraries(${BINARY_NAME} PRIVATE "propsys.lib" "shlwapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

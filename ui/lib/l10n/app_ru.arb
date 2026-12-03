@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "Отменить изменения?",
   "discardChangesBody": "Изменения не сохранены.",
   "discard": "Отменить",
-  "keepEditing": "Продолжить"
+  "keepEditing": "Продолжить",
+  "paletteKoalino": "Фиолетовый Koalino",
+  "paletteSystem": "Цвет акцента системы",
+  "noSystemAccent": "Рабочий стол не сообщает цвет акцента.",
+  "colours": "Цвета",
+  "chooseColoursTitle": "Выберите цвета Koalino",
+  "changeLaterInSettings": "Это можно изменить позже в настройках.",
+  "dropToAttachTo": "Отпустите, чтобы прикрепить к «{title}»",
+  "dropToAddTo": "Отпустите, чтобы добавить в «{name}»"
 }

@@ -1009,5 +1009,13 @@
   "discardChangesQuestion": "放弃更改？",
   "discardChangesBody": "你的更改尚未保存。",
   "discard": "放弃",
-  "keepEditing": "继续编辑"
+  "keepEditing": "继续编辑",
+  "paletteKoalino": "Koalino 紫",
+  "paletteSystem": "系统的强调色",
+  "noSystemAccent": "你的桌面未提供强调色。",
+  "colours": "颜色",
+  "chooseColoursTitle": "选择 Koalino 的颜色",
+  "changeLaterInSettings": "以后可以在设置中更改。",
+  "dropToAttachTo": "拖放以附加到“{title}”",
+  "dropToAddTo": "拖放以添加到“{name}”"
 }

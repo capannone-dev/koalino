@@ -6111,6 +6111,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get keepEditing;
+
+  /// No description provided for @paletteKoalino.
+  ///
+  /// In en, this message translates to:
+  /// **'Koalino purple'**
+  String get paletteKoalino;
+
+  /// No description provided for @paletteSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'My system\'s accent colour'**
+  String get paletteSystem;
+
+  /// No description provided for @noSystemAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your desktop does not share an accent colour.'**
+  String get noSystemAccent;
+
+  /// No description provided for @colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get colours;
+
+  /// No description provided for @chooseColoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Koalino\'s colours'**
+  String get chooseColoursTitle;
+
+  /// No description provided for @changeLaterInSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later in Settings.'**
+  String get changeLaterInSettings;
+
+  /// No description provided for @dropToAttachTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to attach to “{title}”'**
+  String dropToAttachTo(String title);
+
+  /// No description provided for @dropToAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to add to “{name}”'**
+  String dropToAddTo(String name);
 }
 
 class _AppLocalizationsDelegate

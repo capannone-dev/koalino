@@ -1,6 +1,7 @@
 // Koalino's macOS main window (#223): remembers its frame between runs, keeps a minimum size,
 // and answers the `koalino/desktop` channel (minimise, show, background colour, and since #226
-// the menu bar item and keeping the Mac awake while recording). The red close
+// the menu bar item and keeping the Mac awake while recording; since #228 the system accent
+// colour, a title bar in the app's own colour, and the Dock menu's New recording). The red close
 // button hides the window instead of quitting, as macOS apps do; the Dock icon brings it back
 // (AppDelegate.swift), and ⌘Q quits after Dart's quit-while-recording check.
 import Cocoa
@@ -16,6 +17,9 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
 
   /// The power assertion keeping the Mac awake while recording (#226), or 0.
   private var sleepAssertion: IOPMAssertionID = 0
+
+  /// The Dock menu's "New recording" label, in the app's language (#228).
+  private var newRecordingLabel = "New recording"
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -38,6 +42,9 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     }
     self.setFrameAutosaveName("KoalinoMainWindow")
     self.delegate = self
+    // The title bar takes the window's background, which Dart sets to the app's surface (#228),
+    // so the bar and the app read as one piece.
+    self.titlebarAppearsTransparent = true
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     registerDesktopChannel(flutterViewController)
@@ -76,6 +83,21 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
         result(true)
       case "inhibitSleep":
         self.inhibitSleep(call.arguments as? Bool ?? false)
+        result(nil)
+      case "systemAccent":
+        // The accent the owner picked in System Settings → Appearance (#228).
+        if let accent = NSColor.controlAccentColor.usingColorSpace(.sRGB) {
+          let red = Int((accent.redComponent * 255).rounded())
+          let green = Int((accent.greenComponent * 255).rounded())
+          let blue = Int((accent.blueComponent * 255).rounded())
+          result(0xFF00_0000 | (red << 16) | (green << 8) | blue)
+        } else {
+          result(nil)
+        }
+      case "setLauncherActions":
+        if let labels = call.arguments as? [String: String], let label = labels["record"] {
+          self.newRecordingLabel = label
+        }
         result(nil)
       case "setBackgroundColor":
         if let argb = call.arguments as? Int {
@@ -152,6 +174,19 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   }
 
   /// Carries out a menu bar item: Open and New recording show the window first.
+  /// The Dock icon's menu (#228): New recording, in the app's language.
+  ///
+  /// Outputs: A menu whose item sends the `record` command. Side effects: None.
+  func dockMenu() -> NSMenu {
+    let menu = NSMenu()
+    let entry = NSMenuItem(
+      title: newRecordingLabel, action: #selector(statusMenuChosen(_:)), keyEquivalent: "")
+    entry.target = self
+    entry.representedObject = "record"
+    menu.addItem(entry)
+    return menu
+  }
+
   @objc private func statusMenuChosen(_ sender: NSMenuItem) {
     guard let command = sender.representedObject as? String else { return }
     if command == "show" || command == "record" || command == "quit" {

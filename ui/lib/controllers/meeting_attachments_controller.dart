@@ -1,4 +1,5 @@
-// Attaches several picked pictures or documents to a meeting at once (Issue #54). Rust copies
+// Attaches several picked (or, on computers, dropped: #228) pictures or documents to a meeting
+// at once (Issue #54). Rust copies
 // them into the app's storage; while the meeting is being recorded they are placed at that
 // moment of the transcript, otherwise at its end.
 
@@ -28,14 +29,25 @@ final class MeetingAttachmentsController extends ChangeNotifier {
   /// Outputs: A message for a snack bar (`Attached 2 files`, with a count of files that could
   /// not be attached, or a failure), or `null` when the owner cancelled the picker.
   /// Side effects: Opens the picker; Rust copies the files and links them; notifies listeners.
-  Future<String?> attachFiles(String meetingId) async {
+  Future<String?> attachFiles(String meetingId) =>
+      _attach(meetingId, _filesPicker.pickFiles);
+
+  /// Attaches files the owner dropped on the meeting (#228).
+  ///
+  /// Inputs: The meeting and the files' paths. Outputs: As [attachFiles], or `null` with no paths
+  /// or while another attach runs. Side effects: As [attachFiles], without the picker.
+  Future<String?> attachPaths(String meetingId, List<String> filePaths) =>
+      _attach(meetingId, () async => filePaths);
+
+  Future<String?> _attach(
+      String meetingId, Future<List<String>> Function() paths) async {
     if (_isAttaching) {
       return null;
     }
     _isAttaching = true;
     notifyListeners();
     try {
-      final List<String> filePaths = await _filesPicker.pickFiles();
+      final List<String> filePaths = await paths();
       if (filePaths.isEmpty) {
         return null;
       }
