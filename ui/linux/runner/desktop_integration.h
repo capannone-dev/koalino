@@ -43,4 +43,8 @@ void desktop_integration_handle_arguments(DesktopIntegration* self,
 // Closes the channel and frees the integration. Side effects: Unregisters the handler.
 void desktop_integration_free(DesktopIntegration* self);
 
+// Whether the title bar's light or dark style now follows the app's theme (#230) rather than
+// the desktop portal's color-scheme: true once Dart has sent its surface colour.
+gboolean desktop_title_bar_follows_app();
+
 #endif  // RUNNER_DESKTOP_INTEGRATION_H_

@@ -1019,5 +1019,17 @@
   "dropToAttachTo": "Ablegen, um an „{title}“ anzuhängen",
   "dropToAddTo": "Ablegen, um zu „{name}“ hinzuzufügen",
   "settingsAndMore": "Einstellungen und mehr",
-  "noSummaryYetTitle": "Noch keine Zusammenfassung"
+  "noSummaryYetTitle": "Noch keine Zusammenfassung",
+  "themeLabel": "Design",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "themeDescription": "Hell, dunkel oder wie das System.",
+  "photoAtTime": "Foto · {time}",
+  "fileAtTime": "Datei · {time}",
+  "speakerInMeeting": "{speaker} in {meeting}",
+  "chatEmptyTitle": "Was möchten Sie wissen?",
+  "chatSuggestDecisions": "Was wurde entschieden?",
+  "chatSuggestActions": "Liste die Aufgaben und wer sie übernimmt",
+  "chatSuggestOpen": "Welche Fragen sind noch offen?"
 }

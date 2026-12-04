@@ -1019,5 +1019,17 @@
   "dropToAttachTo": "拖放以附加到“{title}”",
   "dropToAddTo": "拖放以添加到“{name}”",
   "settingsAndMore": "设置及更多",
-  "noSummaryYetTitle": "还没有摘要"
+  "noSummaryYetTitle": "还没有摘要",
+  "themeLabel": "主题",
+  "themeSystem": "跟随系统",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "themeDescription": "浅色、深色或跟随系统。",
+  "photoAtTime": "照片 · {time}",
+  "fileAtTime": "文件 · {time}",
+  "speakerInMeeting": "{meeting}中的{speaker}",
+  "chatEmptyTitle": "你想了解什么？",
+  "chatSuggestDecisions": "做出了哪些决定？",
+  "chatSuggestActions": "列出待办事项及负责人",
+  "chatSuggestOpen": "还有哪些问题没有解决？"
 }

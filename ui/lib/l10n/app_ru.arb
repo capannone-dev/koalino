@@ -1019,5 +1019,17 @@
   "dropToAttachTo": "Отпустите, чтобы прикрепить к «{title}»",
   "dropToAddTo": "Отпустите, чтобы добавить в «{name}»",
   "settingsAndMore": "Настройки и другое",
-  "noSummaryYetTitle": "Резюме пока нет"
+  "noSummaryYetTitle": "Резюме пока нет",
+  "themeLabel": "Тема",
+  "themeSystem": "Как в системе",
+  "themeLight": "Светлая",
+  "themeDark": "Тёмная",
+  "themeDescription": "Светлая, тёмная или как в системе.",
+  "photoAtTime": "Фото · {time}",
+  "fileAtTime": "Файл · {time}",
+  "speakerInMeeting": "{speaker} — {meeting}",
+  "chatEmptyTitle": "Что вы хотите узнать?",
+  "chatSuggestDecisions": "Что решили?",
+  "chatSuggestActions": "Перечисли задачи и ответственных",
+  "chatSuggestOpen": "Какие вопросы остались открытыми?"
 }

@@ -46,3 +46,6 @@ The `koalino/desktop` channel also answers `systemAccent` (#228): the XDG portal
 accent-color` (GNOME 47+, KDE), or nothing on desktops without it such as XFCE, where Settings then offers only
 Koalino purple. New recording in the launcher is the desktop entry's `new-recording` action
 (`tools/packaging/linux/io.github.capannone_dev.koalino.desktop`), which runs `koalino --record`.
+
+Since #230 the title bar's light or dark style follows the app's theme, taken from the surface colour Dart sends with
+`setBackgroundColor`; the portal's color-scheme then no longer applies.

@@ -6171,6 +6171,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No summary yet'**
   String get noSummaryYetTitle;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Light, dark, or as your system is set.'**
+  String get themeDescription;
+
+  /// No description provided for @photoAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo · {time}'**
+  String photoAtTime(String time);
+
+  /// No description provided for @fileAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'File · {time}'**
+  String fileAtTime(String time);
+
+  /// No description provided for @speakerInMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{speaker} in {meeting}'**
+  String speakerInMeeting(String speaker, String meeting);
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to know?'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatSuggestDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'What was decided?'**
+  String get chatSuggestDecisions;
+
+  /// No description provided for @chatSuggestActions.
+  ///
+  /// In en, this message translates to:
+  /// **'List the action items and who owns them'**
+  String get chatSuggestActions;
+
+  /// No description provided for @chatSuggestOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'What questions are still open?'**
+  String get chatSuggestOpen;
 }
 
 class _AppLocalizationsDelegate

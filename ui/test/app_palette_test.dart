@@ -71,6 +71,31 @@ void main() {
     broken.dispose();
   });
 
+  testWidgets('the theme is light, dark or the system\'s, and stored',
+      (WidgetTester tester) async {
+    final MemoryPaletteStore themes = MemoryPaletteStore('dark');
+    final AppPaletteController palette = AppPaletteController(
+        store: MemoryPaletteStore(),
+        themeStore: themes,
+        readAccent: () async => null);
+    await palette.load();
+    expect(palette.themeMode, ThemeMode.dark);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: ThemeModeChoice(controller: palette))));
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(palette.themeMode, ThemeMode.light);
+    expect(themes.stored, 'light');
+    final AppPaletteController fresh = AppPaletteController(
+        store: MemoryPaletteStore(),
+        themeStore: MemoryPaletteStore(),
+        readAccent: () async => null);
+    await fresh.load();
+    expect(fresh.themeMode, ThemeMode.system, reason: 'the default');
+    palette.dispose();
+    fresh.dispose();
+  });
+
   testWidgets('computers choose the colours at first start',
       (WidgetTester tester) async {
     final AppPaletteController palette = await _controller(accent: _blue);

@@ -3690,4 +3690,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noSummaryYetTitle => '要約はまだありません';
+
+  @override
+  String get themeLabel => 'テーマ';
+
+  @override
+  String get themeSystem => 'システム';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
+
+  @override
+  String get themeDescription => 'ライト、ダーク、またはシステムの設定どおり。';
+
+  @override
+  String photoAtTime(String time) {
+    return '写真 · $time';
+  }
+
+  @override
+  String fileAtTime(String time) {
+    return 'ファイル · $time';
+  }
+
+  @override
+  String speakerInMeeting(String speaker, String meeting) {
+    return '$meetingの$speaker';
+  }
+
+  @override
+  String get chatEmptyTitle => '何を知りたいですか？';
+
+  @override
+  String get chatSuggestDecisions => '何が決まりましたか？';
+
+  @override
+  String get chatSuggestActions => 'やるべきことと担当者を挙げて';
+
+  @override
+  String get chatSuggestOpen => 'まだ未解決の問題は？';
 }

@@ -4570,3 +4570,15 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   column of filled buttons; phones keep their behaviour.
 - **No refresh button on computers** (Projects): F5 refreshes; the list reloads on its own
   after edits.
+
+## 2026-12-04 — Theme choice and second polish pass (#230)
+
+- **"Koalino, light, dark, system colour" became two choices** shown together: Theme (System,
+  Light, Dark) and Colours (Koalino purple, system accent). One four-way list would have made
+  dark mode and the accent exclusive; two keep every combination. Stored in `ui-theme`.
+- **Title bars take light or dark from the surface colour** Dart already sends, rather than a
+  new channel method, so they always match what is on screen. XFCE draws server-side title
+  bars from its own theme and is unaffected.
+- **Hints on computers are quiet outlined lines** with their buttons inline; phones keep cards.
+- **Empty chat suggestions** are generic (decisions, action items, open questions); clicking
+  one asks it at once, like the typed question.

@@ -34,3 +34,5 @@ recording) with the same menu as the other systems' tray, and holds an IOKit
 Since #228 the window answers `systemAccent` with `NSColor.controlAccentColor`, draws its title bar in the window's
 background colour (`titlebarAppearsTransparent`, the background being the app's surface), and the Dock icon's menu
 offers New recording (`AppDelegate.applicationDockMenu`), labelled through `setLauncherActions`.
+
+Since #230 `setBackgroundColor` sets the window's appearance (Aqua or Dark Aqua) from the surface's luminance.

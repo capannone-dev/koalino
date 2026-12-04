@@ -16,6 +16,7 @@ import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/presentation/markdown_view.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/presentation/desktop_platform.dart';
+import 'package:note_taker_ui/presentation/quiet_hint.dart';
 import 'package:note_taker_ui/presentation/app_commands.dart';
 import 'package:note_taker_ui/presentation/inline_notes_editor.dart';
 
@@ -518,6 +519,29 @@ final class _TranscriptTipState extends State<TranscriptTip> {
       return const SizedBox.shrink();
     }
     final ThemeData theme = Theme.of(context);
+    void dismiss() {
+      setState(() => _show = false);
+      widget.store.markSeen(TranscriptTip.tipName);
+    }
+
+    if (isDesktopPlatform) {
+      // A quiet line on computers, not a tinted card over the transcript (#230).
+      return QuietHint(
+        key: transcriptTipKey,
+        message: Text.rich(TextSpan(children: <InlineSpan>[
+          TextSpan(text: l10n.tipUnsureWordsBefore),
+          TextSpan(
+            text: l10n.tipUnsureWordsExample,
+            style: TextStyle(
+                fontStyle: FontStyle.italic, color: theme.colorScheme.outline),
+          ),
+          TextSpan(text: l10n.tipUnsureWordsAfterDesktop),
+        ])),
+        actions: <Widget>[
+          TextButton(onPressed: dismiss, child: Text(l10n.gotIt)),
+        ],
+      );
+    }
     return Card(
       key: transcriptTipKey,
       margin: const EdgeInsets.only(bottom: 16),

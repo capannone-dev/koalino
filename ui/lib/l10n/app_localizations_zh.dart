@@ -3613,4 +3613,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noSummaryYetTitle => '还没有摘要';
+
+  @override
+  String get themeLabel => '主题';
+
+  @override
+  String get themeSystem => '跟随系统';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get themeDescription => '浅色、深色或跟随系统。';
+
+  @override
+  String photoAtTime(String time) {
+    return '照片 · $time';
+  }
+
+  @override
+  String fileAtTime(String time) {
+    return '文件 · $time';
+  }
+
+  @override
+  String speakerInMeeting(String speaker, String meeting) {
+    return '$meeting中的$speaker';
+  }
+
+  @override
+  String get chatEmptyTitle => '你想了解什么？';
+
+  @override
+  String get chatSuggestDecisions => '做出了哪些决定？';
+
+  @override
+  String get chatSuggestActions => '列出待办事项及负责人';
+
+  @override
+  String get chatSuggestOpen => '还有哪些问题没有解决？';
 }

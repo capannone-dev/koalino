@@ -47,6 +47,8 @@ static constexpr guint32 kPreferDark = 1;
 // Read method wraps it twice). A value of another type is ignored.
 // Side effects: Sets the process-wide `gtk-application-prefer-dark-theme` setting.
 static void apply_color_scheme(GVariant* value) {
+  // Once the app has sent its theme, it decides the title bar's style (#230).
+  if (desktop_title_bar_follows_app()) return;
   g_autoptr(GVariant) unwrapped = g_variant_ref(value);
   while (g_variant_is_of_type(unwrapped, G_VARIANT_TYPE_VARIANT)) {
     GVariant* inner = g_variant_get_variant(unwrapped);

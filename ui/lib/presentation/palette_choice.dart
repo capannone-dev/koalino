@@ -1,4 +1,5 @@
-// The palette choice (#228): two cards, Koalino purple and the system's accent colour, each with a
+// The theme choice (#230): System, Light or Dark, as a segmented button. The palette choice
+// (#228): two cards, Koalino purple and the system's accent colour, each with a
 // small preview of the app drawn in its colours. Shown on the first-run Colours page and in
 // Settings → General. Choosing applies at once; arrow keys (WidgetsApp's directional focus) move
 // between the cards and Enter or Space chooses. The system card is disabled, with the reason, when the desktop shares no accent.
@@ -215,4 +216,44 @@ final class _Preview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The theme's segmented button, for tests.
+const Key themeModeChoiceKey = ValueKey<String>('theme-mode-choice');
+
+/// System, Light or Dark (#230), applied at once.
+final class ThemeModeChoice extends StatelessWidget {
+  /// Creates the choice over `controller`.
+  ///
+  /// Side effects: Choosing calls `controller.chooseThemeMode`, which stores the theme.
+  const ThemeModeChoice({required this.controller, super.key});
+
+  final AppPaletteController controller;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: controller,
+        builder: (BuildContext context, Widget? child) =>
+            SegmentedButton<ThemeMode>(
+          key: themeModeChoiceKey,
+          showSelectedIcon: false,
+          segments: <ButtonSegment<ThemeMode>>[
+            ButtonSegment<ThemeMode>(
+                value: ThemeMode.system,
+                icon: const Icon(Icons.brightness_auto_outlined),
+                label: Text(l10n.themeSystem)),
+            ButtonSegment<ThemeMode>(
+                value: ThemeMode.light,
+                icon: const Icon(Icons.light_mode_outlined),
+                label: Text(l10n.themeLight)),
+            ButtonSegment<ThemeMode>(
+                value: ThemeMode.dark,
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: Text(l10n.themeDark)),
+          ],
+          selected: <ThemeMode>{controller.themeMode},
+          onSelectionChanged: (Set<ThemeMode> chosen) =>
+              controller.chooseThemeMode(chosen.single),
+        ),
+      );
 }

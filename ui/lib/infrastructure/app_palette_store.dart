@@ -1,6 +1,7 @@
-// Keeps the app's palette (#228), Koalino purple or the system's accent colour, in a one-line
-// file in the app's data directory, `ui-palette`, the same way the app language is kept
-// (`app_language_store.dart`). Flutter owns this setting; the Rust core never reads it.
+// Keeps the app's appearance in one-line files in the app's data directory, the same way the app
+// language is kept (`app_language_store.dart`): the palette (#228), Koalino purple or the system's
+// accent colour, in `ui-palette`, and the theme (#230), light, dark or the system's, in
+// `ui-theme`. Flutter owns these settings; the Rust core never reads them.
 
 import 'dart:io';
 
@@ -15,17 +16,21 @@ abstract interface class AppPaletteStore {
   Future<void> write(String name);
 }
 
-/// Stores the choice in `<data directory>/ui-palette`.
+/// Stores the choice in `<data directory>/<fileName>`.
 final class FileAppPaletteStore implements AppPaletteStore {
   /// Creates the store; `directory` returns the folder to use (the app's data directory unless
-  /// replaced in tests).
-  const FileAppPaletteStore({this.directory = appDataDirectory});
+  /// replaced in tests); `fileName` is `ui-palette`, or `ui-theme` for the theme.
+  const FileAppPaletteStore(
+      {this.directory = appDataDirectory, this.fileName = 'ui-palette'});
+
+  /// The file's name in the data directory.
+  final String fileName;
 
   /// Returns the folder holding the file.
   final Future<Directory> Function() directory;
 
   Future<File> _file() async =>
-      File('${(await directory()).path}${Platform.pathSeparator}ui-palette');
+      File('${(await directory()).path}${Platform.pathSeparator}$fileName');
 
   /// Side effects: Reads the file.
   @override

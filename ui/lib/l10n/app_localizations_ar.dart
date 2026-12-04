@@ -3881,4 +3881,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noSummaryYetTitle => 'لا يوجد ملخص بعد';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get themeDescription => 'فاتح أو داكن أو حسب إعداد النظام.';
+
+  @override
+  String photoAtTime(String time) {
+    return 'صورة · $time';
+  }
+
+  @override
+  String fileAtTime(String time) {
+    return 'ملف · $time';
+  }
+
+  @override
+  String speakerInMeeting(String speaker, String meeting) {
+    return '$speaker في $meeting';
+  }
+
+  @override
+  String get chatEmptyTitle => 'ماذا تريد أن تعرف؟';
+
+  @override
+  String get chatSuggestDecisions => 'ما الذي تقرر؟';
+
+  @override
+  String get chatSuggestActions => 'اذكر المهام ومن يتولاها';
+
+  @override
+  String get chatSuggestOpen => 'ما الأسئلة التي ما زالت مفتوحة؟';
 }

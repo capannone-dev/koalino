@@ -51,3 +51,6 @@ Since #228 the channel answers `systemAccent` from `HKCU\Software\Microsoft\Wind
 Windows 11 title bar with the app's surface (`DWMWA_CAPTION_COLOR` on `setBackgroundColor`), and puts New recording
 (`--record`) in the taskbar icon's Jump List on `setLauncherActions`, labelled in the app's language. Mica was left
 out: it needs a transparent Flutter view, which the Windows embedder does not offer.
+
+Since #230 `setBackgroundColor` also sets `DWMWA_USE_IMMERSIVE_DARK_MODE` from the surface's luminance, and
+`FlutterWindow` re-applies it after Windows' own colour change, so the app's Light or Dark choice wins.

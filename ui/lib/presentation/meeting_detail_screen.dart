@@ -1694,8 +1694,9 @@ final class MeetingAttachmentView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final String placement = switch (attachment.meetingTimeMs) {
-      final int meetingTimeMs => '${attachment.isImage ? 'Photo' : 'File'} · '
-          '${formatMeetingDuration(meetingTimeMs)}',
+      final int meetingTimeMs => attachment.isImage
+          ? l10n.photoAtTime(formatMeetingDuration(meetingTimeMs))
+          : l10n.fileAtTime(formatMeetingDuration(meetingTimeMs)),
       null => l10n.addedAfterTheMeeting,
     };
     return Column(

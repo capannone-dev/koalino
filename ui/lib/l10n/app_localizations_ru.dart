@@ -3897,4 +3897,46 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noSummaryYetTitle => 'Резюме пока нет';
+
+  @override
+  String get themeLabel => 'Тема';
+
+  @override
+  String get themeSystem => 'Как в системе';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
+  String get themeDescription => 'Светлая, тёмная или как в системе.';
+
+  @override
+  String photoAtTime(String time) {
+    return 'Фото · $time';
+  }
+
+  @override
+  String fileAtTime(String time) {
+    return 'Файл · $time';
+  }
+
+  @override
+  String speakerInMeeting(String speaker, String meeting) {
+    return '$speaker — $meeting';
+  }
+
+  @override
+  String get chatEmptyTitle => 'Что вы хотите узнать?';
+
+  @override
+  String get chatSuggestDecisions => 'Что решили?';
+
+  @override
+  String get chatSuggestActions => 'Перечисли задачи и ответственных';
+
+  @override
+  String get chatSuggestOpen => 'Какие вопросы остались открытыми?';
 }

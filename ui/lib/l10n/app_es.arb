@@ -1019,5 +1019,17 @@
   "dropToAttachTo": "Suelta para adjuntar a «{title}»",
   "dropToAddTo": "Suelta para añadir a «{name}»",
   "settingsAndMore": "Ajustes y más",
-  "noSummaryYetTitle": "Aún no hay resumen"
+  "noSummaryYetTitle": "Aún no hay resumen",
+  "themeLabel": "Tema",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "themeDescription": "Claro, oscuro o como el sistema.",
+  "photoAtTime": "Foto · {time}",
+  "fileAtTime": "Archivo · {time}",
+  "speakerInMeeting": "{speaker} en {meeting}",
+  "chatEmptyTitle": "¿Qué te gustaría saber?",
+  "chatSuggestDecisions": "¿Qué se decidió?",
+  "chatSuggestActions": "Enumera las tareas y quién se encarga",
+  "chatSuggestOpen": "¿Qué preguntas siguen abiertas?"
 }

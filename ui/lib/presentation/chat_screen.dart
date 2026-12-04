@@ -16,6 +16,7 @@ import 'package:note_taker_ui/presentation/handoff_widgets.dart';
 import 'package:note_taker_ui/presentation/markdown_view.dart';
 import 'package:note_taker_ui/presentation/resource_viewer_screen.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Opens a meeting's page at `atMs` (null for the top).
 typedef ChatMeetingOpener = void Function(
@@ -249,6 +250,65 @@ final class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  /// The empty chat on computers (#230): what it does, and questions to start with, each asked
+  /// with a click.
+  Widget _emptyState(ThemeData theme) {
+    final ColorScheme colors = theme.colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: colors.secondaryContainer,
+              child: Icon(Icons.auto_awesome_outlined,
+                  color: colors.onSecondaryContainer),
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.chatEmptyTitle, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Text(
+                  // Where the answer comes from, as the page says elsewhere.
+                  _onComputer
+                      ? l10n.askAboutYourNotesAnswersCome
+                      : l10n.askAboutYourNotesTheAnswer,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: colors.onSurfaceVariant)),
+            ),
+            const SizedBox(height: 24),
+            Wrap(
+              key: chatSuggestionsKey,
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                for (final String question in <String>[
+                  l10n.chatSuggestDecisions,
+                  l10n.chatSuggestActions,
+                  l10n.chatSuggestOpen,
+                ])
+                  ActionChip(
+                    label: Text(question),
+                    onPressed: _asking || _loading
+                        ? null
+                        : () {
+                            _question.text = question;
+                            _ask();
+                          },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -312,25 +372,28 @@ final class _ChatScreenState extends State<ChatScreen> {
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
-                    : bubbles.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                _onComputer
-                                    ? l10n.askAboutYourNotesAnswersCome
-                                    : l10n.askAboutYourNotesTheAnswer,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant),
+                    : bubbles.isEmpty && isDesktopPlatform
+                        ? _emptyState(theme)
+                        : bubbles.isEmpty
+                            ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Text(
+                                    _onComputer
+                                        ? l10n.askAboutYourNotesAnswersCome
+                                        : l10n.askAboutYourNotesTheAnswer,
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant),
+                                  ),
+                                ),
+                              )
+                            : ListView(
+                                controller: _scroll,
+                                padding: const EdgeInsets.all(12),
+                                children: bubbles,
                               ),
-                            ),
-                          )
-                        : ListView(
-                            controller: _scroll,
-                            padding: const EdgeInsets.all(12),
-                            children: bubbles,
-                          ),
               ),
               if (_asking) const LinearProgressIndicator(),
               if (_error case final String error)
@@ -370,6 +433,9 @@ final class _ChatScreenState extends State<ChatScreen> {
     );
   }
 }
+
+/// The suggested questions in the empty chat, for tests.
+const Key chatSuggestionsKey = ValueKey<String>('chat-suggestions');
 
 /// One message: the owner's on the right, the model's on the left with what it was given.
 final class _Bubble extends StatelessWidget {

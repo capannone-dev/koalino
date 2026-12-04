@@ -101,11 +101,14 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
         result(nil)
       case "setBackgroundColor":
         if let argb = call.arguments as? Int {
-          self.backgroundColor = NSColor(
-            srgbRed: CGFloat((argb >> 16) & 0xFF) / 255,
-            green: CGFloat((argb >> 8) & 0xFF) / 255,
-            blue: CGFloat(argb & 0xFF) / 255,
-            alpha: 1)
+          let red = CGFloat((argb >> 16) & 0xFF) / 255
+          let green = CGFloat((argb >> 8) & 0xFF) / 255
+          let blue = CGFloat(argb & 0xFF) / 255
+          self.backgroundColor = NSColor(srgbRed: red, green: green, blue: blue, alpha: 1)
+          // The title bar's controls follow the app's light or dark theme, which the owner may
+          // set apart from the Mac's (#230).
+          let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+          self.appearance = NSAppearance(named: luminance < 0.5 ? .darkAqua : .aqua)
         }
         result(nil)
       default:

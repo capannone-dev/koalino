@@ -654,9 +654,11 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
         ),
         Expanded(
           child: Text(
-            '${voice.speakerLabel != null ? '${voice.speakerLabel} in ' : ''}'
-            '${voice.meetingTitle ?? 'Untitled meeting'} · '
-            '${_formatSeconds(voice.totalDurationMs)}',
+            '${switch (voice.speakerLabel) {
+              final String speaker => l10n.speakerInMeeting(
+                  speaker, voice.meetingTitle ?? l10n.untitledMeeting),
+              null => voice.meetingTitle ?? l10n.untitledMeeting,
+            }} · ${_formatSeconds(voice.totalDurationMs)}',
           ),
         ),
         if (voice.hasReviewClip)

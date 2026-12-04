@@ -187,6 +187,7 @@ Future<void> main() async {
   // Koalino purple or the system's accent colour (#228), read before the first frame.
   final AppPaletteController appPaletteController = AppPaletteController(
       store: const FileAppPaletteStore(),
+      themeStore: const FileAppPaletteStore(fileName: 'ui-theme'),
       readAccent: desktopWindow.systemAccent);
   await appPaletteController.load();
   // The tray icon and keeping the computer awake while recording (#226).
@@ -431,13 +432,13 @@ final class NoteTakerApp extends StatelessWidget {
             controller: startup, onQuit: _quit, child: introduced);
     final AppLanguageController? language = appLanguageController;
     final AppPaletteController? palette = appPaletteController;
-    Widget app(Locale? locale, Color seed) => MaterialApp(
+    Widget app(Locale? locale, Color seed, ThemeMode themeMode) => MaterialApp(
           title: 'Koalino',
           navigatorKey: _rootNavigatorKey,
           theme: noteTakerTheme(Brightness.light, seed: seed),
           darkTheme: noteTakerTheme(Brightness.dark, seed: seed),
-          // Follows the system's light or dark setting, including changes while the app runs.
-          themeMode: ThemeMode.system,
+          // Light, dark, or the system's setting, followed as it changes (#230).
+          themeMode: themeMode,
           // The app's text and the Material widgets' own, in the owner's or the system's
           // language (#124); Arabic lays the screens out right to left.
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -460,8 +461,10 @@ final class NoteTakerApp extends StatelessWidget {
     // The language or the palette changing rebuilds the app in place.
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable?>[language, palette]),
-      builder: (BuildContext context, Widget? child) =>
-          app(language?.locale, palette?.seed ?? noteTakerSeedColor),
+      builder: (BuildContext context, Widget? child) => app(
+          language?.locale,
+          palette?.seed ?? noteTakerSeedColor,
+          palette?.themeMode ?? ThemeMode.system),
     );
   }
 }

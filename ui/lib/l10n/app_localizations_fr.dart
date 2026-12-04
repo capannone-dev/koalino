@@ -3893,4 +3893,46 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noSummaryYetTitle => 'Pas encore de résumé';
+
+  @override
+  String get themeLabel => 'Thème';
+
+  @override
+  String get themeSystem => 'Système';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
+  String get themeDescription => 'Clair, sombre ou comme le système.';
+
+  @override
+  String photoAtTime(String time) {
+    return 'Photo · $time';
+  }
+
+  @override
+  String fileAtTime(String time) {
+    return 'Fichier · $time';
+  }
+
+  @override
+  String speakerInMeeting(String speaker, String meeting) {
+    return '$speaker dans $meeting';
+  }
+
+  @override
+  String get chatEmptyTitle => 'Que voulez-vous savoir ?';
+
+  @override
+  String get chatSuggestDecisions => 'Qu\'est-ce qui a été décidé ?';
+
+  @override
+  String get chatSuggestActions => 'Liste les actions et qui s\'en charge';
+
+  @override
+  String get chatSuggestOpen => 'Quelles questions restent ouvertes ?';
 }

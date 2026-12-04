@@ -366,3 +366,9 @@ palette, the shortcuts, About and Quit (macOS keeps a plain Settings button; its
 without a recording show no "0:00". People's single voices are dense table rows whose Assign lights up once a name
 is typed; groups play with the same ▶ icons. Projects refresh with F5 on computers. An empty summary is one block:
 heading, the AI button and Write a summary side by side, then the quieter options.
+
+**Theme and second polish pass (#230).** `ThemeModeChoice` (`palette_choice.dart`) picks Light, Dark or the system's
+theme, beside the palette, in Settings → General and on the first-run Colours page; the runners give their title bars
+the light or dark style of the surface colour Dart sends. `quiet_hint.dart` draws one-time hints on computers as an
+outlined line with their buttons beside the text. The empty chat on computers shows a heading and questions to start
+with (`chatSuggestionsKey`).

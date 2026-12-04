@@ -1019,5 +1019,17 @@
   "dropToAttachTo": "أفلت للإرفاق بـ ”{title}“",
   "dropToAddTo": "أفلت للإضافة إلى ”{name}“",
   "settingsAndMore": "الإعدادات والمزيد",
-  "noSummaryYetTitle": "لا يوجد ملخص بعد"
+  "noSummaryYetTitle": "لا يوجد ملخص بعد",
+  "themeLabel": "المظهر",
+  "themeSystem": "النظام",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "themeDescription": "فاتح أو داكن أو حسب إعداد النظام.",
+  "photoAtTime": "صورة · {time}",
+  "fileAtTime": "ملف · {time}",
+  "speakerInMeeting": "{speaker} في {meeting}",
+  "chatEmptyTitle": "ماذا تريد أن تعرف؟",
+  "chatSuggestDecisions": "ما الذي تقرر؟",
+  "chatSuggestActions": "اذكر المهام ومن يتولاها",
+  "chatSuggestOpen": "ما الأسئلة التي ما زالت مفتوحة؟"
 }

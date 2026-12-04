@@ -30,6 +30,7 @@ import 'package:note_taker_ui/infrastructure/meeting_bridge.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
 import 'package:note_taker_ui/presentation/app_commands.dart';
 import 'package:note_taker_ui/presentation/level_meter.dart';
+import 'package:note_taker_ui/presentation/quiet_hint.dart';
 import 'package:note_taker_ui/presentation/recording_screen.dart';
 import 'package:note_taker_ui/presentation/resizable_pane.dart';
 
@@ -104,38 +105,26 @@ final class _TrayHintState extends State<TrayHint> {
             if (!missing || _dismissed || seen.data != false) {
               return const SizedBox.shrink();
             }
-            final ThemeData theme = Theme.of(context);
-            return Card(
+            return QuietHint(
               key: const ValueKey<String>('tray-hint'),
+              icon: Icons.info_outline,
               margin: const EdgeInsets.only(bottom: 12),
-              color: theme.colorScheme.secondaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 8, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(l10n.gnomeTrayHint, style: theme.textTheme.bodySmall),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: <Widget>[
-                        TextButton(
-                          onPressed: () => unawaited(
-                              openWithSystem(_appIndicatorExtensionUrl)
-                                  .catchError((Object _) {})),
-                          child: Text(l10n.learnHow),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setState(() => _dismissed = true);
-                            unawaited(widget.store.markSeen(gnomeTrayTip));
-                          },
-                          child: Text(l10n.gotIt),
-                        ),
-                      ],
-                    ),
-                  ],
+              message: Text(l10n.gnomeTrayHint),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => unawaited(
+                      openWithSystem(_appIndicatorExtensionUrl)
+                          .catchError((Object _) {})),
+                  child: Text(l10n.learnHow),
                 ),
-              ),
+                TextButton(
+                  onPressed: () {
+                    setState(() => _dismissed = true);
+                    unawaited(widget.store.markSeen(gnomeTrayTip));
+                  },
+                  child: Text(l10n.gotIt),
+                ),
+              ],
             );
           },
         ),

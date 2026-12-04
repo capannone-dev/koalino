@@ -358,6 +358,8 @@ final class _FirstRunFlowState extends State<FirstRunFlow> {
               style: theme.textTheme.headlineSmall),
         ),
         const SizedBox(height: 24),
+        ThemeModeChoice(controller: palette),
+        const SizedBox(height: 16),
         PaletteChoice(controller: palette),
         const SizedBox(height: 16),
         Text(l10n.changeLaterInSettings,

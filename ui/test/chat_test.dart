@@ -246,4 +246,27 @@ void main() {
     await show(tester);
     expect(find.byTooltip('Who answers'), findsNothing);
   });
+
+  testWidgets('an empty chat on a computer offers questions to start with',
+      (WidgetTester tester) async {
+    answers = <Map<String, Object?>>[
+      <String, Object?>{'ok': true, 'messages': <Object?>[]},
+      <String, Object?>{
+        'ok': true,
+        'question': message('user', 'What was decided?'),
+        'answer': message('assistant', 'To ship on Friday.'),
+      },
+    ];
+    await show(tester);
+    expect(find.text('What would you like to know?'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byKey(chatSuggestionsKey),
+            matching: find.byType(ActionChip)),
+        findsNWidgets(3));
+    await tester.tap(find.text('What was decided?'));
+    await tester.pumpAndSettle();
+    expect(requests.last['question'], 'What was decided?');
+    expect(find.text('To ship on Friday.'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

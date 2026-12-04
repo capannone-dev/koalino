@@ -222,6 +222,9 @@ final class SettingsScreen extends StatelessWidget {
           <String>[
             l10n.appLanguage,
             l10n.appLanguageDescription,
+            l10n.themeLabel,
+            l10n.themeLight,
+            l10n.themeDark,
             l10n.colours,
             l10n.paletteKoalino,
             l10n.paletteSystem,
@@ -234,6 +237,15 @@ final class SettingsScreen extends StatelessWidget {
                   _appLanguageTile(appLanguage),
                 if (paletteController case final AppPaletteController palette)
                   ListTile(
+                    leading: const Icon(Icons.contrast),
+                    title: Text(l10n.themeLabel),
+                    subtitle: Text(l10n.themeDescription),
+                    trailing: ThemeModeChoice(controller: palette),
+                  ),
+                if (paletteController case final AppPaletteController palette)
+                  ListTile(
+                    // The icon sits by the heading, not halfway down the cards.
+                    titleAlignment: ListTileTitleAlignment.top,
                     leading: const Icon(Icons.palette_outlined),
                     title: Text(l10n.colours),
                     subtitle: Padding(

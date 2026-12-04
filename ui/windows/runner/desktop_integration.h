@@ -69,6 +69,10 @@ class DesktopChannel {
   // Side effects: Shows the window or the tray menu, and sends the chosen command to Dart.
   bool HandleTrayMessage(UINT message, WPARAM wparam, LPARAM lparam);
 
+  // Gives the title bar the app's light or dark theme again (#230), after Windows' colour
+  // change made the runner apply the system's. Side effects: Sets a DWM window attribute.
+  void ReapplyTitleBarTheme();
+
  private:
   // Shows or updates the tray icon from Dart's `setTray` arguments.
   void UpdateTray(const flutter::EncodableMap& arguments);
@@ -89,6 +93,9 @@ class DesktopChannel {
   // Commands that came before Dart called `ready`.
   std::vector<std::string> pending_;
   bool dart_ready_ = false;
+  // The app's theme, once Dart sent its surface colour (#230).
+  bool app_theme_known_ = false;
+  BOOL app_dark_ = FALSE;
 
   // The tray icon (#226).
   NOTIFYICONDATAW tray_{};

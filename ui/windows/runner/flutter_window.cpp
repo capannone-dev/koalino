@@ -96,6 +96,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         return TRUE;
       }
       break;
+    case WM_DWMCOLORIZATIONCOLORCHANGED: {
+      // The base class applies Windows' light or dark title bar; the app's own theme wins (#230).
+      const LRESULT handled =
+          Win32Window::MessageHandler(hwnd, message, wparam, lparam);
+      if (desktop_channel_) desktop_channel_->ReapplyTitleBarTheme();
+      return handled;
+    }
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);

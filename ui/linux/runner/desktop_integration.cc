@@ -339,6 +339,12 @@ static gint64 portal_accent_color() {
   return (static_cast<gint64>(0xff) << 24) | (byte(red) << 16) | (byte(green) << 8) | byte(blue);
 }
 
+// Set once Dart has sent its surface colour: from then on the title bar's light or dark style
+// follows the app's theme, not the desktop portal's (#230).
+static gboolean title_bar_follows_app = FALSE;
+
+gboolean desktop_title_bar_follows_app() { return title_bar_follows_app; }
+
 static void method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
                            gpointer user_data) {
   DesktopIntegration* self = static_cast<DesktopIntegration*>(user_data);
@@ -422,6 +428,14 @@ static void method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call,
     GdkRGBA color = {((argb >> 16) & 0xff) / 255.0, ((argb >> 8) & 0xff) / 255.0,
                      (argb & 0xff) / 255.0, ((argb >> 24) & 0xff) / 255.0};
     fl_view_set_background_color(self->view, &color);
+    // The title bar follows the app's own light or dark theme (#230), which the owner may set
+    // apart from the desktop's: a dark surface asks GTK for its dark variant.
+    const gdouble luminance = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue;
+    title_bar_follows_app = TRUE;
+    GtkSettings* settings = gtk_settings_get_default();
+    if (settings != nullptr) {
+      g_object_set(settings, "gtk-application-prefer-dark-theme", luminance < 0.5, nullptr);
+    }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());

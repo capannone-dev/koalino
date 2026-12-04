@@ -44,6 +44,8 @@ constexpr int kDefaultHeight = 820;
 
 // Windows 11's title bar colour attribute (#228); older systems ignore it.
 constexpr DWORD kCaptionColorAttribute = 35;
+// The light or dark title bar text and buttons.
+constexpr DWORD kImmersiveDarkModeAttribute = 20;
 
 // Reads Windows' accent colour (#228) from the value the Settings app keeps for the window
 // manager: a DWORD in 0xAABBGGRR order.
@@ -349,17 +351,27 @@ DesktopChannel::DesktopChannel(flutter::BinaryMessenger* messenger, HWND window,
           result->Success();
         } else if (method == "setBackgroundColor") {
           // The Flutter view covers the whole client area; on Windows 11 the title bar takes the
-          // app's surface colour, so bar and app read as one piece (#228).
-          if (const auto* argb = std::get_if<int32_t>(call.arguments())) {
-            const DWORD value = static_cast<DWORD>(*argb);
-            COLORREF caption = RGB((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
-            ::DwmSetWindowAttribute(window_, kCaptionColorAttribute, &caption,
-                                    sizeof(caption));
+          // app's surface colour (#228), and its text and buttons the app's light or dark
+          // theme (#230), which the owner may set apart from Windows'.
+          int64_t argb = -1;
+          if (const auto* narrow = std::get_if<int32_t>(call.arguments())) {
+            argb = static_cast<uint32_t>(*narrow);
           } else if (const auto* wide = std::get_if<int64_t>(call.arguments())) {
-            const DWORD value = static_cast<DWORD>(*wide);
-            COLORREF caption = RGB((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
+            argb = *wide;
+          }
+          if (argb >= 0) {
+            const DWORD value = static_cast<DWORD>(argb);
+            const int red = (value >> 16) & 0xFF;
+            const int green = (value >> 8) & 0xFF;
+            const int blue = value & 0xFF;
+            COLORREF caption = RGB(red, green, blue);
             ::DwmSetWindowAttribute(window_, kCaptionColorAttribute, &caption,
                                     sizeof(caption));
+            BOOL dark = (0.2126 * red + 0.7152 * green + 0.0722 * blue) < 128;
+            ::DwmSetWindowAttribute(window_, kImmersiveDarkModeAttribute, &dark,
+                                    sizeof(dark));
+            app_dark_ = dark;
+            app_theme_known_ = true;
           }
           result->Success();
         } else if (method == "systemAccent") {
@@ -380,6 +392,13 @@ DesktopChannel::DesktopChannel(flutter::BinaryMessenger* messenger, HWND window,
           result->NotImplemented();
         }
       });
+}
+
+void DesktopChannel::ReapplyTitleBarTheme() {
+  if (app_theme_known_) {
+    ::DwmSetWindowAttribute(window_, kImmersiveDarkModeAttribute, &app_dark_,
+                            sizeof(app_dark_));
+  }
 }
 
 DesktopChannel::~DesktopChannel() {
