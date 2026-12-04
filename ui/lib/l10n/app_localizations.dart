@@ -6159,6 +6159,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop to add to “{name}”'**
   String dropToAddTo(String name);
+
+  /// No description provided for @settingsAndMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and more'**
+  String get settingsAndMore;
+
+  /// No description provided for @noSummaryYetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary yet'**
+  String get noSummaryYetTitle;
 }
 
 class _AppLocalizationsDelegate

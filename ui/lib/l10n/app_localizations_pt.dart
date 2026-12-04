@@ -3871,4 +3871,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String dropToAddTo(String name) {
     return 'Largue para adicionar a “$name”';
   }
+
+  @override
+  String get settingsAndMore => 'Definições e mais';
+
+  @override
+  String get noSummaryYetTitle => 'Ainda sem resumo';
 }

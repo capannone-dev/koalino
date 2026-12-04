@@ -3910,4 +3910,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String dropToAddTo(String name) {
     return 'Ablegen, um zu „$name“ hinzuzufügen';
   }
+
+  @override
+  String get settingsAndMore => 'Einstellungen und mehr';
+
+  @override
+  String get noSummaryYetTitle => 'Noch keine Zusammenfassung';
 }

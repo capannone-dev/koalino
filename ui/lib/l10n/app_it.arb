@@ -1017,5 +1017,7 @@
   "chooseColoursTitle": "Scegli i colori di Koalino",
   "changeLaterInSettings": "Puoi cambiarlo più tardi nelle Impostazioni.",
   "dropToAttachTo": "Rilascia per allegare a “{title}”",
-  "dropToAddTo": "Rilascia per aggiungere a “{name}”"
+  "dropToAddTo": "Rilascia per aggiungere a “{name}”",
+  "settingsAndMore": "Impostazioni e altro",
+  "noSummaryYetTitle": "Ancora nessun riassunto"
 }

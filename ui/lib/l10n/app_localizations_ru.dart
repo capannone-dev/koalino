@@ -3891,4 +3891,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String dropToAddTo(String name) {
     return 'Отпустите, чтобы добавить в «$name»';
   }
+
+  @override
+  String get settingsAndMore => 'Настройки и другое';
+
+  @override
+  String get noSummaryYetTitle => 'Резюме пока нет';
 }

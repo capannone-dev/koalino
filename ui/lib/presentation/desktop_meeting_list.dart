@@ -547,7 +547,8 @@ final class _DesktopMeetingRowState extends State<_DesktopMeetingRow> {
         widget.chosen || (!widget.selecting && widget.current);
     final String meta = <String>[
       _when(),
-      formatMeetingDuration(meeting.durationMs),
+      // A meeting without a recording (notes, files) shows no "0:00".
+      if (meeting.durationMs > 0) formatMeetingDuration(meeting.durationMs),
       if (meeting.recordedOnLabel case final String devices) devices,
     ].join(' · ');
     return MouseRegion(

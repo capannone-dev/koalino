@@ -4560,3 +4560,13 @@ speaker (the default sink, whose monitor the app records) and the owner into a v
   Dropping audio to create a meeting waits for a core import.
 - **Golden tests** from the plan were not added: the test font draws boxes, so they would
   catch little that the widget tests do not, and they break with every Flutter update.
+
+## 2026-12-04 — Desktop polish pass (#229)
+
+- **One gear button for Settings and the app menu** on Windows and Linux, as in VS Code: two
+  stacked buttons at the rail's bottom read as clutter. Settings stays one keystroke away
+  (Ctrl+,) and is the menu's first item. macOS is unchanged (menu bar).
+- **Assign is disabled until a name is typed** on computers, so a list of voices is not a
+  column of filled buttons; phones keep their behaviour.
+- **No refresh button on computers** (Projects): F5 refreshes; the list reloads on its own
+  after edits.

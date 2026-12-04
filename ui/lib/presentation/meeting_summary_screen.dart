@@ -22,6 +22,7 @@ import 'package:note_taker_ui/presentation/markdown_view.dart';
 import 'package:note_taker_ui/presentation/meeting_edit_widgets.dart';
 import 'package:note_taker_ui/presentation/readable_width.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Finds the "Summarize with" selector in tests.
 const Key summaryConnectionSelectorKey = ValueKey<String>('summary-connection');
@@ -433,6 +434,16 @@ final class _MeetingSummaryScreenState extends State<MeetingSummaryScreen> {
                 (connections.isEmpty ? null : connections.first.id);
         final bool writing = controller.isSummarizing(widget.meetingId);
         final StoredSummary? summary = state?.summary;
+        // On computers an empty summary is one block: the heading, the way to get one written
+        // and Write it yourself side by side, then the quieter options.
+        final bool emptyDesktop =
+            isDesktopPlatform && summary == null && state != null;
+        final Widget writeYourself = OutlinedButton.icon(
+          key: const ValueKey<String>('write-summary'),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.writeASummary),
+          onPressed: () => _editText(''),
+        );
         // The list fills the page so the wheel scrolls anywhere across it (#142).
         return ReadableWidth(
           maxWidth: 840,
@@ -453,25 +464,49 @@ final class _MeetingSummaryScreenState extends State<MeetingSummaryScreen> {
                 ),
                 const SizedBox(height: 12),
               ],
+              if (emptyDesktop) ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.auto_awesome_outlined,
+                        color: theme.colorScheme.primary),
+                    const SizedBox(width: 12),
+                    Text(l10n.noSummaryYetTitle,
+                        style: theme.textTheme.titleMedium),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               if (connections.isEmpty)
                 if (!controller.asksPairedComputer)
                   // The step itself, not directions to it (#201).
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(l10n.summariesNeedAnAi),
-                      const SizedBox(height: 8),
-                      FilledButton.icon(
-                        key: addAiConnectionKey,
-                        icon: const Icon(Icons.add),
-                        label: Text(l10n.addAnAiConnection),
-                        onPressed: () async {
-                          await Navigator.of(context).push(MaterialPageRoute<
-                                  void>(
-                              builder: (BuildContext context) =>
-                                  AiSettingsScreen(controller: controller)));
-                          await controller.load();
-                        },
+                      Text(l10n.summariesNeedAnAi,
+                          style: emptyDesktop
+                              ? theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant)
+                              : null),
+                      SizedBox(height: emptyDesktop ? 16 : 8),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          FilledButton.icon(
+                            key: addAiConnectionKey,
+                            icon: const Icon(Icons.add),
+                            label: Text(l10n.addAnAiConnection),
+                            onPressed: () async {
+                              await Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                      builder: (BuildContext context) =>
+                                          AiSettingsScreen(
+                                              controller: controller)));
+                              await controller.load();
+                            },
+                          ),
+                          if (emptyDesktop) writeYourself,
+                        ],
                       ),
                     ],
                   )
@@ -508,6 +543,7 @@ final class _MeetingSummaryScreenState extends State<MeetingSummaryScreen> {
                           : () => controller.summarize(widget.meetingId,
                               connectionId: chosen),
                     ),
+                    if (emptyDesktop) writeYourself,
                   ],
                 ),
               const SizedBox(height: 8),
@@ -549,8 +585,10 @@ final class _MeetingSummaryScreenState extends State<MeetingSummaryScreen> {
                 const SizedBox(height: 12),
                 Text(message, style: theme.textTheme.bodyMedium),
               ],
-              const Divider(height: 32),
-              if (summary == null) ...<Widget>[
+              if (!emptyDesktop) const Divider(height: 32),
+              if (emptyDesktop)
+                const SizedBox.shrink()
+              else if (summary == null) ...<Widget>[
                 Text(state == null ? l10n.loading : l10n.noSummaryYet),
                 if (state != null)
                   Align(

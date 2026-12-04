@@ -1017,5 +1017,7 @@
   "chooseColoursTitle": "Выберите цвета Koalino",
   "changeLaterInSettings": "Это можно изменить позже в настройках.",
   "dropToAttachTo": "Отпустите, чтобы прикрепить к «{title}»",
-  "dropToAddTo": "Отпустите, чтобы добавить в «{name}»"
+  "dropToAddTo": "Отпустите, чтобы добавить в «{name}»",
+  "settingsAndMore": "Настройки и другое",
+  "noSummaryYetTitle": "Резюме пока нет"
 }

@@ -3887,4 +3887,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String dropToAddTo(String name) {
     return 'Déposez pour ajouter à « $name »';
   }
+
+  @override
+  String get settingsAndMore => 'Réglages et plus';
+
+  @override
+  String get noSummaryYetTitle => 'Pas encore de résumé';
 }

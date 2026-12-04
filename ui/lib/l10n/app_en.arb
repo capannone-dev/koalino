@@ -2799,5 +2799,9 @@
   "dropToAttachTo": "Drop to attach to “{title}”",
   "@dropToAttachTo": {"placeholders": {"title": {"type": "String"}}},
   "dropToAddTo": "Drop to add to “{name}”",
-  "@dropToAddTo": {"placeholders": {"name": {"type": "String"}}}
+  "@dropToAddTo": {"placeholders": {"name": {"type": "String"}}},
+  "settingsAndMore": "Settings and more",
+  "@settingsAndMore": {},
+  "noSummaryYetTitle": "No summary yet",
+  "@noSummaryYetTitle": {}
 }

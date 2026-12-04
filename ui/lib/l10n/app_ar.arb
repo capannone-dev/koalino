@@ -1017,5 +1017,7 @@
   "chooseColoursTitle": "اختر ألوان Koalino",
   "changeLaterInSettings": "يمكنك تغيير ذلك لاحقًا في الإعدادات.",
   "dropToAttachTo": "أفلت للإرفاق بـ ”{title}“",
-  "dropToAddTo": "أفلت للإضافة إلى ”{name}“"
+  "dropToAddTo": "أفلت للإضافة إلى ”{name}“",
+  "settingsAndMore": "الإعدادات والمزيد",
+  "noSummaryYetTitle": "لا يوجد ملخص بعد"
 }

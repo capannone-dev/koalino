@@ -3607,4 +3607,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String dropToAddTo(String name) {
     return '拖放以添加到“$name”';
   }
+
+  @override
+  String get settingsAndMore => '设置及更多';
+
+  @override
+  String get noSummaryYetTitle => '还没有摘要';
 }

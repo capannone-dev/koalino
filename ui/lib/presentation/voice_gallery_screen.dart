@@ -228,9 +228,9 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
         decoration: BoxDecoration(
             border: Border(
                 bottom: BorderSide(color: theme.colorScheme.outlineVariant))),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             SizedBox(
               width: 48,
@@ -246,7 +246,7 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
             Expanded(
               flex: 3,
               child: Padding(
-                padding: const EdgeInsets.only(top: 6, right: 12),
+                padding: const EdgeInsets.only(right: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -264,7 +264,7 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
               Expanded(
                 flex: 2,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 6, right: 12),
+                  padding: const EdgeInsets.only(right: 12),
                   child: Text(cluster.meetingTitle ?? l10n.untitledMeeting,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -409,7 +409,10 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
                 const SizedBox(width: 12),
                 FilledButton(
                   key: ValueKey<String>('assign-$keyId'),
-                  onPressed: controller.isLoading
+                  // On computers Assign lights up once a name is typed, so a list of voices
+                  // is not a column of loud buttons.
+                  onPressed: controller.isLoading ||
+                          (isDesktopPlatform && typed.text.trim().isEmpty)
                       ? null
                       : () => onAssign(nameController.text),
                   child: Text(match == null
@@ -472,6 +475,8 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
         focusNode: fieldFocus,
         decoration: InputDecoration(
           labelText: l10n.name,
+          // Rows of a table on computers: fields as tall as the buttons beside them.
+          isDense: isDesktopPlatform,
           border: const OutlineInputBorder(),
         ),
         textInputAction: TextInputAction.done,
@@ -595,10 +600,10 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   if (canPlay)
-                    TextButton(
+                    _playButton(
                       key: ValueKey<String>('play-group-${group.groupId}'),
+                      playing: isPlaying,
                       onPressed: () => controller.playGroup(group),
-                      child: Text(isPlaying ? l10n.stop : l10n.play),
                     ),
                   IconButton(
                     key: ValueKey<String>('delete-${group.groupId}'),
@@ -655,14 +660,32 @@ final class _VoiceGalleryScreenState extends State<VoiceGalleryScreen> {
           ),
         ),
         if (voice.hasReviewClip)
-          TextButton(
+          _playButton(
             key: ValueKey<String>('play-${voice.clusterId}'),
+            playing: isPlaying,
             onPressed: () => controller.play(voice),
-            child: Text(isPlaying ? l10n.stop : l10n.play),
           ),
       ],
     );
   }
+
+  /// Play or Stop: an icon on computers, like the single voices' rows; a word on phones.
+  Widget _playButton(
+          {required Key key,
+          required bool playing,
+          required VoidCallback onPressed}) =>
+      isDesktopPlatform
+          ? IconButton(
+              key: key,
+              tooltip: playing ? l10n.stop : l10n.play,
+              icon: Icon(playing ? Icons.stop : Icons.play_arrow),
+              onPressed: onPressed,
+            )
+          : TextButton(
+              key: key,
+              onPressed: onPressed,
+              child: Text(playing ? l10n.stop : l10n.play),
+            );
 
   /// Asks before deleting every voice of a group, then deletes them.
   Future<void> _confirmDeleteGroup(

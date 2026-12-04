@@ -512,41 +512,57 @@ final class _HomeShellState extends State<HomeShell> {
         ]),
       ];
 
-  /// The ≡ menu at the bottom of the rail on Windows and Linux (#224): the palette, the
-  /// shortcuts, About and Quit, each with its key.
-  Widget _appMenu() => MenuAnchor(
-        menuChildren: <Widget>[
-          for (final AppCommand command in <AppCommand>[
-            AppCommand.palette,
-            AppCommand.shortcuts,
-          ])
-            MenuItemButton(
-              leadingIcon: Icon(command.icon),
-              shortcut: command.activator,
-              onPressed: _handler(command),
-              child: Text(command.label),
-            ),
-          MenuItemButton(
-            leadingIcon: const Icon(Icons.info_outline),
-            onPressed: () => showAboutKoalino(context),
-            child: Text(l10n.about(appName)),
-          ),
-          const Divider(height: 8),
-          MenuItemButton(
-            leadingIcon: Icon(AppCommand.quit.icon),
-            shortcut: AppCommand.quit.activator,
-            onPressed: _handler(AppCommand.quit),
-            child: Text(AppCommand.quit.label),
-          ),
-        ],
-        builder: (BuildContext context, MenuController menu, Widget? child) =>
-            IconButton(
-          key: appMenuButtonKey,
-          tooltip: l10n.appMenu,
-          icon: const Icon(Icons.menu),
-          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+  /// The gear at the bottom of the rail on Windows and Linux: Settings first, then the palette,
+  /// the shortcuts, About and Quit, each with its key (#224). One button instead of a Settings
+  /// button over a separate ≡ menu.
+  Widget _appMenu({
+    required ({
+      IconData icon,
+      IconData selectedIcon,
+      String label,
+      WidgetBuilder builder
+    }) destination,
+    required bool selected,
+    required bool showLabel,
+    required VoidCallback openSettings,
+  }) {
+    MenuItemButton item(AppCommand command, {VoidCallback? onPressed}) =>
+        MenuItemButton(
+          leadingIcon: Icon(command.icon),
+          shortcut: command.activator,
+          onPressed: onPressed ?? _handler(command),
+          child: Text(command.label),
+        );
+    return MenuAnchor(
+      alignmentOffset: const Offset(8, 0),
+      menuChildren: <Widget>[
+        item(AppCommand.settings, onPressed: openSettings),
+        const Divider(height: 8),
+        item(AppCommand.palette),
+        item(AppCommand.shortcuts),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.info_outline),
+          onPressed: () => showAboutKoalino(context),
+          child: Text(l10n.about(appName)),
         ),
-      );
+        const Divider(height: 8),
+        item(AppCommand.quit),
+      ],
+      builder: (BuildContext context, MenuController menu, Widget? child) =>
+          Tooltip(
+        message: l10n.settingsAndMore,
+        child: KeyedSubtree(
+          key: appMenuButtonKey,
+          child: _RailButton(
+            destination: destination,
+            selected: selected || menu.isOpen,
+            showLabel: showLabel,
+            onTap: () => menu.isOpen ? menu.close() : menu.open(),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// The destination command of the rail entry labelled `label`.
   AppCommand? _destinationCommand(String label) => label == l10n.meetings
@@ -683,7 +699,18 @@ final class _HomeShellState extends State<HomeShell> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        if (settingsApart)
+                        // Windows and Linux: one gear button for Settings and the app's
+                        // commands, as in VS Code; macOS has them in its menu bar (#224).
+                        if (settingsApart &&
+                            isDesktopPlatform &&
+                            !usesCommandKey)
+                          _appMenu(
+                            destination: destinations.last,
+                            selected: selectedIndex == railCount,
+                            showLabel: !compactRail,
+                            openSettings: () => _selectDestination(railCount),
+                          )
+                        else if (settingsApart)
                           Tooltip(
                             message: _railTooltip(destinations.last.label),
                             child: _RailButton(
@@ -693,11 +720,6 @@ final class _HomeShellState extends State<HomeShell> {
                               onTap: () => _selectDestination(railCount),
                             ),
                           ),
-                        // macOS has the menu bar instead (#224).
-                        if (isDesktopPlatform && !usesCommandKey) ...<Widget>[
-                          const SizedBox(height: 8),
-                          _appMenu(),
-                        ],
                       ],
                     ),
                   ),

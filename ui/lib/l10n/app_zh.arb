@@ -1017,5 +1017,7 @@
   "chooseColoursTitle": "选择 Koalino 的颜色",
   "changeLaterInSettings": "以后可以在设置中更改。",
   "dropToAttachTo": "拖放以附加到“{title}”",
-  "dropToAddTo": "拖放以添加到“{name}”"
+  "dropToAddTo": "拖放以添加到“{name}”",
+  "settingsAndMore": "设置及更多",
+  "noSummaryYetTitle": "还没有摘要"
 }

@@ -360,3 +360,9 @@ for accents, 6 px corners, compact density and fading pages; the seed is Koalino
 (`AppPaletteController`), chosen with `palette_choice.dart` on the first-run Colours page and in Settings → General.
 `file_drop_zone.dart` (`desktop_drop`) attaches files dropped on a meeting and adds files dropped on a project, with a
 dashed highlight saying what dropping does.
+
+**Polish (#229).** On Windows and Linux the rail ends with one gear button whose menu holds Settings, the command
+palette, the shortcuts, About and Quit (macOS keeps a plain Settings button; its menu bar has the rest). Meetings
+without a recording show no "0:00". People's single voices are dense table rows whose Assign lights up once a name
+is typed; groups play with the same ▶ icons. Projects refresh with F5 on computers. An empty summary is one block:
+heading, the AI button and Write a summary side by side, then the quieter options.

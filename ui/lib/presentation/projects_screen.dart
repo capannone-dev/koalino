@@ -6,7 +6,10 @@
 // pages. Wide windows (#142) show columns, each resizable: the project tree, then the chosen
 // project's subprojects, meetings and files (its page), then the chosen meeting or file.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:note_taker_ui/controllers/projects_controller.dart';
 import 'package:note_taker_ui/controllers/summaries_controller.dart';
 import 'package:note_taker_ui/infrastructure/project_bridge.dart';
@@ -22,6 +25,7 @@ import 'package:note_taker_ui/presentation/resizable_pane.dart';
 import 'package:note_taker_ui/presentation/resource_viewer_screen.dart';
 import 'package:note_taker_ui/presentation/search_screen.dart';
 import 'package:note_taker_ui/l10n/l10n.dart';
+import 'package:note_taker_ui/presentation/desktop_platform.dart';
 
 /// Lists projects and opens them.
 final class ProjectsScreen extends StatefulWidget {
@@ -193,17 +197,30 @@ final class _ProjectsScreenState extends State<ProjectsScreen> {
             icon: const Icon(Icons.search),
             onPressed: () => _search(bridge),
           ),
-        IconButton(
-          tooltip: l10n.refresh,
-          icon: const Icon(Icons.refresh),
-          onPressed: widget.controller.refresh,
-        ),
+        // Computers refresh with F5 instead of a button (see `_columns`).
+        if (!isDesktopPlatform)
+          IconButton(
+            tooltip: l10n.refresh,
+            icon: const Icon(Icons.refresh),
+            onPressed: widget.controller.refresh,
+          ),
       ];
 
   /// The desktop columns: tree, project page, meeting or file (#142).
   Widget _columns(BuildContext context, double width) {
     final double paneLimit = (width - _minShownWidth) / 2;
     final String? selected = _selectedProjectId;
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.f5): () =>
+            unawaited(widget.controller.refresh()),
+      },
+      child: _columnsPage(context, width, paneLimit, selected),
+    );
+  }
+
+  Widget _columnsPage(
+      BuildContext context, double width, double paneLimit, String? selected) {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.projects),

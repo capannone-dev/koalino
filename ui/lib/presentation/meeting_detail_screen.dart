@@ -902,8 +902,12 @@ final class _MeetingContent extends StatelessWidget {
       spacing: 16,
       runSpacing: 4,
       children: <Widget>[
-        detail(Icons.schedule,
-            '${formatMeetingWhen(summary.createdAt)} · ${formatMeetingDuration(summary.durationMs)}'),
+        // A meeting without a recording shows no "0:00".
+        detail(
+            Icons.schedule,
+            summary.durationMs > 0
+                ? '${formatMeetingWhen(summary.createdAt)} · ${formatMeetingDuration(summary.durationMs)}'
+                : formatMeetingWhen(summary.createdAt)),
         if (describeTranscriptionLanguages(summary.transcriptionLanguages)
             case final String languages)
           detail(Icons.translate, languages),
@@ -988,7 +992,7 @@ final class _MeetingContent extends StatelessWidget {
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final List<String> details = <String>[
       formatMeetingWhen(summary.createdAt),
-      formatMeetingDuration(summary.durationMs),
+      if (summary.durationMs > 0) formatMeetingDuration(summary.durationMs),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

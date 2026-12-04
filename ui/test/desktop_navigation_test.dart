@@ -171,14 +171,20 @@ void main() {
   });
 
   group('menus and tooltips (#224)', () {
-    testWidgets('the ≡ menu lists commands with their keys',
+    testWidgets('one gear button holds Settings and the app commands',
         (WidgetTester tester) async {
       await _pumpDesktopShell(tester);
+      expect(find.byIcon(Icons.menu), findsNothing,
+          reason: 'no separate ≡ button under Settings');
       await tester.tap(find.byKey(appMenuButtonKey));
       await tester.pumpAndSettle();
       expect(find.text('Keyboard shortcuts'), findsOneWidget);
       expect(find.text('Quit'), findsOneWidget);
       expect(find.text('Ctrl+Q'), findsOneWidget);
+      expect(find.text('Ctrl+,'), findsOneWidget);
+      await tester.tap(find.widgetWithText(MenuItemButton, 'Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings screen'), findsOneWidget);
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
     testWidgets('macOS has the menu bar instead of the ≡ menu',
@@ -191,7 +197,7 @@ void main() {
       await _pumpDesktopShell(tester);
       expect(find.byTooltip('Record (Ctrl+Shift+R)'), findsOneWidget);
       expect(find.byTooltip('Projects (Ctrl+2)'), findsWidgets);
-      expect(find.byTooltip('Settings (Ctrl+,)'), findsOneWidget);
+      expect(find.byTooltip('Settings and more'), findsOneWidget);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
   });
 

@@ -3875,4 +3875,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String dropToAddTo(String name) {
     return 'أفلت للإضافة إلى ”$name“';
   }
+
+  @override
+  String get settingsAndMore => 'الإعدادات والمزيد';
+
+  @override
+  String get noSummaryYetTitle => 'لا يوجد ملخص بعد';
 }

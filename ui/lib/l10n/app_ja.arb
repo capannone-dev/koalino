@@ -1017,5 +1017,7 @@
   "chooseColoursTitle": "Koalino の色を選ぶ",
   "changeLaterInSettings": "あとで設定から変更できます。",
   "dropToAttachTo": "ドロップして「{title}」に添付",
-  "dropToAddTo": "ドロップして「{name}」に追加"
+  "dropToAddTo": "ドロップして「{name}」に追加",
+  "settingsAndMore": "設定など",
+  "noSummaryYetTitle": "要約はまだありません"
 }

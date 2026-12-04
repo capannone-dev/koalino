@@ -3684,4 +3684,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String dropToAddTo(String name) {
     return 'ドロップして「$name」に追加';
   }
+
+  @override
+  String get settingsAndMore => '設定など';
+
+  @override
+  String get noSummaryYetTitle => '要約はまだありません';
 }
