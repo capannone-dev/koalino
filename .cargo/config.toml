@@ -1,0 +1,12 @@
+# Cargo settings shared by every build of the workspace.
+#
+# Android 15 devices may use 16 KB memory pages, and Google Play rejects apps whose native
+# libraries are aligned for 4 KB pages only (#127). NDK r27c still links with 4 KB alignment by
+# default, so the core library for Android is linked with 16 KB pages explicitly. This also
+# applies to the GitHub release and F-Droid builds, which run on the same phones.
+
+[target.aarch64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
+
+[target.x86_64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
