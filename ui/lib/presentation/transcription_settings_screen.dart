@@ -65,6 +65,11 @@ const Key glossarySaveKey = ValueKey<String>('glossary-save');
 const bool appBundlesWhisperModel =
     !bool.fromEnvironment('KOALINO_NO_BUNDLED_MODELS');
 
+/// Whether this build may offer the NPU download (#75). The Google Play build (#127) is built
+/// with `--dart-define=KOALINO_PLAY_STORE=true` and does not: Play's policy forbids apps from
+/// downloading native code (Qualcomm's QNN libraries) from outside Google Play.
+const bool appOffersNpuDownload = !bool.fromEnvironment('KOALINO_PLAY_STORE');
+
 /// Speed and accuracy hints for each size, from measurements on Italian speech (see #67, #69).
 ///
 /// Inputs: Whether the app ships `base`, which its hint then says. Outputs: Hints by size.
@@ -137,12 +142,14 @@ final class TranscriptionSettingsScreen extends StatefulWidget {
   ///
   /// Inputs: The controller, the default transcription language's code (for the warning on
   /// English-only models), on a phone the bridge for running the after-meeting pass while the app
-  /// is closed (#87), and whether the app ships Whisper `base` (default: this build's setting).
+  /// is closed (#87), whether the app ships Whisper `base`, and whether it may offer the NPU
+  /// download (both default to this build's setting).
   const TranscriptionSettingsScreen({
     required this.controller,
     required this.languageCode,
     this.backgroundPass,
     this.bundlesWhisperModel = appBundlesWhisperModel,
+    this.offersNpuDownload = appOffersNpuDownload,
     super.key,
   });
 
@@ -151,6 +158,9 @@ final class TranscriptionSettingsScreen extends StatefulWidget {
 
   /// Whether the app ships Whisper `base`; tests set it, the build decides it otherwise.
   final bool bundlesWhisperModel;
+
+  /// Whether the NPU tiles may appear; false in the Google Play build (#127).
+  final bool offersNpuDownload;
 
   /// Offers the battery exemption the background pass needs; null off Android.
   final BackgroundPassBridge? backgroundPass;
@@ -213,7 +223,8 @@ final class _TranscriptionSettingsScreenState
                     child: Text(message),
                   ),
                 // On a phone with an AI chip, the NPU is the main choice (#75).
-                if (settings.npu.supported) ...<Widget>[
+                if (settings.npu.supported &&
+                    widget.offersNpuDownload) ...<Widget>[
                   ..._npuTiles(settings.npu),
                   const Divider(),
                 ],

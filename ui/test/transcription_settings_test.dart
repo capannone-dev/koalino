@@ -284,7 +284,8 @@ Future<TranscriptionSettingsController> _pump(
     WidgetTester tester, _FakeBridge bridge,
     {String language = 'it',
     NpuDownloader? npuDownloader,
-    bool bundlesWhisperModel = true}) async {
+    bool bundlesWhisperModel = true,
+    bool offersNpuDownload = true}) async {
   final TranscriptionSettingsController controller =
       TranscriptionSettingsController(
           bridge: bridge,
@@ -296,7 +297,8 @@ Future<TranscriptionSettingsController> _pump(
     home: TranscriptionSettingsScreen(
         controller: controller,
         languageCode: language,
-        bundlesWhisperModel: bundlesWhisperModel),
+        bundlesWhisperModel: bundlesWhisperModel,
+        offersNpuDownload: offersNpuDownload),
   ));
   await tester.pumpAndSettle();
   return controller;
@@ -913,6 +915,20 @@ void main() {
   testWidgets('the NPU is offered only on a phone that can run it',
       (WidgetTester tester) async {
     await _pump(tester, _FakeBridge());
+    expect(find.byKey(npuDownloadKey), findsNothing);
+    expect(find.byKey(npuSwitchKey), findsNothing);
+  });
+
+  testWidgets(
+      'the Google Play build never offers the NPU download, even on a phone that can run it',
+      (WidgetTester tester) async {
+    final _FakeBridge bridge = _FakeBridge()
+      ..npu = const NpuStatus(
+          available: true,
+          supported: true,
+          directory: '/data/npu',
+          build: _eightGen3);
+    await _pump(tester, bridge, offersNpuDownload: false);
     expect(find.byKey(npuDownloadKey), findsNothing);
     expect(find.byKey(npuSwitchKey), findsNothing);
   });

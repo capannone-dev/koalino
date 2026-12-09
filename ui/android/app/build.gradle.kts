@@ -35,7 +35,14 @@ android {
     // The Whisper model staged by tools/cross/fetch-model.sh ships as an APK asset (Issue #45:
     // the app must transcribe out of the box). It is stored uncompressed so WhisperModel.kt can
     // read its length and copy it quickly; it compresses poorly anyway.
-    sourceSets["main"].assets.srcDir("../../native/android-assets")
+    // The Google Play bundle (#127, KOALINO_PLAY_BUNDLE=1) instead carries them in the
+    // install-time asset pack :bundled_models, because Play limits the app's own download to
+    // 200 MB; Play merges the pack into the app's assets at install.
+    if (System.getenv("KOALINO_PLAY_BUNDLE") == "1") {
+        assetPacks += setOf(":bundled_models")
+    } else {
+        sourceSets["main"].assets.srcDir("../../native/android-assets")
+    }
     androidResources {
         noCompress += listOf("bin", "onnx")
     }

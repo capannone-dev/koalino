@@ -56,8 +56,10 @@ transfer, so the data leaves the phone only inside Koalino's passphrase-encrypte
 The APK ships `ggml-base.bin` as an uncompressed asset (`assets/models/`, staged by
 `tools/cross/build-flutter-native.sh android` into `ui/native/android-assets`, added as an asset
 source in `app/build.gradle.kts`). whisper.cpp needs a file path, so `WhisperModel.kt` copies it
-into the app's data directory through a temporary file on first start. The APK is about 218 MB;
-Play Store distribution would need an asset pack instead.
+into the app's data directory through a temporary file on first start. The Google Play bundle
+(`tools/play/build-bundle.sh`, #127) moves these models into the install-time asset pack
+`bundled_models/`, because Play limits the app's own download to 200 MB; Play merges the pack
+into the app's assets at install, so this code reads them the same way.
 
 ## Whisper on the NPU (#75)
 
