@@ -63,19 +63,21 @@ the user connects; and in files the user exports. Play's definitions:
 - Transfers between the user's own devices are **end-to-end encrypted** and readable by no one
   else, so they are not "collected" by Play's definition.
 - Downloads of models from Hugging Face send no user data.
-- Summaries and chat with a provider the user connects send meeting text to that provider. This
-  is the one item to declare, to be safe:
+- Summaries and chat with a provider the user connects send the meeting's text, its attached
+  files' text and, for models that read pictures, its photos to that provider. These are the
+  items to declare (as declared on 11 December 2026):
   - **Does your app collect or share any of the required user data types?** Yes.
   - **Is all of the user data collected by your app encrypted in transit?** Yes.
   - **Do you provide a way for users to request that their data is deleted?** Yes. The data is on
-    the device: deleting meetings or uninstalling removes it.
-  - Data type **App activity → Other user-generated content**: *Collected*, not shared (sent
+    the device: deleting meetings or uninstalling removes it. Delete data URL:
+    `https://capannone-dev.github.io/koalino/privacy.html#delete`.
+  - Data types **Photos and videos → Photos**, **Files and docs** and **App activity → Other
+    user-generated content**, each: *Collected*, not shared (sent
     by the user's own action to the provider they chose). Processed ephemerally: no. Required or
     optional: **optional** (summaries and chat are off until the user sets them up). Purpose:
     **App functionality**.
-  - Everything else (location, personal info, contacts, photos, audio, files, identifiers,
-    device IDs, crash logs, diagnostics): not collected. Audio and photos are stored and
-    processed on the device only.
+  - Everything else (location, personal info, contacts, audio, identifiers, device IDs, crash
+    logs, diagnostics): not collected. Audio is stored and processed on the device only.
 
 ## Releases
 
